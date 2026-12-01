@@ -164,4 +164,4 @@ repos:
     hooks:
       - id: commitlint
         stages: [commit-msg]
-        additional_dependencies: ['@commitlint/config-conventional@21.2.4']
+        additional_dependencies: ['@commitlint/config-conventional@21.3.0']
