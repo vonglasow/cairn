@@ -102,6 +102,16 @@ mod node {
         }
     }
 
+    /// Sets when a binary a node runs from was last changed: Linux refuses to open it for writing.
+    fn modified(bin: &Path, at: std::time::SystemTime) {
+        let mut open = std::fs::File::options();
+        #[cfg(windows)]
+        std::os::windows::fs::OpenOptionsExt::access_mode(&mut open, 0x100);
+        #[cfg(not(windows))]
+        open.read(true);
+        open.open(bin).unwrap().set_modified(at).unwrap();
+    }
+
     #[test]
     fn a_node_whose_binary_is_built_anew_gives_way_to_the_new_one() {
         let id = std::process::id();
@@ -124,20 +134,16 @@ mod node {
         };
         let was = pid();
         assert_eq!(pid(), was);
-        std::fs::File::options()
-            .write(true)
-            .open(&bin)
-            .unwrap()
-            .set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(60))
-            .unwrap();
+        modified(
+            &bin,
+            std::time::SystemTime::now() + std::time::Duration::from_secs(60),
+        );
         let now = pid();
         assert_ne!(now, was);
-        std::fs::File::options()
-            .write(true)
-            .open(&bin)
-            .unwrap()
-            .set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(3600))
-            .unwrap();
+        modified(
+            &bin,
+            std::time::SystemTime::now() - std::time::Duration::from_secs(3600),
+        );
         assert_eq!(pid(), now);
     }
 }
