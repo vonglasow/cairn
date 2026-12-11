@@ -76,6 +76,8 @@ pub(crate) fn synced(at: &Path) -> Result<(), Refusal> {
             .and_then(|d| d.sync_all())
             .map_err(|e| unusable(folder, e))?;
     }
+    #[cfg(not(unix))]
+    let _ = at;
     Ok(())
 }
 

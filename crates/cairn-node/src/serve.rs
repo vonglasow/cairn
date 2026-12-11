@@ -2465,6 +2465,7 @@ mod tests {
         let mut again = node("laptop");
         again.listen().unwrap();
         assert!(again.net.is_some());
+        drop(again);
         let again = ask(&mut node("tablet"), "device.join", json!({"ticket": link}));
         assert_eq!(again["refused"]["reason"], "ticket-spent");
         let bad = ask(
