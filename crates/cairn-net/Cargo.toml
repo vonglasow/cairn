@@ -1,0 +1,15 @@
+[package]
+name = "cairn-net"
+description = "The network of cairn: devices dial each other by key over iroh."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+iroh = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

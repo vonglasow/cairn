@@ -32,7 +32,7 @@ cairn task edit 1 --objective ""     # the task is set loose
 A task serving two objectives counts whole in both. Naming one that does not
 exist refuses the whole change: the task keeps what it served.
 
-`task show` and `task list` name a sub-objective under its parent, whole:
+`task show` and `task list` name a sub-objective under every objective above it:
 
 ```
 objectives   #3 Home automation › Firmware
@@ -74,9 +74,10 @@ It says how far along the objective is, the time spent on it in the period and
 in all — month by month — and the tasks put in done in the period, each with its
 day. The first day is required; the last is today when left out.
 
-## Two levels
+## Sub-objectives
 
-An objective may hold sub-objectives, two levels deep and no more:
+An objective may hold sub-objectives, and they their own, as deep as the plan
+goes:
 
 ```sh
 cairn objective new "Enclosure" --parent 4      # a sub-objective of 4
@@ -85,20 +86,22 @@ cairn objective edit 5 --parent none            # standing on its own again
 cairn objective move 5 --first                  # its place among its siblings
 ```
 
-- A parent counts its own tasks and its sub-objectives', **each task once**.
+- A parent counts its own tasks and those of every objective under it, **each
+  task once**.
 - `objective list` draws the tree; `objective show` on a parent names its
   sub-objectives with their counts, then the tasks on it directly.
-- `objective report` on a parent splits each month's time by sub-objective.
-- `task list --objective 4` includes the sub-objectives' tasks; `--itself`
+- `objective report` on a parent splits each month's time by sub-objective,
+  each with what is under it.
+- `task list --objective 4` includes the tasks of every objective under it; `--itself`
   keeps to the parent alone.
-- A task attached both to a parent and to one of its sub-objectives is refused,
+- A task attached both to an objective and to one under it is refused,
   and nothing changes. Two sub-objectives of one parent are fine.
-- A sub-objective cannot move under a parent one of its tasks is already
-  attached to.
+- An objective cannot move under itself, under one of its own, or under an
+  objective one of its tasks is already attached to.
 - When every sub-objective is reached, cairn says the parent may be put reached.
   It never does so itself.
-- Objectives keep the order you give them, a parent moving with its
-  sub-objectives.
+- Objectives keep the order you give them, a parent moving with everything
+  under it. Deleting one with `--sub-objectives delete` deletes all under it.
 
 What kind of thing an objective is — an area, a project, a key result — is a
 label scoped to objectives:
@@ -136,16 +139,15 @@ cairn objective delete 4 --views off --yes      # take it off the views naming i
 A kept sub-objective stands on its own with its tasks. A task detached keeps
 any other objective it serves.
 
-## On the boards
+## In the window
 
-Both boards have an Objectives tab: a tree of objectives beside the chosen
+The window has an Objectives page: a tree of objectives beside the chosen
 one's detail — its numbers, its sub-objectives, its tasks. A card on the task
 board names the objective it serves under its parent,
 `◇ Home automation › Firmware`; short of room, the start is cut,
 `◇ …ation › Firmware`, and resting the pointer on it in the window shows it
 whole. From an objective, <kbd>t</kbd> shows
-its tasks on the board. See [the board](tui.md#objectives) and
-[the window](gui.md#objectives).
+its tasks on the board. See [the window](gui.md#objectives).
 
 An occurrence of a [series](series.md) serves the objectives its template
 serves. An export carries every objective with its parent and what it waits

@@ -30,36 +30,7 @@ repos:
       - id: check-yaml
       - id: check-added-large-files
 
-  # Go formatting, imports, and lint, run by the versions tools/go.mod names.
-  - repo: local
-    hooks:
-      # gofmt and goimports say what they rewrote and exit 0 regardless, so a
-      # file they had to fix is what fails the hook.
-      - id: go-fmt
-        name: go fmt
-        entry: scripts/rewrote.sh gofmt -l -w
-        language: system
-        files: '\.go$'
-      - id: go-imports
-        name: go imports
-        entry: scripts/rewrote.sh go tool -modfile=tools/go.mod goimports -l -w
-        language: system
-        files: '\.go$'
-      # Its configuration decides what it refuses, so changing it is judged too,
-      # depguard's rule that only a test imports testing among it.
-      - id: golangci-lint
-        name: golangci-lint
-        entry: go tool -modfile=tools/go.mod golangci-lint run
-        language: system
-        pass_filenames: false
-        types: [text]
-        files: '(\.go|(^|/)\.golangci\.yml|^tools/go\.(mod|sum))$'
-      # No go-unit-tests here: cover-check builds its profile from `go test
-      # ./...`, which fails when a test does, so the suite ran twice for one
-      # answer. The profile is rebuilt whenever a Go file, a scenario or a pinned
-      # frame changes. See DECISIONS.md.
-
-  # Shell scripts: the release, the checks, and the hook Claude Code runs on
+  # Shell scripts: the checks, and the hook Claude Code runs on
   # every message — where a quoting slip is a fault on somebody else's machine.
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: 745eface02aef23e168a8afb6b5737818efbea95 # frozen: v0.11.0.1
@@ -68,95 +39,50 @@ repos:
 
   # Static analysis / SAST, and secrets written into a file by mistake.
   #
-  # The rules are the registry's Go and secrets packs, named rather than left to
+  # The rules are the registry's Rust and secrets packs, named rather than left to
   # `--config auto`, which reported home to choose them — and with metrics off,
   # which auto would not allow. They are fetched as they stand on the day: a
   # rule that is new today found something already true yesterday, which is the
   # right way round (DECISIONS.md). The tool running them is pinned below.
   - repo: https://github.com/semgrep/pre-commit
-    rev: a68c2d451e989be0cfbe8234b6b1a9ea17424a0d # frozen: v1.186.0
+    rev: 392c6e8242fa43729e02e48d4177222e48a8eca9 # frozen: v1.188.0
     hooks:
       - id: semgrep
-        args: [--config, p/golang, --config, p/secrets, --metrics=off, --error, --skip-unknown-extensions]
+        args: [--config, p/rust, --config, p/secrets, --metrics=off, --error, --skip-unknown-extensions]
 
-  # The checks this repository runs itself, cheapest first: a package with no
-  # test, the binary reaching the harness, the vulnerability scan, the suite and
-  # its coverage, then mutation.
-  #
-  # Each of these says which files it is about with `files` rather than
-  # `types: [go]`. Filtered on Go alone, a commit that changed only a
-  # scenario, a pinned frame or go.mod ran no suite and no scan at all — yet a
-  # scenario is executed by the suite and go.mod is what govulncheck reads.
+  # The Rust workspace: its own checks, cheapest first (CLAUDE.md).
   - repo: local
     hooks:
-      # A package with no test file at all. First because it is the cheapest and
-      # the one that was missing: mutation skips such a package rather than
-      # failing on it, so the newest code was the code the gates said least about.
-      - id: tested-check
-        name: every package has a test file
-        entry: make tested-check
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt --check
         language: system
         pass_filenames: false
-        files: '\.go$'
-      # A package under internal/ with no depguard rule: its layering is a wish.
-      # Run when a Go file or the rules change. See the target's comment.
-      - id: rule-check
-        name: every package has a depguard rule
-        entry: make rule-check
+        files: '\.rs$'
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy --quiet --all-targets -- -D warnings
         language: system
         pass_filenames: false
-        # A Go file, or the file holding the rules: x.go, .golangci.yml.
-        files: '(\.go|(^|/)\.golangci\.yml)$'
-      # The binary must not be made of the test harness, the one place outside a
-      # _test.go file that may import testing. Cheap — see the target's comment.
-      - id: harness-check
-        name: the binary does not reach the harness
-        entry: make harness-check
+        files: '^(crates|bdd|assets|schemas|scripts|\.cargo)/|^(Cargo\.(toml|lock)|deny\.toml|clippy\.toml|rust-toolchain\.toml)$'
+      - id: cargo-deny
+        name: cargo deny
+        entry: cargo deny --log-level error check
         language: system
         pass_filenames: false
-        files: '(\.go|(^|/)go\.(mod|sum))$'
-      # Windows builds what was written, tests included: a few seconds, so with
-      # the cheap checks. See the target's comment.
-      - id: windows-check
-        name: it builds for Windows
-        entry: make windows-check
+        files: '(^|/)(Cargo\.(toml|lock)|deny\.toml)$'
+      - id: schemas
+        name: cargo xtask schemas
+        entry: cargo xtask schemas --check
         language: system
         pass_filenames: false
-        files: '(\.go|(^|/)go\.(mod|sum))$'
-      # A build says nothing: a warning printed on every build is read past, and
-      # the next one with it. See the target's comment.
-      - id: quiet-check
-        name: it builds without a word
-        entry: make quiet-check
+        files: '^(crates|bdd|assets|schemas|scripts|\.cargo)/|^(Cargo\.(toml|lock)|deny\.toml|clippy\.toml|rust-toolchain\.toml)$'
+      - id: cover
+        name: tests and coverage floors
+        entry: scripts/cover.sh
         language: system
         pass_filenames: false
-        files: '(\.(go|m|c|h)|(^|/)go\.(mod|sum))$'
-      # The vulnerability scan reads the whole module graph: after the cheap
-      # checks, before the suite.
-      - id: govulncheck
-        name: govulncheck
-        entry: go tool -modfile=tools/go.mod govulncheck
-        args: [./...]
-        language: system
-        pass_filenames: false
-        files: '(\.go|(^|/)go\.(mod|sum))$'
-      # Coverage floors, in total and per package.
-      #
-      # This comment used to claim the total caught a package nobody tested. It
-      # does, eventually: measured, one added at 0% cost eight points before the
-      # floor gave way, and until it did the average absorbed it. The per-package
-      # floor is what makes the claim true now, and `tested-check` above catches
-      # the worse case first.
-      - id: cover-check
-        name: coverage floor
-        entry: make cover-check
-        language: system
-        pass_filenames: false
-        files: '(\.go|\.feature|\.sh|(^|/)go\.(mod|sum)|^Makefile|/testdata/.+|^plugin/.+|^\.claude-plugin/.+)$'
-      # Mutation is not a hook: it froze the machine it ran on and filled its
-      # disk, and a check that freezes the machine gets skipped. It runs in
-      # check.yml, on every push and pull request, over the packages holding
-      # the rules, and by hand with `make mutation PKG=…`. See DECISIONS.md.
+        files: '^(crates|bdd|assets|schemas|scripts|\.cargo)/|^(Cargo\.(toml|lock)|deny\.toml|clippy\.toml|rust-toolchain\.toml)$'
 
   # Conventional-commit message linting (runs on commit-msg).
   - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook

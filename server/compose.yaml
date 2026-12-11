@@ -1,0 +1,16 @@
+services:
+  cairn:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "4919:4919/udp"
+      - "3340:3340/tcp"
+    environment:
+      CAIRN_ANCHOR_ADDR: ""
+      RELAY_URL: ""
+    volumes:
+      - cairn:/data
+volumes:
+  cairn:

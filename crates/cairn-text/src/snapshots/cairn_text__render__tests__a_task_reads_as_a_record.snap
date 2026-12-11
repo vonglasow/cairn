@@ -1,0 +1,9 @@
+---
+source: crates/cairn-text/src/render.rs
+expression: "render(&body, &PLAIN)"
+---
+#         4
+title     Write
+column    current
+labels    docs, core
+priority  high

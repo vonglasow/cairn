@@ -1,0 +1,863 @@
+export global Words {
+    in property <string> lang;
+    pure callback say(string, string) -> string;
+    pure callback with(string, string, [string]) -> string;
+}
+
+export global Theme {
+    in property <color> back: #0c0d0f;
+    in property <color> raised: #17181b;
+    in property <color> card: #1f2024;
+    in property <color> control: #1f2024;
+    in property <color> rule: #28292e;
+    in property <color> text: #e7e7ea;
+    in property <color> low: #9a9ba2;
+    in property <color> faint: #696a71;
+    in property <color> accent: #7b93ff;
+    in property <color> late: #f0ba60;
+    in property <color> wrong: #ff9b98;
+    in property <color> tint: #1e243c;
+    in property <color> selected: #8d8f9c;
+    in property <color> done: #7fb69f;
+    in property <color> glow: #7b93ff4c;
+    in property <float> ghost: 0.6;
+}
+
+export struct Pill {
+    text: string,
+    back: color,
+    ink: color,
+}
+
+export struct Fact {
+    said: string,
+    late: bool,
+}
+
+export struct Other {
+    key: string,
+    said: string,
+}
+
+export struct CardData {
+    number: string,
+    title: string,
+    edge: color,
+    focus: bool,
+    chosen: bool,
+    steps: string,
+    progress: float,
+    labels: [Pill],
+    more: string,
+    facts: [Fact],
+    every-label: [Pill],
+    serves: string,
+    staged: int,
+    rule: string,
+    series: string,
+    described: bool,
+    ring: string,
+    menu: [Other],
+}
+
+export struct TipRow {
+    key: string,
+    said: string,
+    late: bool,
+}
+
+export global Cards {
+    in-out property <length> sight-x;
+    in-out property <length> sight-y;
+    in-out property <length> sight-h;
+    in-out property <int> sighted;
+    in-out property <bool> peeking;
+    in-out property <CardData> peek;
+    in-out property <Point> peek-at;
+    in-out property <length> peek-h;
+    in-out property <string> resting;
+    in-out property <string> tipped;
+    in property <[TipRow]> tip;
+    in property <[Other]> board-menu;
+    callback menu-chose(string, string);
+    callback column-chose(string, string, string);
+    callback rest(string);
+    callback series(string);
+    callback click(string, bool, bool);
+    callback open(string);
+    callback act(string, string);
+    callback dropped(string, string, string, bool);
+    callback adding(string, string);
+    in-out property <string> carrying;
+    in-out property <Point> carry-at;
+    in-out property <CardData> carried;
+    in-out property <Point> grip;
+    in-out property <length> carried-w;
+    in-out property <length> carried-h;
+    in-out property <string> over-column;
+    in-out property <string> over-card;
+    in-out property <bool> over-above;
+}
+
+export struct Tick {
+    key: string,
+    said: string,
+    colour: color,
+    on: bool,
+    count: string,
+}
+
+export struct StepData {
+    title: string,
+    done: bool,
+    chosen: bool,
+}
+
+export struct DayData {
+    said: string,
+    key: string,
+    on: bool,
+    gone: bool,
+}
+
+export struct RuleSeg {
+    line: int,
+    walked: bool,
+    ticked: bool,
+    choices: [string],
+    on: int,
+    ticks: [bool],
+}
+
+export struct RuleRow {
+    said: string,
+    at: bool,
+    day: int,
+    a: RuleSeg,
+    b: RuleSeg,
+    has-b: bool,
+}
+
+export global Form {
+    in-out property <string> number;
+    in property <string> conflict;
+    in property <[Other]> conflict-ways;
+    callback conflict-way(int);
+    in property <string> series-says;
+    in property <string> series-number;
+    in-out property <string> from;
+    in property <bool> ruling;
+    in property <[RuleRow]> rule-rows;
+    callback rule-open();
+    callback rule-key(string) -> bool;
+    callback rule-pick(int, int);
+    callback rule-step(int, int);
+    in property <bool> recurs;
+    in-out property <string> rule;
+    in property <string> rule-says;
+    in property <string> rule-next;
+    in property <bool> rule-wrong;
+    callback ruled(string);
+    callback skip();
+    in-out property <bool> asking-whole;
+    in property <string> whole-title;
+    in property <string> whole-says;
+    callback whole(bool);
+    in property <bool> adding;
+    in-out property <bool> leaving;
+    callback close();
+    in-out property <string> title;
+    in-out property <string> column;
+    in-out property <string> priority;
+    in-out property <string> deadline;
+    in-out property <string> estimate;
+    in-out property <string> reminders;
+    in-out property <string> spent;
+    in-out property <string> reason;
+    in-out property <string> description;
+    in property <bool> focused;
+    in property <[Pill]> labels;
+    in property <string> labelled;
+    in property <string> serves;
+    in property <[StepData]> steps;
+    in property <string> steps-said;
+    in property <[Other]> blockers;
+    in property <[Other]> links;
+    in-out property <string> tab: "details";
+    in property <string> said;
+    in property <bool> wrong;
+    in property <string> trace;
+    in property <string> notes;
+    in-out property <string> picking;
+    in-out property <Point> pick-at;
+    in-out property <string> query;
+    in property <[Tick]> ticks;
+    in property <string> offer;
+    in-out property <int> at;
+    in property <string> refused-pick;
+    in property <string> refused-why;
+    in property <string> month;
+    in property <[DayData]> days;
+    in property <string> year;
+    in property <[Other]> cells;
+    in property <string> marked;
+    callback pick-key(string);
+    callback cell(string);
+    callback typed();
+    callback pick(string);
+    callback queried(string);
+    callback tick(string);
+    callback create(string);
+    callback stepped(int, string);
+    callback step-clicked(int, string);
+    callback steps-key(string);
+    callback step-renamed(int, string);
+    callback steps-dropped(int, int, bool);
+    in property <string> asking;
+    in-out property <int> step-carrying: -1;
+    in-out property <Point> step-at;
+    in-out property <int> step-over: -1;
+    in-out property <bool> step-above;
+    in-out property <int> step-renaming: -1;
+    callback unlinked(string, string);
+    callback save();
+    callback undo();
+    callback cancel();
+    callback day(string);
+    callback month-moved(int);
+    callback open-notes();
+}
+
+export struct WorkspaceData {
+    name: string,
+    label: Pill,
+    open: string,
+    said: string,
+    day: string,
+    default: bool,
+    recent: bool,
+    here: bool,
+    clash: bool,
+}
+
+export struct Swatch {
+    name: string,
+    colour: color,
+}
+
+export struct KeyCap {
+    caps: string,
+    does: string,
+    said: string,
+}
+
+export struct PaletteRow {
+    heading: string,
+    said: string,
+    caps: string,
+    does: string,
+}
+
+export struct HelpGroup {
+    title: string,
+    lines: [KeyCap],
+}
+
+export struct HelpColumn {
+    groups: [HelpGroup],
+}
+
+export struct TreeRow {
+    number: string,
+    title: string,
+    depth: int,
+    kids: string,
+    open: bool,
+    part: float,
+    said: string,
+    state: Pill,
+    edge: color,
+    label: Pill,
+    signal: string,
+    hides: [string],
+    chosen: bool,
+    last: bool,
+    holds: bool,
+}
+
+export struct GoalLine {
+    number: string,
+    title: string,
+    right: string,
+    serves: string,
+    done: bool,
+}
+
+export struct GoalTile {
+    number: string,
+    title: string,
+    state: Pill,
+    counts: string,
+    part: float,
+    warn: string,
+}
+
+export struct Offer {
+    does: string,
+    said: string,
+    caps: string,
+}
+
+export struct Fate {
+    number: string,
+    title: string,
+    fate: string,
+}
+
+export global Goals {
+    in property <[TreeRow]> tree;
+    in property <string> number;
+    in property <string> title;
+    in property <string> facts;
+    in property <Pill> state;
+    in property <[Pill]> labels;
+    in property <[Offer]> offers;
+    in property <string> counted;
+    in property <float> part;
+    in property <string> figures;
+    in property <string> tokens;
+    in property <string> notes;
+    in property <string> note;
+    in property <string> proposed;
+    in property <[string]> waits;
+    in property <[GoalTile]> tiles;
+    in property <string> own-head;
+    in property <[GoalLine]> own;
+    in property <string> subs-head;
+    in property <[GoalLine]> in-subs;
+    in property <string> more;
+    in-out property <int> walked: -1;
+    in-out property <string> carrying;
+    in-out property <int> over;
+    in-out property <float> over-part;
+    in-out property <bool> over-left;
+    in property <string> landing;
+    in property <[Fate]> fates;
+    in property <string> tasks-fate;
+    in property <string> tasks-asked;
+    in property <string> confirm;
+    in property <string> asked;
+    callback chose(string);
+    callback gathered(string);
+    callback fold(string);
+    callback offered(string);
+    callback opened(string);
+    callback carried();
+    callback held-over();
+    callback dropped();
+    in-out property <string> form-number;
+    in-out property <string> form-title;
+    in-out property <string> form-desc;
+    in-out property <string> form-deadline;
+    in-out property <string> form-parent;
+    in property <[string]> parents;
+    callback fated(string, string);
+    callback deleted();
+    callback saved();
+    callback key(string) -> bool;
+}
+
+export struct SubCard {
+    number: string,
+    title: string,
+    part: float,
+    said: string,
+    note: string,
+}
+
+export struct GridRow {
+    said: string,
+    cells: [string],
+    all: string,
+    total: bool,
+}
+
+export struct SeriesData {
+    number: string,
+    title: string,
+    state: string,
+    says: string,
+    chosen: bool,
+    head: bool,
+    count: string,
+}
+
+export struct SeriesOccurrence {
+    day: string,
+    number: string,
+    title: string,
+    is: string,
+    spent: string,
+}
+
+export struct TimeCard {
+    card: CardData,
+    spent: string,
+    share: float,
+}
+
+export struct TimeDay {
+    day: string,
+    head: string,
+    total: string,
+    today: bool,
+    inside: bool,
+    cards: [TimeCard],
+    lines: [string],
+    more: string,
+}
+
+export global Pages {
+    in property <string> look: "week";
+    in property <[TimeDay]> days;
+    callback went(string, string);
+    in property <string> number;
+    in property <string> title;
+    callback chose(string);
+    in property <string> span;
+    in property <string> scale;
+    in property <[string]> heads;
+    in property <[GridRow]> grid;
+    in property <string> time-said;
+    in property <string> month;
+    in property <string> year;
+    in property <[Other]> cells;
+    in property <string> marked;
+    callback scaled(string);
+    callback stepped(int);
+    callback gridded(string);
+    callback added(string);
+    in property <[SeriesData]> series;
+    in property <string> says;
+    in property <string> next;
+    in property <string> template;
+    in property <[SeriesOccurrence]> occurrences;
+    in property <string> so-far;
+    in property <string> spent;
+    in property <[string]> now;
+    in property <string> kept: "all";
+    callback narrowed(string);
+    in property <string> stop;
+    callback stopped();
+    callback key(string) -> bool;
+    in property <[SubCard]> fates;
+    in-out property <int> fate;
+    in property <string> fates-title;
+    in property <string> fates-says;
+    callback delete();
+    callback fated();
+}
+
+export struct FilterRow {
+    kind: string,
+    value: string,
+    said: string,
+    caps: string,
+    count: string,
+    on: bool,
+    not: bool,
+    more: bool,
+}
+
+export global Narrow {
+    in property <[KeyCap]> pills;
+    in property <[bool]> faint;
+    in property <[bool]> nots;
+    in property <[KeyCap]> views;
+    in property <[FilterRow]> rows;
+    in property <string> shown;
+    in property <string> holds;
+    in-out property <string> name;
+    in-out property <int> place: 1;
+    in-out property <int> at;
+    in property <string> kind;
+    in property <string> view-said;
+    in property <bool> changed;
+    in-out property <bool> of-view;
+    in property <[KeyCap]> segments;
+    in property <int> part-at;
+    in-out property <int> view-at;
+    in-out property <bool> renaming;
+    callback whole();
+    callback keep();
+    callback view-picked();
+    callback save-to-view();
+    callback parted(int);
+    callback view-moved(int);
+    callback view-renamed(string);
+    callback view-deleted();
+    callback open(string);
+    callback chose(string, string);
+    callback dropped(int);
+    callback walked(int);
+    callback took(bool);
+    callback joined(string);
+    callback back();
+    callback cleared();
+    callback cleared-all();
+    callback picked(int);
+    callback lettered(string);
+    callback unfiltered();
+    callback view(int);
+    callback save(string, int);
+}
+
+export struct ThemeRow {
+    name: string,
+    kind: string,
+    on: bool,
+    swatches: [color],
+}
+
+export struct Choice {
+    word: string,
+    said: string,
+    colour: color,
+}
+
+export struct SettingRow {
+    key: string,
+    name: string,
+    says: string,
+    value: string,
+    from: string,
+    here: bool,
+    kind: string,
+    said: string,
+    choices: [Choice],
+    section: string,
+    head: bool,
+}
+
+export struct LabelRow {
+    label: string,
+    swatch: int,
+    back: color,
+    ink: color,
+    tasks: string,
+    scope: string,
+}
+
+export struct TrashRow {
+    number: string,
+    title: string,
+    said: string,
+}
+
+export struct BackupRow {
+    number: string,
+    made: string,
+    holds: string,
+    why: string,
+}
+
+/// A device of the person, as Settings lists it.
+export struct DeviceRow {
+    name: string,
+    says: string,
+    this: bool,
+}
+
+export global Manage {
+    in-out property <string> level: "device";
+    in-out property <string> query;
+    in property <[SettingRow]> settings;
+    in property <string> said;
+    in property <string> said-of;
+    in property <string> done;
+    callback opened(string);
+    callback set(string, string);
+    callback unset(string);
+    in property <[LabelRow]> labels;
+    in-out property <string> new-label;
+    in-out property <string> renaming;
+    in-out property <string> rename-to;
+    in-out property <string> colouring;
+    in-out property <int> label-at;
+    in-out property <bool> making;
+    in-out property <bool> seeking;
+    in-out property <string> sought;
+    in property <string> offer;
+    in-out property <int> swatch-at;
+    callback label-sought(string);
+    callback label-new(string);
+    callback label-rename(string, string);
+    callback label-colour(string, string);
+    callback label-scope(string);
+    callback label-delete(string);
+    in property <[DeviceRow]> devices;
+    in property <string> ticket;
+    in property <image> ticket-code;
+    in property <string> ticket-left;
+    in property <string> toast;
+    callback pair();
+    in property <string> clash-name;
+    in property <string> clash-there;
+    in property <string> clash-here-says;
+    in property <string> clash-there-says;
+    in-out property <string> clash-keep: "both";
+    in-out property <string> clash-as;
+    in-out property <string> later;
+    callback settle(string, string);
+    in-out property <string> renaming-workspace;
+    in property <string> rename-refused;
+    callback rename-workspace(string, string);
+    in-out property <string> join-typed;
+    callback joined(string);
+    callback copy-ticket();
+    in property <string> recovery-made;
+    in property <[string]> words;
+    in-out property <bool> wrote;
+    callback recovery-new();
+    in property <bool> password;
+    callback password-set(string);
+    callback password-remove();
+    callback lock-now();
+    callback unlock(string);
+    callback recover(string);
+    callback recovered(string, string);
+    in property <[BackupRow]> backups;
+    in property <[TrashRow]> trash;
+    in-out property <int> trash-at;
+    callback trash-restore(string);
+    callback trash-purge(string);
+    callback trash-empty();
+    in-out property <int> backup-at;
+    in property <string> damaged-aside;
+    in property <string> damaged-back;
+    in property <string> damaged-made;
+    in property <string> damaged-folder;
+    in property <bool> damaged-devices;
+    callback reveal(string);
+    callback device-remove(string);
+    in property <string> place-said;
+    in property <string> place-to;
+    in property <string> place-count;
+    in-out property <string> place-kind;
+    in-out property <string> place-a;
+    in-out property <string> place-b;
+    in-out property <string> place-key;
+    in-out property <string> place-secret;
+    in-out property <bool> place-move;
+    in property <string> place-tried;
+    callback place-open();
+    callback place-try();
+    callback place-save();
+    in property <string> backup-every;
+    in property <string> backup-kept;
+    in property <string> backup-age;
+    callback backup-set(string, string);
+    callback backup-new();
+    callback backup-restore(string);
+    callback backup-delete(string);
+    in-out property <string> mode;
+    in-out property <string> path;
+    callback file(string, string);
+    in property <[ThemeRow]> themes;
+    in property <int> theme-at;
+    in property <string> workspace;
+    in property <string> store;
+    in property <string> notes;
+    in property <string> notes-were;
+    callback notes-named(string);
+    callback notes-moved(bool);
+    callback theme(string);
+    callback theme-walked(int);
+    callback theme-left();
+}
+
+export struct ColumnData {
+    column: string,
+    ground: int,
+    name: string,
+    count: int,
+    cards: [CardData],
+}
+
+export global Moved {
+    in-out property <length> dx;
+    in-out property <length> dy;
+    in-out property <length> dw;
+    in-out property <length> dh;
+    in-out property <bool> throwing;
+}
+
+export struct Posed {
+    seen: float,
+    dx: length,
+    dy: length,
+    grow: float,
+    wide: float,
+    high: float,
+    turn: angle,
+    px: float,
+    py: float,
+    glare: float,
+    shade: float,
+    lift: float,
+    soft: float,
+    drafted: bool,
+    fill: float,
+    stripe: float,
+    facts: float,
+    typed: bool,
+    title: string,
+}
+
+export struct Flown {
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    card: CardData,
+    pose: Posed,
+}
+
+export struct Speck {
+    x: length,
+    y: length,
+    side: length,
+    seen: float,
+    ink: color,
+}
+
+export struct Stone {
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    commands: string,
+    light: color,
+    dark: color,
+    seen: float,
+}
+
+export struct IntroRow {
+    name: string,
+    says: string,
+    lasts: string,
+    on: bool,
+}
+
+export global Motion {
+    out property <Posed> rest: { seen: 1, grow: 1, wide: 1, high: 1, px: 0.5, py: 0.5, fill: 1, stripe: 1, facts: 1 };
+    in-out property <bool> playing;
+    in-out property <string> name;
+    in-out property <bool> asking;
+    in property <[Posed]> cards;
+    in property <[Posed]> grounds;
+    in property <Posed> camera: rest;
+    in property <Posed> top: rest;
+    in property <Posed> bar: rest;
+    in property <[Flown]> flying;
+    in property <Point> wave-at;
+    in property <length> wave-radius;
+    in property <float> wave-seen;
+    in property <length> sweep-x;
+    in property <length> sweep-wide;
+    in property <angle> sweep-tilt;
+    in property <float> sweep-seen;
+    in property <[Speck]> specks;
+    in property <[Stone]> stones;
+    in property <bool> beating;
+    in property <Point> beat-at;
+    in property <float> beat-dot;
+    in property <float> beat-dot-seen;
+    in property <float> beat-ring;
+    in property <float> beat-ring-seen;
+    in property <string> intros-title;
+    in property <[IntroRow]> intros;
+    in-out property <int> intro-at;
+    public function clock() -> duration {
+        return animation-tick();
+    }
+    callback frame(duration);
+    callback placed(int, length, length, length, length);
+    callback grounded(int, length, length, length, length);
+    callback walked(int);
+    callback replayed();
+    callback kept();
+    callback stopped();
+}
+
+export struct AgentData {
+    id: string,
+    number: string,
+    state: string,
+    pill: string,
+    since: string,
+    silent: bool,
+    title: string,
+    maybe: string,
+    maybe-number: string,
+    asks: string,
+    doing: string,
+    open: [string],
+    shared: string,
+    branch: string,
+    context: int,
+    level: string,
+    context-said: string,
+    model: string,
+    spent: string,
+    meta: string,
+    answers: [string],
+    buttons: [string],
+    chosen: bool,
+}
+
+export struct AgentGroup {
+    head: string,
+    agents: [AgentData],
+}
+
+export struct AgentOption {
+    label: string,
+    says: string,
+    chosen: bool,
+}
+
+export struct AgentQuestion {
+    header: string,
+    question: string,
+    multi: bool,
+    options: [AgentOption],
+}
+
+export global Agents {
+    in property <[AgentGroup]> groups;
+    in-out property <string> by: "state";
+    in property <int> waiting;
+    in property <string> said;
+    in property <string> title;
+    in property <string> says;
+    in-out property <string> where: "project";
+    in property <[AgentQuestion]> questions;
+    in property <bool> sendable;
+    in property <[KeyCap]> tasks;
+    in-out property <string> typed;
+    in property <[string]> terminals;
+    in-out property <string> terminal;
+    in-out property <string> folder;
+    callback grouped(string);
+    callback chose(string);
+    callback pressed(string, string);
+    callback ticked(int, int);
+    callback sent();
+    callback always();
+    callback narrowed(string);
+    callback tied(string);
+    callback started();
+    callback begin(int);
+    callback key(string) -> bool;
+}

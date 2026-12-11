@@ -41,7 +41,7 @@ the form.
 
 Putting a task in `done` while one of its steps is open is refused, naming the
 steps in the way. `--yes` on `task edit` or `task move` puts it there and ticks
-them in the same act. Both boards ask instead of refusing — "put task 4 in
+them in the same act. The window asks instead of refusing — "put task 4 in
 done, ticking its steps?" — and agreeing does the same thing.
 
 ## Where steps show

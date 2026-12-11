@@ -9,12 +9,12 @@ Your week is the tasks in `todo`. Look at what waits in the backlog and move in
 what you will do.
 
 ```sh
-cairn task list --state backlog          # what waits
-cairn task move 4 --state todo           # chosen for the week
+cairn task list --column backlog          # what waits
+cairn task move 4 --column todo           # chosen for the week
 ```
 
-On the board: drag the card into `todo` in the window, or press <kbd>m</kbd> then <kbd>t</kbd>
-in the terminal.
+On the board: drag the card into `todo` in the window, or press <kbd>m</kbd> then
+<kbd>t</kbd>.
 
 ## Put them in order
 
@@ -22,7 +22,7 @@ The order of a column is yours: cairn never changes it. Put first what you
 start with.
 
 ```sh
-cairn task move 7 --state todo --first   # the one to start with
+cairn task move 7 --column todo --first   # the one to start with
 cairn task move 9 --after 7              # right behind it
 ```
 
@@ -43,7 +43,7 @@ you unfocus it or put it `done`.
 
 ```sh
 cairn task focus 7                       # the time starts
-cairn task edit 7 --state done           # and stops
+cairn task edit 7 --column done           # and stops
 ```
 
 ## Look back

@@ -1,0 +1,18 @@
+[package]
+name = "cairn-view"
+description = "What every screen shows, before it is drawn: colours, cards, forms, menus."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cairn-core = { path = "../cairn-core" }
+cairn-text = { path = "../cairn-text" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde-saphyr = "3"
+thiserror = "2"
+
+[lints]
+workspace = true

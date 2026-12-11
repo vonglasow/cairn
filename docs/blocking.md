@@ -15,12 +15,12 @@ A task is stopped by another task, or by something cairn does not hold. Each
 has its flag:
 
 ```sh
-cairn task edit 5 --state blocked --blocker 3
-cairn task edit 5 --state blocked --because "the client's answer"
+cairn task edit 5 --column blocked --blocker 3
+cairn task edit 5 --column blocked --reason "the client's answer"
 ```
 
 `--blocker` takes a task number: a plain number or `+3` adds one, `-3` takes one
-away, `=3` says what the set becomes. `--because` takes words. Both show
+away, `=3` says what the set becomes. `--reason` takes words. Both show
 together on the card, on one row.
 
 A task cannot block itself, a ring of blockers — 1 waiting on 2 waiting on 1 —
@@ -36,7 +36,7 @@ A task in `blocked` with something recorded against it cannot be moved to
 `todo` or `current`, since those say the work is yours to do now:
 
 ```
-$ cairn task edit 5 --state current
+$ cairn task edit 5 --column current
 ERROR  task 5: it is still blocked, by #3 and by "the client's answer".
        take them away first: task 3, the reason it is waiting
 ```
@@ -50,9 +50,9 @@ Nothing leaves `blocked` on its own, not even when every task blocking it is
 done. Taking the last thing out of its way puts it in `todo`:
 
 ```sh
-cairn task edit 2 --state blocked --blocker 1 --because "the client's answer"
-cairn task edit 1 --state done          # task 1 is finished. Task 2 has not moved.
-cairn task edit 2 --because ""          # the client answered. Blocker 1 remains.
+cairn task edit 2 --column blocked --blocker 1 --reason "the client's answer"
+cairn task edit 1 --column done          # task 1 is finished. Task 2 has not moved.
+cairn task edit 2 --reason ""          # the client answered. Blocker 1 remains.
 cairn task edit 2 --blocker -1          # the last thing goes. Task 2 is in todo.
 ```
 
@@ -84,12 +84,12 @@ archived is not counted as waiting.
 ## A task you are watching
 
 A task handed to somebody is followed up with what it already carries: who it
-waits on is its `because`, the day to look again is its deadline — written in
-red on both boards once it has passed.
+waits on is its `reason`, the day to look again is its deadline — written in
+red in the window once it has passed.
 
 ```sh
-cairn task edit 7 --state watching --because "Bob, for the review" --deadline 2026-10-28
-cairn task list --state watching --deadline-before 2026-10-29   # due a look
+cairn task edit 7 --column watching --reason "Bob, for the review" --deadline 2026-10-28
+cairn task list --column watching --deadline-before 2026-10-29   # due a look
 ```
 
 ## Not there

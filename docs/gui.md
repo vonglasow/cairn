@@ -1,252 +1,194 @@
 # In a window
 
 ```sh
-cairn gui                        # the same board, in a window
-cairn app install                # add cairn to the Applications or the desktop's menu
+cairn gui                     # the board of the default workspace
+cairn gui --workspace work    # the board of another workspace
 ```
 
-The same board as the terminal's, at a size a mouse can reach, on macOS and
-Linux. The mouse comes first: no modes and no cursor to learn. The bar along
-the bottom writes each key beside what it does, a key works exactly where the
-bar offers it, and whatever the pointer rests on lights up.
+The window works on macOS, Linux and Windows. Its minimum size is 720 × 560.
+Use the mouse first. The bar at the bottom shows the keys that work now.
+Under 800 pixels wide, it shows the keys only.
 
-It needs 720 by 560; below that it says so. The look follows the
-[scheme](config.md#every-key) the configuration names.
+The window reads the board again every two seconds. Changes from the command
+line or from an agent show by themselves.
 
 ## The board
 
-Four columns — backlog, todo, current, done — the backlog full height, and
-under the other three a band of three lanes: blocked, watching, paused. Each
-column names itself and counts its cards; done is drawn at half strength.
-
-A card says its number, its title, its priority as a stripe down its left
-side, what it is waiting on while it is stopped, when it is due, its time
-spent against its estimate, its steps, its labels and the objective it serves, under its parent and cut from its
-start when short of room. Resting the pointer on a cut title, on `+n` labels,
-or on what it serves shows them whole, just above. `⊳2` says two tasks wait on it.
-
-The tasks in focus come first in `current`.
-
-Pages, as tabs drawn like folders: **tasks**, **objectives**, **time**,
-**series** while recurrence is on, and **agents**. <kbd>⇥</kbd> and <kbd>⇧⇥</kbd> walk them; <kbd>g</kbd> then
-<kbd>t</kbd>, <kbd>o</kbd>, <kbd>i</kbd> or <kbd>a</kbd> goes to one.
-
-A card a Claude session holds is ringed: amber while the session waits for
-you, blue while it works.
+- **Columns**: backlog, todo, current, done. Under todo, current and done, a
+  band holds three lanes: blocked, watching, paused.
+- **Card**: number, title, priority stripe, deadline, time against estimate,
+  steps, labels, objective. `≡` means a description. `⊳2` means two tasks
+  wait on it. `↻n` opens its series.
+- **Tip**: keep the pointer on a card, or push <kbd>i</kbd>, to see all its
+  facts.
+- **Focus**: tasks in focus come first in current, with a glowing dot.
+- **Claude**: a ring shows a session on the task. Amber: it waits for you.
+  Blue: it works.
+- **Top line**: workspace pill, pages, search, filters, views, settings. On
+  macOS, drag it to move the window.
+- **Pages**: Tasks, Objectives, Time, Series, Agents. <kbd>⇥</kbd> goes to
+  the next page. <kbd>g</kbd> then <kbd>t</kbd>, <kbd>o</kbd>, <kbd>i</kbd> or
+  <kbd>a</kbd> goes to one page.
+- **Devices**: at the right of the bottom bar, the
+  [sync state](devices.md#sync-state), and one mark for each device reached
+  in the last two minutes. Click a mark to open Devices.
+- **Read only**: a bar shows when a newer cairn wrote the board. Update cairn
+  to change it.
+- **Conflict**: ⚠ on a card shows a rule that two devices broke. Open the
+  task to choose a way out.
 
 ## The mouse
 
-- **Click** chooses a card, **double-click** opens it.
-- **Drag** a card to another column to change its state, or within its column
-  to change its place; a line shows where it would land, and nothing else moves.
-  Dropped into done with a step open, it asks first.
-- **Double-click on an empty spot** of a column adds a task there.
-- **Right-click** a card for its menu — edit, a new linked task, its labels,
-  and the rest of what can be done to it — or a column to add a task to it.
-- **<kbd>⌘</kbd>-click** gathers several cards, **<kbd>⇧</kbd>-click** takes every card between —
-  `Ctrl` on Linux — and an action then applies to all of them. A right-click on
-  a gathered card keeps them gathered: its menu moves, prioritises, labels,
-  focuses, archives or deletes all of them. Under **Labels…**, `✓` is a label
-  all of them carry and `–` one some of them carry; a click puts it on all of
-  them, or takes it off all of them.
-- **Drag a gutter** between two columns or lanes to widen one, or the edge
-  above the band to make it taller. A double-click on a gutter takes the size
-  back; **Reset sizes** in the View menu takes them all back. To keep the sizes
-  from one window to the next, see [configuration](config.md#every-key).
-- The wheel scrolls what it began on.
-- A column, a lane, the objectives or the Agents page that holds more than
-  it shows has a bar at its right. Press the bar to go there, and drag it to
-  scroll.
+| Do | Result |
+|---|---|
+| Click | Choose a card |
+| Double-click | Open a card. On an empty part of a column: add a task there |
+| Drag | Move a card to a column or a place. To done with an open step: cairn asks first |
+| <kbd>⌘</kbd>-click, <kbd>⇧</kbd>-click | Gather cards (<kbd>Ctrl</kbd> on Linux). An action then applies to all |
+| Right-click a card | Its menu: open, linked task, move, priority, labels, archive, focus, skip, delete |
+| Right-click below a column | The board menu: new task in this column, search, archived, help, backups, labels, trash, export, import |
+| Drag a gutter | Resize columns or the band. Double-click: take the size back |
+| Drag a panel | Move it. Drag its corner to resize it |
+| Click outside a panel | Close it. A new task with a title asks: keep as a draft, or throw away |
 
 ## Keys
 
-| key | what it does |
+<kbd>?</kbd> shows every key. The main keys:
+
+| Key | Action |
 |---|---|
-| <kbd>⌘N</kbd> | a new task |
-| <kbd>⏎</kbd> | open the chosen task |
-| <kbd>⌘F</kbd> | search |
-| <kbd>⇧F</kbd> | the filters |
-| <kbd>⌘K</kbd> | the command palette: any command, a number, a title |
-| <kbd>m</kbd> | move the chosen task to a column |
-| <kbd>⇧</kbd> held, the arrows | carry the chosen task, and the cards gathered with it, as a drag does; letting <kbd>⇧</kbd> go drops it, <kbd>esc</kbd> puts it back |
-| <kbd>o</kbd> | a new task linked to the chosen one |
-| <kbd>x</kbd> | archive or unarchive the chosen task |
-| <kbd>⇧A</kbd> | show what was archived |
-| <kbd>⇧X</kbd> | archive the whole column — it asks first |
-| <kbd>⌘⌫</kbd> | delete — it asks first |
-| <kbd>⇧L</kbd> | the labels |
-| <kbd>⌘B</kbd> <kbd>⇧B</kbd> | back the store up, list the backups |
-| <kbd>⌘E</kbd> <kbd>⌘O</kbd> | export every task to a file, import one |
-| <kbd>⌘1</kbd>…<kbd>⌘9</kbd> | open a view; <kbd>⌘0</kbd> the whole board |
-| <kbd>⌘⇧V</kbd> | the views |
-| <kbd>⌘⇧O</kbd> | open another workspace |
-| <kbd>⌘,</kbd> | the settings |
-| <kbd>⌘Z</kbd> | in a form, bring back what was typed |
-| <kbd>?</kbd> | help |
-| <kbd>esc</kbd> | let go of the chosen card, close a panel |
+| <kbd>⌘N</kbd> | New task, in the column of the chosen card |
+| <kbd>⏎</kbd> | Open the chosen task |
+| <kbd>⌘K</kbd> | Palette: an action, a task number or title, an objective |
+| <kbd>⌘F</kbd> or <kbd>/</kbd> | Search |
+| <kbd>⇧F</kbd> | Filters |
+| Arrows | Choose a card |
+| <kbd>⇧</kbd> + arrows | Carry the chosen cards. Release <kbd>⇧</kbd> to drop, <kbd>esc</kbd> to cancel |
+| <kbd>m</kbd>, <kbd>p</kbd> | Move to a column, set the priority |
+| <kbd>l</kbd>, <kbd>t</kbd> | Open the task on its labels, on its deadline |
+| <kbd>f</kbd> | Focus or unfocus |
+| <kbd>o</kbd> | New task linked to the chosen one |
+| <kbd>i</kbd> | Show all facts of the chosen task |
+| <kbd>x</kbd> | Archive or unarchive |
+| <kbd>⇧A</kbd> | Show the archived tasks |
+| <kbd>⇧X</kbd> | Archive the whole column (cairn asks first) |
+| <kbd>⌫</kbd> | Delete into the trash |
+| <kbd>⇧T</kbd> | Trash |
+| <kbd>⌘Z</kbd>, <kbd>⇧⌘Z</kbd> | Undo, redo |
+| <kbd>⇧C</kbd> | Start a Claude session on the chosen task |
+| <kbd>⇧L</kbd> | Labels |
+| <kbd>⌘B</kbd>, <kbd>⇧B</kbd> | Make a backup, list the backups |
+| <kbd>⌘E</kbd>, <kbd>⌘O</kbd> | Export all tasks, import tasks |
+| <kbd>⌘1</kbd>…<kbd>⌘9</kbd>, <kbd>⌘0</kbd> | Open a view, show the whole board |
+| <kbd>⌘⇧O</kbd> | Workspaces |
+| <kbd>⌘,</kbd> | Settings |
+| <kbd>⌘⇧D</kbd> | [Devices](devices.md) |
+| <kbd>esc</kbd> | Release the card, close the panel |
 
-On the Agents page, the arrows or <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd>
-<kbd>l</kbd> choose a session:
-
-| key | what it does |
-|---|---|
-| <kbd>⏎</kbd> | go to the session, or copy the command that resumes it |
-| <kbd>o</kbd> | open its task |
-| <kbd>a</kbd> <kbd>d</kbd> | allow, deny what it asks; <kbd>a</kbd> opens its questions |
-| <kbd>c</kbd> | copy `claude --resume` |
-| <kbd>esc</kbd> | let the session go |
-
-The arrows walk the board. The menu bar offers the same actions; on Windows,
-About cairn closes its Help menu. On Linux,
-where a window has no menu bar of its own, the button at the top right holds
-it: Settings…, Upgrade, then Help and About cairn, then Quit.
+On Linux, the button at the top right holds the menu.
 
 ## A task, open
 
-The form opens over the board, and can be dragged by its ground. It **saves
-itself** every couple of seconds; <kbd>⌘⏎</kbd> or <kbd>⌘S</kbd> saves at once.
+- **Tabs**: Details (<kbd>⌘D</kbd>), Trace (<kbd>⌘T</kbd>), Notes
+  (<kbd>⌘J</kbd>).
+- **Save**: cairn saves when you stop typing and when the form closes.
+  <kbd>⌘S</kbd> saves now. <kbd>⌘⏎</kbd> saves from any field. A new task is
+  made only by **Save**.
+- **Cancel** puts back what the form changed. It does not undo changes made
+  elsewhere.
+- **Labels, objectives, blockers, links**: a list to tick. Type to narrow it.
+  Type a new label to make it.
+- **Steps**: click the box to tick. Drag to reorder. Double-click to rename.
+  <kbd>⌫</kbd> removes the chosen steps after a question.
+- **Deadline**: a calendar. Arrows move a day or a week, <kbd>t</kbd> goes to
+  today, <kbd>⏎</kbd> takes the day. You can also type `2026-12-01` or `+3d`.
+- **Reminders**: under the deadline, type `1d 1h`. `0` means at the deadline.
+- **Conflict**: a bar names the broken rule, with one button for each way out.
+  cairn chooses nothing for you.
+- **Series**: an occurrence shows its rule, with **Edit the series…** and
+  **Skip this one**. A change asks: this one only, or the whole series.
+- **Rule** (a new task): type a rule, or click it to pick each part. cairn
+  shows the next three days.
+- **Notes**: the folder of the task's [notes](context.md). **Open the folder**
+  opens it.
 
-- A task in focus says **In focus** beside its title, with the glowing dot its
-  card wears.
-- **Details** shows the fields; **Trace** (<kbd>⌘T</kbd>) what was done to it, as
-  `trace show` prints it.
-- <kbd>⇥</kbd> walks the fields in the order they are drawn, and from the last back to
-  the title; <kbd>⇧⇥</kbd> walks back.
-- The `labels` and `objectives` fields open lists to tick: typing narrows the
-  list, and a label that does not exist yet is offered to create. A click,
-  or <kbd>space</kbd>, ticks or unticks a line and the list stays open; with
-  a word typed, <kbd>⏎</kbd> takes the line found. **Done** — <kbd>⏎</kbd>
-  with nothing typed, or a click outside — keeps what is ticked; <kbd>esc</kbd>
-  puts it back.
-- The `blockers` and `links` fields open the other tasks to tick, the newest
-  first; typing keeps the ones a search would find.
-- Steps are tiles of the form: tick one with a click, drag one to reorder,
-  choose one and press delete to remove it after asking.
-- A deadline opens a calendar.
-- At the foot, the line saying where the task's [notes](context.md) are.
-- An occurrence of a series says its rule; saving it asks whether the change is
-  for this one or the whole series.
+## Search, filters, views
 
-## Searching, filtering, views
-
-<kbd>⌘F</kbd> narrows the board in place as you type, every page alike. <kbd>⇧F</kbd>, or
-**+ Filter**, adds a filter — column, priority, label, objective, a day due by,
-unblocked, series, focus — and what filters the board stands above it as pills. Each
-value says how many tasks it would keep.
-
-The Tasks tab names the [view](listing.md#views) in force, `Tasks · <view>`,
-and a dot marks it when a filter or a search stands on top of it. The arrow
-in the tab, or <kbd>⌘⇧V</kbd>, drops the views under it:
-
-- type to narrow them; click one, or <kbd>⏎</kbd>, to open it; **Whole board**
-  leaves the view. <kbd>⌘1</kbd>…<kbd>⌘9</kbd> open them from anywhere, <kbd>⌘0</kbd> the whole board;
-- **Save to the view** keeps what stands on top of the view in it;
-- **Save as a view…** keeps what filters the board under a name — greyed until
-  a filter or a search is on, with <kbd>⇧F</kbd> beside it;
-- **Edit the views…** renames, moves and deletes them.
+- **Search** finds words in the number, title, description, steps and labels.
+  <kbd>⏎</kbd> keeps it as a pill.
+- **Filters**: column, priority, label, objective, due by, unblocked, series,
+  focus. Each value shows how many tasks it keeps. Each filter is a pill; its
+  × removes it. **Clear** removes all.
+- In the filter menu: <kbd>space</kbd> adds a value. On a label, <kbd>a</kbd>
+  makes a new pill that a task must also meet; <kbd>n</kbd> keeps the tasks
+  without the label.
+- **Views**: **Save as a view…** keeps the filters under a name.
+  <kbd>⌘1</kbd>…<kbd>⌘9</kbd> open views. See [views](listing.md#views).
 
 ## Objectives
 
-The Objectives page is a tree on the left — each objective with its
-sub-objectives under it, a parent folded until opened — and the chosen one on
-the right: how far along it is, its time, its sub-objectives as tiles, and its
-tasks. <kbd>t</kbd> shows its tasks on the board, with a bar narrowing to each part.
-Deleting one asks, row by row, what becomes of what it holds. See
+The page shows the tree of objectives at the left. The chosen objective shows
+at the right: progress, time, sub-objectives, notes and tasks. See
 [objectives](objectives.md).
 
-## Time
+- Arrows walk the tree. <kbd>→</kbd> opens a parent, <kbd>←</kbd> closes it.
+- <kbd>⇧↑</kbd> <kbd>⇧↓</kbd> or a drag move an objective.
+- <kbd>⏎</kbd> edits, <kbd>⌘⌫</kbd> deletes (cairn asks what becomes of its
+  tasks), <kbd>t</kbd> shows its tasks on the board.
+- A late objective, or one that waits on another, shows in the late colour.
 
-The Time page shows a day, a week or a month — <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> — each day with
-its total and a line per task. With `[time] weekends = "hidden"`, a week is
-five days. See [the timesheet](trace.md#how-long-the-work-took).
+## Time and series
+
+- **Time**: a day, a week or a month (<kbd>1</kbd>, <kbd>2</kbd>,
+  <kbd>3</kbd>), with the time of each task. Type `#42 45m` at the foot to add
+  time. See [the timesheet](trace.md#how-long-the-work-took).
+- **Series**: each series with its rule, next days and occurrences.
+  <kbd>e</kbd> edits, <kbd>s</kbd> skips the next, <kbd>x</kbd> stops,
+  <kbd>r</kbd> resumes, <kbd>⌫</kbd> deletes. See [series](series.md).
 
 ## Agents
 
-The Agents page shows a card for each Claude session running in the workspace:
-whether it works, waits for you or is idle, and since when; what it does or
-what it waits for; the task it holds and its open steps; its branch, model and
-context; its folder and terminal. A session holding no task shows too, under
-the name Claude gave it, and **Maybe #n …? Tie** when a task in focus or in current is held
-by no session — the one its branch names when several are. Two sessions
-holding one task each say so. Resting the pointer on a card's title, what it
-does, its branch, its model or where it runs shows them whole. **State**, **Task** and **Project** at
-the top group the cards.
-
-- **Go to session** brings its terminal to the front when cairn reaches it,
-  **Open task** opens its task; a session holding none offers **New task** and
-  **Tie…**. The mark after its id copies the command that resumes it. A
-  session in a worktree Claude made is said under its repository's name.
-- A session working that has written nothing for `agents.silent` (10m unless
-  set) says **silent for 12m**, in amber. Its context turns amber at 70%, and
-  red with **compact soon** at 85%.
-  What it does is said in a few words: "Runs go", "Edits card.go".
-- **Click** a card to open its task and bring its terminal to the front:
-  iTerm2, Terminal and Ghostty on macOS, kitty on Linux. In any other terminal, or in
-  an editor, the command that resumes the session is copied instead. On
-  Windows the card names what the session runs in — Windows Terminal, VS
-  Code, WezTerm or Claude Desktop — and a click copies the command, for
-  PowerShell.
-- **Right-click** a card to open its task, go to the session, copy the
-  command that resumes it, make a task for it — named as Claude named the
-  session, put in current — or tie it to a task of the board.
-- **Right-click** a task card, then **Start a Claude session…**: choose the
-  terminal and the folder; claude starts there, asked to work on the task.
-- The red count beside the tab says how many sessions wait for you, and a
-  desktop notification says when one starts waiting. `agents.count` and
-  `agents.notify` turn each off.
-- With `agents.permissions = true`, a session asking leave to use a tool asks
-  on its card while the window is open: **Allow**, **Allow always…**,
-  in the project's settings or in yours, or **Deny**. A session asking
-  questions says how many; **Answer…** opens them, one option or several
-  each, and **Send** answers once every question has one. With the window closed, or the key
-  off, the terminal asks as it always does.
-
-`pages.agents = "hidden"` takes the page away. See
+One card for each Claude session in the workspace: its state, what it does,
+its task, its context and its tokens. See
 [Claude Code](claude-code.md#the-sessions-running).
+
+- **Go to session** shows its terminal (iTerm2, Terminal, Ghostty, kitty).
+  Other terminals: **Copy the command**.
+- **Open task**, **New task**, **Tie…** link a session to a task.
+- Amber means silent for a long time, or a context above 70 %.
+- A count on the tab, and a notification, tell you when a session waits.
+- With `agents.permissions = true`, a session asks on its card: **Allow** or
+  **Deny**, and **Answer…** for its questions.
 
 ## Labels, backups, settings
 
-- <kbd>⇧L</kbd> lists every label with what carries it: <kbd>n</kbd> makes one, <kbd>r</kbd> renames, <kbd>c</kbd>
-  chooses its colour, <kbd>⌘⌫</kbd> takes it off everything after asking.
-- <kbd>⇧B</kbd> lists the backups; <kbd>⏎</kbd> restores one after asking, a backup of what the
-  store holds made first.
-- <kbd>⌘,</kbd> opens the settings, for **This workspace** or for **All workspaces**.
-  Each row says what it does; resting the pointer on it shows its key. Beside
-  it, where its value comes from: **Default**, **Shared** by all workspaces,
-  **Only here**, or **Changed**; **Use the shared value** and **Back to
-  default** take a change back. A change is written to the file at once,
-  keeping its comments; **Open the file** opens it. A field typed in is saved by <kbd>⏎</kbd> or a click elsewhere,
-  and <kbd>esc</kbd> puts it back; a day is picked on the calendar, and the workspace's
-  colour on its swatches, by a click or by the arrows and <kbd>⏎</kbd>; a number of days
-  steps with **−** and **+**; the dragged card's opacity slides, by a drag
-  or by <kbd>←</kbd> and <kbd>→</kbd> five at a time. For a workspace, **Files** shows where its
-  board is, and its **Notes folder**, typed or picked with **Choose…**; the notes left in
-  the folder before are offered **Move them** or **Leave them**.
+- **Labels** (<kbd>⇧L</kbd>): <kbd>n</kbd> new, <kbd>r</kbd> rename,
+  <kbd>c</kbd> colour, <kbd>⌘⌫</kbd> delete.
+- **Backups** (<kbd>⇧B</kbd>): <kbd>⏎</kbd> restores one, after a backup of
+  the board now. See [backups](backups.md).
+- **Settings** (<kbd>⌘,</kbd>): three levels, **This device**, **Me**, **This
+  board**. Each row says where its value comes from. **Set here** writes it at
+  this level. **Use the shared value** removes it from this level.
+- **Theme…**: nine schemes, or your own base16 `.yaml`. See
+  [configuration](config.md#every-key).
 
 ## Workspaces
 
-The window's title, and a pill at its top, name the workspace it shows, in the
-workspace's colour. <kbd>⌘⇧O</kbd>, or a click on the pill, opens the switcher:
-choosing another workspace opens it in a window of its own, or brings it
-forward when it is already open. <kbd>⌘⇧</kbd> and a figure choose one directly.
+The pill at the top names the workspace. Click it, or push <kbd>⌘⇧O</kbd>:
 
-**New workspace…**, at the foot of the switcher, opens a dialog:
+- Choose a workspace. It opens in its own window.
+- **Rename…**: a new name on every device.
+- **Open a folder…**: open a board by its path.
+- **New workspace…**: a name, a folder, a notes folder, a colour. See
+  [Notes in Obsidian](notes-obsidian.md).
+- Two workspaces with the same name, after a device joins: choose **Keep
+  both**, **Merge**, or keep one. cairn makes a backup first. See
+  [devices](devices.md#a-device-that-has-workspaces-of-its-own).
 
-1. Type its **name**: lowercase letters, digits and dashes.
-2. Its **folder** follows the name, `~/.cairn/<name>`. Click the field to type
-   another, or **Choose…** to pick it in the system's dialog — on Linux,
-   zenity's; without zenity the folder is typed. A folder that holds a board
-   already is opened as it is.
-3. Its **notes** stay in its folder unless another is typed or chosen — a
-   vault's, for one: see [Notes in Obsidian](notes-obsidian.md).
-4. Click a **colour**. Without one, it wears a colour read off its name.
-5. Untick **Switch to it now** to make it without opening it.
-6. **Create**, or <kbd>⏎</kbd>. <kbd>⇥</kbd> goes from field to field; <kbd>esc</kbd> or
-   **Cancel** makes nothing. A name cairn does not take is said in the dialog.
+## Trash
 
-## While it is open
-
-What another terminal or an agent changes turns up on its own. When the window
-opens, the board arrives by a short intro, which the configuration can
-[change](config.md#every-key). A store that is behind this cairn is offered
-its changes, a backup made first; one a newer cairn changed is refused.
+A deleted task goes to the trash. <kbd>⌘Z</kbd> brings it back at once.
+**Trash** (<kbd>⇧T</kbd>) lists the deleted tasks. **Put back**
+(<kbd>⏎</kbd>) returns a task with its steps, labels, links and notes.
+**Delete for good…** and **Empty the trash…** ask first. After 30 days, a
+task goes by itself.

@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "cairn",
-      "source": "./plugin/claude",
+      "source": "./crates/cairn-node/plugin",
       "description": "Ties a Claude Code session to the cairn task it serves."
     }
   ]

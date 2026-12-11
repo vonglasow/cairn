@@ -1,0 +1,6 @@
+[alias]
+xtask = "run -q -p xtask --"
+
+# The seed of the property tests at each commit; the nightly run draws its own.
+[env]
+PROPTEST_RNG_SEED = "348"

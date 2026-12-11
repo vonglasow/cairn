@@ -1,8 +1,0 @@
-{
-  "name": "cairn",
-  "description": "Ties a Claude Code session to the cairn task it serves: its notes as context, its focus held while the work goes on.",
-  "author": {
-    "name": "cairn"
-  },
-  "version": "v0.15.1"
-}

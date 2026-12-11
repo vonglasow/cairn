@@ -1,0 +1,130 @@
+---
+source: crates/cairn-mcp/tests/serve.rs
+expression: "cairn_mcp::tool(task_new)"
+---
+{
+  "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+  },
+  "description": "Make a new task, carrying whatever of its attributes were given.",
+  "inputSchema": {
+    "properties": {
+      "after-done": {
+        "description": "count the rule from the day the last one is done, rather than on the calendar",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "blocker": {
+        "description": "the number of a task in its way; when changing, 3 or +3 adds one, -3 takes one away, =3 replaces them all",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "column": {
+        "description": "the column it sits in",
+        "enum": [
+          "backlog",
+          "todo",
+          "current",
+          "blocked",
+          "watching",
+          "paused",
+          "done"
+        ],
+        "type": "string"
+      },
+      "deadline": {
+        "description": "the day it is wanted by, and an hour if wanted: 2026-09-01 14:00",
+        "type": "string"
+      },
+      "desc": {
+        "description": "what the task is; what was done or decided goes in its notes",
+        "type": "string"
+      },
+      "estimate": {
+        "description": "how long it should take",
+        "type": "string"
+      },
+      "every": {
+        "description": "a rule it comes back by, in plain words: every weekday 10:30, every other thursday 14:00, every 3 days after done, every monday 10 times, every day until 2026-12-31; the task is its first occurrence",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "from": {
+        "description": "the day the rule counts from; today when it is not said",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "label": {
+        "description": "a label it carries; when changing, x or +x adds one, -x takes one off, =x replaces them all",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "link": {
+        "description": "the number of a task it is linked to; when changing, 3 or +3 adds one, -3 takes one away, =3 replaces them all",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "objective": {
+        "description": "the number of an objective it serves; when changing, 4 or +4 adds one, -1 takes one away, =4 replaces them all",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "priority": {
+        "description": "the priority it carries",
+        "enum": [
+          "low",
+          "normal",
+          "high",
+          "critical"
+        ],
+        "type": "string"
+      },
+      "reason": {
+        "description": "what is in its way and is not a task cairn holds",
+        "type": "string"
+      },
+      "remind": {
+        "description": "a reminder before the deadline: 1d, 1h, 0 for at it",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "spent": {
+        "description": "the time spent on it, the time in focus included; +30m adds time today, -15m takes some back",
+        "type": "string"
+      },
+      "steps": {
+        "description": "its steps, one a line: \"[x] its title\" for one done, \"[ ] its title\" for one not; they replace the steps it had",
+        "type": "string"
+      },
+      "title": {
+        "description": "what the task is called; #label, !priority and ^deadline in it set them, \\# keeps the sign as text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "type": "object"
+  },
+  "name": "task_new",
+  "title": "Make a new task"
+}

@@ -39,6 +39,13 @@ claude mcp remove cairn
 claude mcp add --scope user cairn -- cairn mcp serve --access full
 ```
 
+### The plugin
+
+`cairn plugin write` writes the plugin, named `cairn`, into the
+`claude-plugin` folder of the data folder, and prints the two commands
+that install it from there; `cairn plugin show` prints them without writing.
+It takes the place of the plugin of 0.15: both are named `cairn`. It needs `cairn` and `jq` on the `PATH`.
+
 ## Words
 
 In a conversation with Claude, "task" alone is Claude's own to-do list. A
@@ -50,7 +57,10 @@ cairn task is said **"task cairn"** and written **`cairn#123`** — beside
 **Attaching.** Say which task you work on — "let's work on cairn#123",
 "work on cairn#42". Claude puts it in focus, which moves waiting work into
 `current`, then reads from the task's notes `summary.md`, the latest dated
-entries, its steps, and `ticket.md` when there is one.
+entries, its steps, and `ticket.md` when there is one. A task that is not in
+`current` after it is put in focus, such as one in `blocked`, is said to
+Claude by the plugin's hook: Claude tells you, and works on it only once you
+answer.
 
 **Choosing.** Ask what to work on. Claude lists the first five tasks of `todo`
 and `current` that nothing blocks, in the board's order, and you pick one.
@@ -65,6 +75,10 @@ new task linked to it is opened.
 **Closing.** When the work is delivered, Claude writes what was delivered and
 what was left out, rewrites the summary, puts the task in `done` and lets go
 of the focus.
+
+**A column worked through.** Asked to do the `todo` column, Claude reads it
+again before each task and takes the first one: a task you add or move while
+it works is taken in its place.
 
 **Detaching.** When the subject changes or you stop, Claude updates the
 summary and lets go of the focus. A session closed abruptly lets go of it
@@ -102,16 +116,13 @@ claude --resume <session-id>
 
 ## The sessions running
 
-`cairn agent list` lists the Claude sessions running in the workspace, and the
-window's Agents tab shows them. From there:
+`cairn agent list` lists the Claude sessions running in the workspace, those
+of Claude Desktop with those of a terminal, and the window's Agents tab shows
+them. From there:
 
 - `cairn agent go <session>` brings its terminal to the front: iTerm2,
-  Terminal and Ghostty (1.4 and later) on macOS, kitty on Linux. Any other terminal, or an editor, says
-  the command that resumes it instead. On Windows the session says what it
-  runs in — Windows Terminal, VS Code, WezTerm or Claude Desktop — and
-  `cairn agent go` says the command that resumes it, since none of them is
-  brought to the front. That command is for PowerShell, Windows PowerShell
-  5.1 included.
+  Terminal and Ghostty on macOS, kitty on Linux. Any other terminal, an
+  editor or Claude Desktop says the command that resumes it instead.
 - `cairn agent start --folder <dir> --terminal <terminal> [--task <n>]`
   starts claude in a new tab, asked to work on the task when one is named;
   `cairn agent terminals` names the terminals it starts in.
@@ -131,8 +142,9 @@ window's Agents tab shows them. From there:
 
 A session uses the workspace of the project it runs in — a project holding a
 workspace's folder, its `.cairn` say — the way the command line does from
-there. At its start, the hook says which workspace answers, and why. A project
-that holds no workspace can name one in its `.claude/settings.json`:
+there, or the one its `.cairn.toml` names. At its start, the hook says which
+workspace answers, and why. A project can also name one in its
+`.claude/settings.json`:
 
 ```json
 {
@@ -149,7 +161,8 @@ Two more skills read without changing the work:
 - **`recap`** reads back the last day worked, or a week: what was done, the
   time per task, and for a week the objectives that moved. It also reads the
   Claude Code sessions of the period that no task names, and proposes a task
-  for each; on your word it attaches them and adds their time.
+  for each; on your word it attaches them and adds their time. A session
+  tied to a task of another workspace is said, not proposed.
 - **`status`** says where things stand: the tasks in focus and in `current`
   with their open steps, what was done since the last day worked, what is left
   in the version, and what waits on you.

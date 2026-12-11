@@ -1,0 +1,20 @@
+[package]
+name = "cairn-cli"
+description = "The command line of cairn."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cairn-core = { path = "../cairn-core" }
+cairn-ipc = { path = "../cairn-ipc" }
+cairn-mcp = { path = "../cairn-mcp" }
+cairn-text = { path = "../cairn-text" }
+clap = { version = "4", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "string"] }
+clap_complete = "4"
+rpassword = "7.5.5"
+serde_json = "1"
+
+[lints]
+workspace = true

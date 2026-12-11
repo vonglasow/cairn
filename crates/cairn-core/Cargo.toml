@@ -1,0 +1,18 @@
+[package]
+name = "cairn-core"
+description = "The rules of cairn: every decision, no I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+loro = "1.18"
+jiff = { version = "1", default-features = false, features = ["std"] }
+serde_json = "1"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest = "1"

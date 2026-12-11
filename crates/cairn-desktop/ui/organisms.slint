@@ -1,0 +1,180 @@
+import { Words, Theme, Cards, ColumnData, Motion, Posed } from "tokens.slint";
+import { Heading } from "atoms.slint";
+import { Card } from "molecules.slint";
+
+export component Column inherits VerticalLayout {
+    in property <ColumnData> data;
+    in property <bool> stalled;
+    property <length> apart: stalled ? 6px : 8px;
+    spacing: apart;
+    head := HorizontalLayout {
+        spacing: 6px;
+        padding-left: 4px;
+        padding-right: 4px;
+        property <bool> over: Cards.carrying != "" && Cards.carry-at.x >= self.absolute-position.x && Cards.carry-at.x < self.absolute-position.x + root.width && Cards.carry-at.y >= self.absolute-position.y && Cards.carry-at.y < self.absolute-position.y + self.height;
+        changed over => {
+            if over {
+                Cards.over-column = root.data.column;
+                Cards.over-card = root.data.cards.length > 0 ? root.data.cards[0].number : "";
+                Cards.over-above = true;
+            }
+        }
+        Heading {
+            horizontal-stretch: 1;
+            text: data.name;
+            font-size: stalled ? 12px : 12.5px;
+        }
+        Text {
+            text: data.count;
+            font-size: stalled ? 12px : 12.5px;
+            color: Theme.faint;
+        }
+    }
+    if data.cards.length == 0: Text {
+        height: stalled ? 40px : 64px;
+        text: Words.say(Words.lang, "desktop-nothing-here");
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: Theme.faint;
+    }
+    VerticalLayout {
+        for c[i] in data.cards: VerticalLayout {
+            if i > 0: TouchArea {
+                height: apart;
+                double-clicked => {
+                    Cards.adding(root.data.column, root.data.cards[i - 1].number);
+                }
+            }
+            Card {
+                data: c;
+                stalled: stalled;
+                column: root.data.column;
+            }
+        }
+    }
+    Rectangle {
+        min-height: stalled ? 16px : 48px;
+        preferred-height: self.min-height;
+        vertical-stretch: 1;
+        property <bool> over: Cards.carrying != "" && Cards.carry-at.x >= self.absolute-position.x && Cards.carry-at.x < self.absolute-position.x + self.width && Cards.carry-at.y >= self.absolute-position.y && Cards.carry-at.y < self.absolute-position.y + self.height;
+        changed over => {
+            if over {
+                Cards.over-column = root.data.column;
+                Cards.over-card = "";
+                Cards.over-above = false;
+            }
+        }
+        ContextMenuArea {
+            Menu {
+                for m in Cards.board-menu: MenuItem {
+                    property <bool> adds: m.key == "new";
+                    title: adds ? Words.with(Words.lang, "desktop-new-in", [
+                        "column", root.data.name]) : m.said;
+                    activated => {
+                        Cards.column-chose(root.data.column, root.data.cards.length > 0 ? root.data.cards[root.data.cards.length - 1].number : "", m.key);
+                    }
+                }
+            }
+            TouchArea {
+                double-clicked => {
+                    Cards.adding(root.data.column, root.data.cards.length > 0 ? root.data.cards[root.data.cards.length - 1].number : "");
+                }
+            }
+        }
+        if over: Rectangle {
+            y: 0;
+            height: 3px;
+            background: Theme.accent;
+        }
+    }
+}
+
+export component Lane inherits Rectangle {
+    in property <ColumnData> data;
+    in property <bool> stalled;
+    in property <float> dim: 1;
+    property <Posed> posed: Motion.playing && data.ground >= 0 && data.ground < Motion.grounds.length ? Motion.grounds[data.ground] : Motion.rest;
+    property <bool> asking: Motion.asking;
+    changed asking => {
+        Motion.grounded(data.ground, self.absolute-position.x - Motion.camera.dx, self.absolute-position.y - Motion.camera.dy, self.width, self.height);
+    }
+    accessible-role: list;
+    accessible-label: data.name;
+    background: Theme.raised.with-alpha(posed.drafted ? posed.fill : 1);
+    border-radius: 10px;
+    border-width: posed.drafted ? 1px : 0px;
+    border-color: Theme.rule.with-alpha(1 - posed.fill);
+    clip: true;
+    opacity: dim * posed.seen * (1 - min(0.6, posed.soft / 20));
+    transform-scale-x: posed.wide;
+    transform-scale-y: posed.high;
+    transform-origin: { x: self.width * posed.px, y: self.height * posed.py };
+    property <int> sighted: Cards.sighted;
+    changed sighted => {
+        if Cards.sight-x >= view.absolute-position.x && Cards.sight-x < view.absolute-position.x + view.width {
+            if Cards.sight-y < view.absolute-position.y {
+                view.content-y = min(0, view.content-y + view.absolute-position.y - Cards.sight-y + 8px);
+            } else if Cards.sight-y + Cards.sight-h > view.absolute-position.y + view.height {
+                view.content-y = max(view.height - lane.height, view.content-y - (Cards.sight-y + Cards.sight-h - view.absolute-position.y - view.height) - 8px);
+            }
+        }
+    }
+    view := Flickable {
+        width: 100%;
+        height: 100%;
+        interactive: false;
+        content-height: lane.height;
+        lane := Column {
+            x: 8px;
+            width: view.width - 16px;
+            height: max(self.preferred-height, view.height);
+            padding-top: 8px;
+            padding-bottom: 8px;
+            data: root.data;
+            stalled: root.stalled;
+        }
+    }
+    if view.content-y < 0: Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: stuck.preferred-height;
+        background: Theme.raised;
+        drop-shadow-blur: 6px;
+        drop-shadow-offset-y: 2px;
+        drop-shadow-color: #0006;
+        stuck := HorizontalLayout {
+            padding-top: 8px;
+            padding-bottom: 6px;
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 6px;
+            Heading {
+                horizontal-stretch: 1;
+                text: root.data.name;
+                font-size: root.stalled ? 12px : 12.5px;
+            }
+            Text {
+                text: root.data.count;
+                font-size: root.stalled ? 12px : 12.5px;
+                color: Theme.faint;
+            }
+        }
+    }
+    if lane.height > view.height: Rectangle {
+        x: root.width - 6px;
+        width: 4px;
+        height: max(24px, view.height * view.height / lane.height);
+        y: -view.content-y / (lane.height - view.height) * (view.height - self.height);
+        border-radius: 2px;
+        background: thumb.has-hover || thumb.pressed ? Theme.low : Theme.rule;
+        thumb := TouchArea {
+            moved => {
+                view.content-y = clamp(view.content-y - (self.mouse-y - self.pressed-y) * lane.height / view.height, view.height - lane.height, 0);
+            }
+        }
+    }
+    Rectangle {
+        background: Theme.back.with-alpha(posed.shade);
+    }
+}

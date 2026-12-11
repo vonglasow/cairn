@@ -1,175 +1,36 @@
-# The checks a commit runs, run again on every pull request — see
-# DECISIONS.md. A change Dependabot proposes was made on no machine, so no
-# hook judged it; this is what does. Every hook prek has at commit, on every
-# file. On Linux, so the half of what cairn says it runs on that is not where
-# it is written is judged each time. And mutation, which no hook runs: it froze
-# the machine it ran on, so it runs here, by hand only, over the packages
-# holding the rules: a report, never a gate.
+# The checks prek runs at commit, on the three systems cairn ships on.
 name: check
 
 on:
+  workflow_call:
   pull_request:
   push:
     branches: [main]
-  # The mutation sweep, run by hand — see DECISIONS.md.
-  workflow_dispatch:
-  # release.yml calls it on the commit a tag names, and releases nothing unless
-  # every job here passed on that commit — see DECISIONS.md.
-  workflow_call:
 
 permissions:
   contents: read
 
-# A push that follows another takes its place: the sweep of a commit already
-# replaced says nothing anybody will act on. A sweep run by hand is in a group
-# of its own, so a push does not cancel it.
 concurrency:
-  group: check-${{ github.ref }}-${{ github.event_name }}
+  group: check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  prek:
-    runs-on: ubuntu-24.04
-    env:
-      # Drawing off screen needs a GPU the runner does not have; the tests that
-      # draw say so and are skipped, as in scripts/linux.sh.
-      CAIRN_WINDOWLESS: "1"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            tools/go.sum
-      - name: the graphics headers the window is built against, and jq
-        run: scripts/linux-headers.sh jq
-      # The prek this action was released with, checked against the sum it
-      # carries: it moves when Dependabot moves the action.
-      # Every hook but the coverage floor, which the jobs below hold: run
-      # here, it ran the whole suite end to end, the window's half of it alone
-      # longer than everything else — see cairn#266.
-      - uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
-        env:
-          SKIP: cover-check
-        with:
-          prek-version: latest-known
-          extra-args: --all-files
-
-  # The suite's coverage in four parts side by side — the window, the command
-  # line, the terminal, the rest — each crediting every package it reaches,
-  # so the profile is the one a single run writes, made in the time of its
-  # longest part.
-  coverage:
-    runs-on: ubuntu-24.04
+  check:
     strategy:
       fail-fast: false
       matrix:
-        part: [gui, cli, tui, rest]
-    env:
-      CAIRN_WINDOWLESS: "1"
+        os: [ubuntu-26.04, macos-26, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            tools/go.sum
-      - name: the graphics headers the window is built against, and jq
-        run: scripts/linux-headers.sh jq
-      - name: the suite's ${{ matrix.part }} part, with its profile
-        run: make coverage-part PART=${{ matrix.part }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: coverage-${{ matrix.part }}
-          path: coverage-${{ matrix.part }}.out
-          if-no-files-found: error
-
-  # The floors, on the four parts made one profile: the hook prek skipped
-  # above, judging what the commit's hooks judge.
-  coverage-floor:
-    needs: coverage
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            tools/go.sum
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          pattern: coverage-*
-          merge-multiple: true
-      - name: the floors, in total and per package
-        run: make coverage-merge && make -o coverage.out cover-check
-
-  # The suite with the race detector, which the commit's hooks no longer run:
-  # with it the suite took more than ten minutes on a Mac — see cairn#266.
-  race:
-    runs-on: ubuntu-24.04
-    env:
-      CAIRN_WINDOWLESS: "1"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            tools/go.sum
-      - name: the graphics headers the window is built against, and jq
-        run: scripts/linux-headers.sh jq
-      - name: the suite, with the race detector
-        run: make race
-
-  # The packages holding the rules, as scripts/mutation.sh lists them: one job
-  # each, side by side, so the sweep lasts as long as its longest package. By
-  # hand only.
-  gate:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-24.04
-    outputs:
-      packages: ${{ steps.list.outputs.packages }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - id: list
-        run: echo "packages=$(scripts/mutation.sh --list)" >>"$GITHUB_OUTPUT"
-
-  mutation:
-    needs: gate
-    runs-on: ubuntu-24.04
-    # Each mutant a build and a run of its package's tests: bounded so a hang
-    # cannot hold a runner, and a package past it is one to split — `split` in
-    # scripts/mutation.sh, which lists it shard by shard.
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        package: ${{ fromJSON(needs.gate.outputs.packages) }}
-    env:
-      CAIRN_WINDOWLESS: "1"
-      MUTATION_WORKERS: "4"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            tools/go.sum
-      - name: the graphics headers the window is built against, and jq
-        run: scripts/linux-headers.sh jq
-      - name: mutation, ${{ matrix.package }} (gremlins)
-        run: make mutation PKG=${{ matrix.package }}
-      - id: name
-        if: always()
-        run: echo "report=mutation-report-$(echo '${{ matrix.package }}' | tr -c 'a-z0-9\n' -)" >>"$GITHUB_OUTPUT"
-      - name: what the sweep found
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: ${{ steps.name.outputs.report }}
-          path: mutation-report/
+      - run: cargo install --locked cargo-deny cargo-llvm-cov
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo deny check
+      - run: cargo xtask schemas --check
+      - run: scripts/cover.sh
+      - run: cargo test --release -p cairn-core under_a_second
+      - run: cargo test --release -p cairn-node --lib under_a_second

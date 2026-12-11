@@ -1,0 +1,175 @@
+# The licences THIRD_PARTY_NOTICES may carry: the ones cargo deny accepts.
+accepted = ["0BSD", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "BSL-1.0", "CC0-1.0", "CDLA-Permissive-2.0", "ISC", "LicenseRef-Slint-Royalty-free-2.0", "MIT", "MPL-2.0", "Unicode-3.0", "Unlicense", "Zlib"]
+ignore-dev-dependencies = true
+ignore-build-dependencies = false
+
+
+# Slint ships its licence texts under LICENSES/; cairn takes the royalty-free one.
+[slint.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[slint.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[slint.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[slint.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[slint-build.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[slint-build.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[slint-build.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[slint-build.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[slint-macros.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[slint-macros.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[slint-macros.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[slint-macros.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-backend-selector.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-backend-selector.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-backend-selector.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-backend-selector.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-backend-winit.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-backend-winit.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-backend-winit.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-backend-winit.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-common.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-common.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-common.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-common.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-compiler.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-compiler.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-compiler.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-compiler.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-core.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-core.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-core.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-core.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-core-macros.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-core-macros.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-core-macros.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-core-macros.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-renderer-femtovg.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-renderer-femtovg.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-renderer-femtovg.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-renderer-femtovg.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-renderer-skia.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-renderer-skia.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-renderer-skia.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-renderer-skia.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"
+[i-slint-renderer-software.clarify]
+license = "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0"
+[[i-slint-renderer-software.clarify.files]]
+path = "LICENSES/GPL-3.0-only.txt"
+license = "GPL-3.0-only"
+checksum = "b6a8bf63ae2c95b0aa256ee774680d7bd18f21f457da75466f7610b3b16acc4e"
+[[i-slint-renderer-software.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Royalty-free-2.0.md"
+license = "LicenseRef-Slint-Royalty-free-2.0"
+checksum = "5167f5056e850419106ab6265efbdca7cba4d99c849d1445ca0bbf6a1e2315fe"
+[[i-slint-renderer-software.clarify.files]]
+path = "LICENSES/LicenseRef-Slint-Software-3.0.md"
+license = "LicenseRef-Slint-Software-3.0"
+checksum = "a235744b92f4453fe18e081e54f29468a6a9db6a44e9a8f6364a48001ba4f10f"

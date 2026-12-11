@@ -1,71 +1,31 @@
-#!/usr/bin/env bash
-# release.sh — make a version: refuse what is not one, check everything, and
-# tag it. Pushing the tag hands it over.
-#
-#   make release          (which runs this)
-#   make next-version     (which says what it would tag, and does nothing)
-#
-# The one way a version is made. Its number is not chosen by hand: svu reads
-# it off the commits since the last version — a fix moves the patch, a
-# feature the minor, a BREAKING CHANGE the major once there is a 1.0 — the
-# rules DECISIONS.md writes down, kept by the commit messages commitlint
-# already holds to. A number typed by hand is a number somebody misread the
-# history for.
-#
-# The tag is made only once everything has passed, so a version that failed
-# its checks is not a version at all. Everything is every hook; the mutation
-# sweep is a report run by hand — see DECISIONS.md. Run again on a
-# commit already tagged, it checks it again, under the tag that is there.
-set -euo pipefail
+#!/bin/sh
+# Makes a version on main: refuses what is not one, checks, tags here; `next` only says it.
+set -eu
 
-cd "$(dirname "$0")/.."
-
-die() {
-  echo "$*" >&2
-  exit 1
+refuse() {
+	echo "release: $1" >&2
+	exit 1
 }
 
-[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "a version is made on main"
-[ -z "$(git status --porcelain)" ] || die "a version is made from a clean tree"
+command -v git-cliff >/dev/null || refuse "git-cliff is missing. Install it: brew install git-cliff."
 
-svu() { go tool -modfile=tools/go.mod svu "$@"; }
+last=$(git describe --tags --abbrev=0 --match 'v[0-9]*')
+version=$(git cliff --config cliff.toml --bumped-version 2>/dev/null)
+case $version in
+v[0-9]*.[0-9]*.[0-9]*) ;;
+*) refuse "\"$version\" is no version." ;;
+esac
+[ "$version" != "$last" ] || refuse "nothing to release since $last."
+! git rev-parse -q --verify "refs/tags/$version" >/dev/null || refuse "the tag $version is there already."
 
-if tag=$(git describe --tags --exact-match 2>/dev/null); then
-  [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "this commit is tagged $tag, which is not a version"
-  echo "this commit is $tag already: checking it again"
-  fresh=false
-else
-  tag=$(svu next --v0)
-  [ "$tag" != "$(svu current)" ] || die "nothing since $tag calls for a version: no feat, no fix, no BREAKING CHANGE"
-  fresh=true
-  # The plugin installed from GitHub is the one at the tag: it says its
-  # version, which the hook compares with the cairn it runs.
-  manifest=plugin/claude/.claude-plugin/plugin.json
-  if [ "$(jq -r '.version // empty' "$manifest")" != "$tag" ]; then
-    jq --arg version "$tag" '.version = $version' "$manifest" >"$manifest.new"
-    mv "$manifest.new" "$manifest"
-    git add "$manifest"
-    git commit -q -m "chore(release): $tag"
-  fi
-  echo "this commit becomes $tag"
+if [ "${1:-}" = next ]; then
+	echo "$version"
+	exit 0
 fi
+[ "$(git branch --show-current)" = main ] || refuse "run it on main."
+[ -z "$(git status --porcelain)" ] || refuse "the tree has changes. Commit or stash them first."
 
-# Mutation gates nothing: said here so a version is not made thinking it did.
-echo "make this version from a commit whose check run is green; mutation is a report run by hand"
-make release-check
-make linux
-make build
-
-# The tag carries the version's own notes — what changed since the last one —
-# so `git show v1.2.0` answers what a person upgrading wants to know.
-# Verbatim: git strips every line starting with # from a tag's message, and
-# took every heading of the notes with it.
-if $fresh; then
-  scripts/changelog.sh "$tag" | awk '/^## / { n++ } n == 1' | git tag -a --cleanup=verbatim "$tag" -F -
-  echo "tagged $tag"
-fi
-
-# Pushing the tag is what hands the version over: GitHub builds it on every
-# system and publishes it (.github/workflows/release.yml). Pushing is left to
-# whoever made it, who decides it goes out.
-echo "push it to release it: git push origin main && git push origin $tag"
+prek run --all-files
+git cliff --config cliff.toml --unreleased --tag "$version" 2>/dev/null
+git tag -a "$version" -m "$version"
+echo "Tagged $version. Push it: git push origin $version"

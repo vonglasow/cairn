@@ -1,0 +1,30 @@
+[package]
+name = "cairn-node"
+description = "The node of cairn: one per person, it does the I/O the engine never does."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cairn-core = { path = "../cairn-core" }
+cairn-crypto = { path = "../cairn-crypto" }
+cairn-ipc = { path = "../cairn-ipc" }
+cairn-net = { path = "../cairn-net" }
+cairn-text = { path = "../cairn-text" }
+cairn-v1 = { path = "../cairn-v1" }
+directories = "6"
+flate2 = "1.1.11"
+jiff = { version = "1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+serde_json = "1"
+sha2 = "0.11.1"
+tar = "0.4.46"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+toml_edit = "0.25"
+ureq = "3.5.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

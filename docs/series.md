@@ -6,11 +6,10 @@ cairn that is a **series**, and each time it comes back is a task of its own.
 
 ## Turning it on
 
-Recurrence is off until a store's `settings.toml`, or the configuration, says:
+Recurrence is off until the board's settings say:
 
-```toml
-[series]
-on = true
+```sh
+cairn config set series.on true
 ```
 
 Off, there is no `--every`, no `series` command and no series tool for an
@@ -88,16 +87,16 @@ and serving the objectives the template serves.
 |---|---|
 | `task skip N` | archives the open occurrence, writes it skipped, and makes the next |
 | `task edit N … --series` | changes this occurrence and the ones to come: title, priority, labels, estimate, steps, objectives |
-| `series list [--state active\|stopped] [--search …]` | every series, its next day, what it did so far |
+| `series list [--column active\|stopped] [--search …]` | every series, its next day, what it did so far |
 | `series show N` | its rule and next days, template, every occurrence, and its trace |
 | `series edit N` | the template, the rule, the day it counts from, the column; tasks already made never change |
 | `series stop N` | nothing more is made; the open occurrence stays an ordinary task |
 | `series resume N` | from today; nothing is caught up |
 | `series delete N --keep-tasks \| --delete-open \| --delete-tasks --yes` | refused until you say what becomes of its tasks |
 
-On a board, saving an occurrence asks "this one or the whole series"; on the
-command line, `--series` is the answer. Both boards have a series tab, show
-`↻` and the rule on a card, and offer the same three choices on deleting.
+In the window, saving an occurrence asks "this one or the whole series"; on the
+command line, `--series` is the answer. The window has a series page, shows
+`↻` and the rule on a card, and offers the same three choices on deleting.
 
 ## A series never takes back what it made
 
@@ -112,3 +111,6 @@ them all — each one's trace kept.
 template and its trace. `task import` makes each one a new series, its tasks
 tied to it again at their new numbers, so the open one goes on. A series comes
 in whether recurrence is on or not.
+
+Two devices apart that both reach the day of an occurrence make it each, and
+merge them into one task: the board and the series trace show it once.

@@ -1,0 +1,1378 @@
+{
+  "cairn": "tasks",
+  "version": 7,
+  "objectives": [
+    {
+      "number": 1,
+      "title": "Ship cairn 1.0",
+      "state": "active",
+      "priority": "high",
+      "deadline": "+71d",
+      "labels": [
+        "product",
+        "area"
+      ],
+      "description": "Everything a first release needs, and nothing it does not."
+    },
+    {
+      "number": 2,
+      "title": "Make the store dependable",
+      "state": "active",
+      "priority": "normal",
+      "labels": [
+        "technical",
+        "project"
+      ],
+      "estimate": "40h",
+      "parent": 1
+    },
+    {
+      "number": 3,
+      "title": "Redesign the board",
+      "state": "on-hold",
+      "priority": "low"
+    },
+    {
+      "number": 4,
+      "title": "Move to Postgres",
+      "state": "reached",
+      "priority": "normal"
+    },
+    {
+      "number": 5,
+      "title": "Port to mobile",
+      "state": "dropped",
+      "priority": "low"
+    },
+    {
+      "number": 6,
+      "title": "Objective: late, its deadline past",
+      "state": "active",
+      "priority": "critical",
+      "deadline": "-10d"
+    },
+    {
+      "number": 7,
+      "title": "Objective: nothing serves it yet",
+      "state": "active",
+      "priority": "normal"
+    },
+    {
+      "number": 8,
+      "title": "Home automation",
+      "state": "active",
+      "priority": "normal",
+      "labels": [
+        "area"
+      ],
+      "description": "An enclosure, a firmware and the features on top, seen together."
+    },
+    {
+      "number": 9,
+      "title": "Enclosure",
+      "state": "reached",
+      "priority": "normal",
+      "labels": [
+        "project"
+      ],
+      "parent": 8
+    },
+    {
+      "number": 10,
+      "title": "Firmware",
+      "state": "active",
+      "priority": "high",
+      "labels": [
+        "project"
+      ],
+      "parent": 8
+    },
+    {
+      "number": 11,
+      "title": "Features",
+      "state": "active",
+      "priority": "normal",
+      "labels": [
+        "project"
+      ],
+      "parent": 8,
+      "waits_on": [
+        10
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Packaging",
+      "state": "active",
+      "priority": "high",
+      "labels": [
+        "project"
+      ],
+      "parent": 1
+    },
+    {
+      "number": 13,
+      "title": "Documentation",
+      "state": "active",
+      "priority": "normal",
+      "labels": [
+        "project"
+      ],
+      "parent": 1
+    },
+    {
+      "number": 14,
+      "title": "Health",
+      "state": "active",
+      "priority": "normal",
+      "labels": [
+        "area"
+      ],
+      "description": "Back on my feet after the knee: the physiotherapy first, then running again. Both are reached; the area itself is left to be put reached."
+    },
+    {
+      "number": 15,
+      "title": "Physiotherapy",
+      "state": "reached",
+      "priority": "normal",
+      "labels": [
+        "project"
+      ],
+      "parent": 14
+    },
+    {
+      "number": 16,
+      "title": "Run a 10k",
+      "state": "reached",
+      "priority": "normal",
+      "labels": [
+        "project"
+      ],
+      "parent": 14
+    },
+    {
+      "number": 17,
+      "title": "Run the household",
+      "state": "active",
+      "priority": "normal",
+      "labels": [
+        "area"
+      ],
+      "description": "The paperwork and the chores that come back."
+    }
+  ],
+  "labels": [
+    {
+      "label": "release",
+      "colour": "teal"
+    },
+    {
+      "label": "urgent",
+      "colour": "red"
+    },
+    {
+      "label": "carried-by-nothing",
+      "colour": "lavender"
+    },
+    {
+      "label": "project",
+      "colour": "mauve",
+      "scope": "objectives"
+    },
+    {
+      "label": "area",
+      "colour": "sapphire",
+      "scope": "objectives"
+    },
+    {
+      "label": "chore",
+      "colour": "green",
+      "scope": "tasks"
+    }
+  ],
+  "tasks": [
+    {
+      "number": 1,
+      "title": "Write the packaging spec",
+      "state": "current",
+      "priority": "high",
+      "deadline": "-1d",
+      "estimate": "8h",
+      "spent": {
+        "+0d": "3h",
+        "-1d": "2h"
+      },
+      "labels": [
+        "backend",
+        "sprint-172"
+      ],
+      "objectives": [
+        12
+      ],
+      "description": "Three ADRs to read before starting.",
+      "steps": [
+        {
+          "title": "Read ADR 0014",
+          "done": false
+        },
+        {
+          "title": "Settle the multi-chart question",
+          "done": true
+        },
+        {
+          "title": "Write the Flows section",
+          "done": false
+        }
+      ],
+      "focused": true
+    },
+    {
+      "number": 2,
+      "title": "Estimate overrun: 2h planned, 9h spent",
+      "state": "current",
+      "priority": "critical",
+      "deadline": "-7d",
+      "estimate": "2h",
+      "spent": {
+        "-3d": "4h",
+        "-2d": "3h",
+        "-1d": "2h"
+      },
+      "labels": [
+        "store"
+      ],
+      "objectives": [
+        2
+      ],
+      "steps": [
+        {
+          "title": "Back up before rolling back",
+          "done": true
+        },
+        {
+          "title": "Test a rollback on an empty store",
+          "done": false
+        }
+      ],
+      "focused": true
+    },
+    {
+      "number": 3,
+      "title": "Blocked by a reason: the client's answer on quotas",
+      "state": "blocked",
+      "priority": "high",
+      "because": "waiting on the client",
+      "labels": [
+        "product"
+      ],
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Blocked by a task: review after the packaging spec",
+      "state": "watching",
+      "priority": "normal",
+      "blocked_by": [
+        1
+      ],
+      "labels": [
+        "backend"
+      ],
+      "objectives": [
+        12
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Paused: decide on naming",
+      "state": "paused",
+      "priority": "low",
+      "because": "team call",
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Blocked, and nothing blocks it any more",
+      "state": "blocked",
+      "priority": "normal",
+      "blocked_by": [
+        54
+      ],
+      "objectives": [
+        2
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Clean the lockfiles",
+      "state": "todo",
+      "priority": "low",
+      "labels": [
+        "technical",
+        "chore"
+      ],
+      "objectives": [
+        2
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Deadline tomorrow: update the README",
+      "state": "todo",
+      "priority": "normal",
+      "deadline": "+1d",
+      "labels": [
+        "doc"
+      ],
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Deadline today: send the invoice",
+      "state": "todo",
+      "priority": "high",
+      "deadline": "+0d",
+      "objectives": [
+        17
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Deadline in a week: prepare the demo",
+      "state": "todo",
+      "priority": "normal",
+      "deadline": "+7d",
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Deadline far off: renew the passport",
+      "state": "todo",
+      "priority": "low",
+      "deadline": "+200d",
+      "objectives": [
+        17
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Estimate kept: 1h planned for the FAQ, 1h spent",
+      "state": "todo",
+      "priority": "normal",
+      "estimate": "1h",
+      "spent": {
+        "-2d": "1h"
+      },
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 13,
+      "title": "Linked: it does not hold, see the spec",
+      "state": "todo",
+      "priority": "normal",
+      "linked": [
+        1
+      ],
+      "labels": [
+        "bug"
+      ],
+      "objectives": [
+        12
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Priority low: polish the help page",
+      "state": "todo",
+      "priority": "low",
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Priority normal: tune the dimmer curve",
+      "state": "todo",
+      "priority": "normal",
+      "objectives": [
+        11
+      ]
+    },
+    {
+      "number": 16,
+      "title": "Priority high: fix the boot loop",
+      "state": "todo",
+      "priority": "high",
+      "objectives": [
+        10
+      ]
+    },
+    {
+      "number": 17,
+      "title": "Priority critical: back up before the migration",
+      "state": "todo",
+      "priority": "critical",
+      "objectives": [
+        2
+      ]
+    },
+    {
+      "number": 18,
+      "title": "Long title that runs past the edge of a card and keeps going, to show where a board cuts it and what it says instead",
+      "state": "todo",
+      "priority": "normal",
+      "objectives": [
+        3
+      ]
+    },
+    {
+      "number": 19,
+      "title": "Accents: a naïve résumé of the café façade",
+      "state": "todo",
+      "priority": "normal",
+      "labels": [
+        "café"
+      ],
+      "objectives": [
+        3
+      ]
+    },
+    {
+      "number": 20,
+      "title": "Emoji in a title 🚀 ship it 🎉",
+      "state": "todo",
+      "priority": "normal",
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 21,
+      "title": "A long description, to scroll",
+      "state": "todo",
+      "priority": "normal",
+      "description": "A description long enough to need scrolling. A description long enough to need scrolling. A description long enough to need scrolling. A description long enough to need scrolling. \n\nA description long enough to need scrolling. A description long enough to need scrolling. A description long enough to need scrolling. A description long enough to need scrolling. \n\nA description long enough to need scrolling. A description long enough to need scrolling. A description long enough to need scrolling. A description long enough to need scrolling. \n\nA description long enough to need scrolling. A description long enough to need scrolling. A description long enough to need scrolling. A description long enough to need scrolling. \n\nIt ends here.",
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 22,
+      "title": "Steps: none",
+      "state": "backlog",
+      "priority": "normal"
+    },
+    {
+      "number": 23,
+      "title": "Steps: all done, the release checklist",
+      "state": "current",
+      "priority": "normal",
+      "steps": [
+        {
+          "title": "Step 1",
+          "done": true
+        },
+        {
+          "title": "Step 2",
+          "done": true
+        },
+        {
+          "title": "Step 3",
+          "done": true
+        }
+      ],
+      "objectives": [
+        12
+      ]
+    },
+    {
+      "number": 24,
+      "title": "Steps: half done, the migration plan",
+      "state": "current",
+      "priority": "normal",
+      "steps": [
+        {
+          "title": "Step 1",
+          "done": true
+        },
+        {
+          "title": "Step 2",
+          "done": true
+        },
+        {
+          "title": "Step 3",
+          "done": false
+        },
+        {
+          "title": "Step 4",
+          "done": false
+        }
+      ],
+      "objectives": [
+        2
+      ]
+    },
+    {
+      "number": 25,
+      "title": "Steps: twenty, half done, the user guide",
+      "state": "current",
+      "priority": "normal",
+      "steps": [
+        {
+          "title": "Step 1 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 2 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 3 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 4 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 5 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 6 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 7 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 8 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 9 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 10 of twenty",
+          "done": true
+        },
+        {
+          "title": "Step 11 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 12 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 13 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 14 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 15 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 16 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 17 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 18 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 19 of twenty",
+          "done": false
+        },
+        {
+          "title": "Step 20 of twenty",
+          "done": false
+        }
+      ],
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 26,
+      "title": "Labels: one",
+      "state": "todo",
+      "priority": "normal",
+      "labels": [
+        "doc"
+      ],
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 27,
+      "title": "Labels: too many for a card (+n)",
+      "state": "todo",
+      "priority": "normal",
+      "labels": [
+        "backend",
+        "frontend",
+        "store",
+        "doc",
+        "product",
+        "technical",
+        "sprint-172",
+        "urgent"
+      ],
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 28,
+      "title": "Labels: a colour chosen",
+      "state": "todo",
+      "priority": "normal",
+      "labels": [
+        "release"
+      ],
+      "objectives": [
+        12
+      ]
+    },
+    {
+      "number": 29,
+      "title": "Labels: a colour read off the name",
+      "state": "todo",
+      "priority": "normal",
+      "labels": [
+        "read-off-the-name"
+      ]
+    },
+    {
+      "number": 30,
+      "title": "Time over several weeks",
+      "state": "current",
+      "priority": "normal",
+      "estimate": "20h",
+      "spent": {
+        "-1d": "1h30m",
+        "-3d": "1h30m",
+        "-6d": "1h30m",
+        "-9d": "1h30m",
+        "-13d": "1h30m",
+        "-16d": "1h30m",
+        "-20d": "1h30m",
+        "-24d": "1h30m",
+        "-30d": "1h30m"
+      },
+      "objectives": [
+        2
+      ]
+    },
+    {
+      "number": 31,
+      "title": "Backlog, to scroll: a dark mode for the board",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        3
+      ]
+    },
+    {
+      "number": 32,
+      "title": "Backlog, to scroll: drag a card between columns",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        3
+      ]
+    },
+    {
+      "number": 33,
+      "title": "Backlog, to scroll: a compact density",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        3
+      ]
+    },
+    {
+      "number": 34,
+      "title": "Backlog, to scroll: a tour for newcomers",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 35,
+      "title": "Backlog, to scroll: a keyboard cheat sheet",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 36,
+      "title": "Backlog, to scroll: a man page",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        13
+      ]
+    },
+    {
+      "number": 37,
+      "title": "Backlog, to scroll: a Homebrew tap",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        12
+      ]
+    },
+    {
+      "number": 38,
+      "title": "Backlog, to scroll: a Debian package",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        12
+      ]
+    },
+    {
+      "number": 39,
+      "title": "Backlog, to scroll: sign the Windows binary",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        12
+      ]
+    },
+    {
+      "number": 40,
+      "title": "Backlog, to scroll: vacuum the store every week",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        2
+      ]
+    },
+    {
+      "number": 41,
+      "title": "Backlog, to scroll: check the store at start",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        2
+      ]
+    },
+    {
+      "number": 42,
+      "title": "Backlog, to scroll: a presence sensor in the hall",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        11
+      ]
+    },
+    {
+      "number": 43,
+      "title": "Backlog, to scroll: lights off when nobody is home",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        11
+      ]
+    },
+    {
+      "number": 44,
+      "title": "Backlog, to scroll: a night mode for the dimmers",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        11
+      ]
+    },
+    {
+      "number": 45,
+      "title": "Backlog, to scroll: update over the air",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        10
+      ]
+    },
+    {
+      "number": 46,
+      "title": "Backlog, to scroll: a watchdog for the radio",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        10
+      ]
+    },
+    {
+      "number": 47,
+      "title": "Backlog, to scroll: a tag for each label colour",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        3
+      ]
+    },
+    {
+      "number": 48,
+      "title": "Backlog, to scroll: export to a calendar",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 49,
+      "title": "Backlog, to scroll: a limit per column",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        3
+      ]
+    },
+    {
+      "number": 50,
+      "title": "Backlog, to scroll: undo the last act",
+      "state": "backlog",
+      "priority": "normal",
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 51,
+      "title": "Backlog, to scroll: an idea not sorted yet",
+      "state": "backlog",
+      "priority": "normal"
+    },
+    {
+      "number": 52,
+      "title": "Backlog, to scroll: another idea not sorted yet",
+      "state": "backlog",
+      "priority": "normal"
+    },
+    {
+      "number": 53,
+      "title": "Backlog, to scroll: a third idea not sorted yet",
+      "state": "backlog",
+      "priority": "normal"
+    },
+    {
+      "number": 54,
+      "title": "Switch to Postgres 16",
+      "state": "done",
+      "priority": "high",
+      "labels": [
+        "store"
+      ],
+      "objectives": [
+        4
+      ]
+    },
+    {
+      "number": 55,
+      "title": "Drop the old schema",
+      "state": "done",
+      "priority": "normal",
+      "labels": [
+        "store"
+      ],
+      "objectives": [
+        4
+      ],
+      "archived": true
+    },
+    {
+      "number": 56,
+      "title": "iOS prototype",
+      "state": "done",
+      "priority": "low",
+      "objectives": [
+        5
+      ],
+      "archived": true
+    },
+    {
+      "number": 57,
+      "title": "Done this week",
+      "state": "done",
+      "priority": "normal",
+      "spent": {
+        "-2d": "45m"
+      },
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 58,
+      "title": "Serving a late objective",
+      "state": "todo",
+      "priority": "normal",
+      "objectives": [
+        6
+      ]
+    },
+    {
+      "number": 59,
+      "title": "Print the case",
+      "state": "done",
+      "priority": "normal",
+      "objectives": [
+        9
+      ]
+    },
+    {
+      "number": 60,
+      "title": "Flash the bootloader",
+      "state": "current",
+      "priority": "high",
+      "objectives": [
+        10
+      ]
+    },
+    {
+      "number": 61,
+      "title": "Dimmer scenes",
+      "state": "todo",
+      "priority": "normal",
+      "objectives": [
+        11
+      ]
+    },
+    {
+      "number": 62,
+      "title": "Wiring diagram",
+      "state": "backlog",
+      "priority": "low",
+      "objectives": [
+        8
+      ]
+    },
+    {
+      "number": 63,
+      "title": "Team stand-up",
+      "state": "done",
+      "priority": "normal",
+      "deadline": "-3d",
+      "estimate": "15m",
+      "labels": [
+        "team"
+      ],
+      "spent": {
+        "-3d": "14m"
+      },
+      "steps": [
+        {
+          "title": "Yesterday",
+          "done": true
+        },
+        {
+          "title": "Today",
+          "done": true
+        },
+        {
+          "title": "Blockers",
+          "done": true
+        }
+      ],
+      "archived": true,
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 64,
+      "title": "Team stand-up",
+      "state": "todo",
+      "priority": "normal",
+      "deadline": "+0d",
+      "estimate": "15m",
+      "labels": [
+        "team"
+      ],
+      "steps": [
+        {
+          "title": "Yesterday",
+          "done": false
+        },
+        {
+          "title": "Today",
+          "done": false
+        },
+        {
+          "title": "Blockers",
+          "done": false
+        }
+      ],
+      "objectives": [
+        1
+      ]
+    },
+    {
+      "number": 65,
+      "title": "Monthly expense report",
+      "state": "done",
+      "priority": "normal",
+      "deadline": "-35d",
+      "archived": true,
+      "spent": {
+        "-35d": "35m"
+      },
+      "objectives": [
+        17
+      ]
+    },
+    {
+      "number": 66,
+      "title": "Physio session",
+      "state": "done",
+      "priority": "normal",
+      "deadline": "-28d",
+      "estimate": "45m",
+      "spent": {
+        "-28d": "45m"
+      },
+      "objectives": [
+        15
+      ],
+      "steps": [
+        {
+          "title": "Warm up",
+          "done": true
+        },
+        {
+          "title": "Knee exercises",
+          "done": true
+        },
+        {
+          "title": "Stretch",
+          "done": true
+        }
+      ],
+      "archived": true
+    },
+    {
+      "number": 67,
+      "title": "Physio session",
+      "state": "todo",
+      "priority": "normal",
+      "deadline": "-21d",
+      "estimate": "45m",
+      "objectives": [
+        15
+      ],
+      "steps": [
+        {
+          "title": "Warm up",
+          "done": false
+        },
+        {
+          "title": "Knee exercises",
+          "done": false
+        },
+        {
+          "title": "Stretch",
+          "done": false
+        }
+      ],
+      "archived": true
+    },
+    {
+      "number": 68,
+      "title": "Physio session",
+      "state": "done",
+      "priority": "normal",
+      "deadline": "-14d",
+      "estimate": "45m",
+      "spent": {
+        "-14d": "50m"
+      },
+      "objectives": [
+        15
+      ],
+      "steps": [
+        {
+          "title": "Warm up",
+          "done": true
+        },
+        {
+          "title": "Knee exercises",
+          "done": true
+        },
+        {
+          "title": "Stretch",
+          "done": true
+        }
+      ],
+      "archived": true
+    },
+    {
+      "number": 69,
+      "title": "Physio session",
+      "state": "done",
+      "priority": "normal",
+      "deadline": "-7d",
+      "estimate": "45m",
+      "spent": {
+        "-7d": "45m"
+      },
+      "objectives": [
+        15
+      ],
+      "steps": [
+        {
+          "title": "Warm up",
+          "done": true
+        },
+        {
+          "title": "Knee exercises",
+          "done": true
+        },
+        {
+          "title": "Stretch",
+          "done": true
+        }
+      ],
+      "archived": true
+    },
+    {
+      "number": 70,
+      "title": "Run the 10k on Sunday",
+      "state": "done",
+      "priority": "normal",
+      "deadline": "-5d",
+      "spent": {
+        "-5d": "58m"
+      },
+      "objectives": [
+        16
+      ],
+      "archived": true
+    },
+    {
+      "number": 71,
+      "title": "Water the plants",
+      "state": "done",
+      "priority": "normal",
+      "deadline": "-12d",
+      "estimate": "10m",
+      "labels": [
+        "chore"
+      ],
+      "spent": {
+        "-2d": "10m"
+      },
+      "objectives": [
+        17
+      ],
+      "archived": true
+    },
+    {
+      "number": 72,
+      "title": "Water the plants",
+      "state": "todo",
+      "priority": "normal",
+      "deadline": "+8d",
+      "estimate": "10m",
+      "labels": [
+        "chore"
+      ],
+      "objectives": [
+        17
+      ]
+    }
+  ],
+  "series": [
+    {
+      "number": 1,
+      "rule": "every day 10:30",
+      "from": "-3d",
+      "template": {
+        "title": "Team stand-up",
+        "priority": "normal",
+        "labels": [
+          "team"
+        ],
+        "steps": [
+          "Yesterday",
+          "Today",
+          "Blockers"
+        ],
+        "estimate": "15m",
+        "objectives": [
+          1
+        ]
+      },
+      "acts": [
+        {
+          "did": "made",
+          "task": 63,
+          "day": "-3d"
+        },
+        {
+          "did": "missed",
+          "day": "-2d"
+        },
+        {
+          "did": "missed",
+          "day": "-1d"
+        },
+        {
+          "did": "made",
+          "task": 64,
+          "day": "+0d"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "rule": "every 4 weeks on mon",
+      "from": "-70d",
+      "stopped": "-20d",
+      "template": {
+        "title": "Monthly expense report",
+        "priority": "normal",
+        "labels": [],
+        "steps": [],
+        "estimate": "",
+        "objectives": [
+          17
+        ]
+      },
+      "acts": [
+        {
+          "did": "made",
+          "task": 65,
+          "day": "-35d"
+        },
+        {
+          "did": "stopped"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "rule": "every 10 days after done",
+      "from": "-12d",
+      "template": {
+        "title": "Water the plants",
+        "priority": "normal",
+        "labels": [
+          "chore"
+        ],
+        "steps": [],
+        "estimate": "10m",
+        "objectives": [
+          17
+        ]
+      },
+      "acts": [
+        {
+          "did": "made",
+          "task": 71,
+          "day": "-12d"
+        },
+        {
+          "did": "made",
+          "task": 72,
+          "day": "+8d"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "rule": "every week 4 times",
+      "from": "-28d",
+      "template": {
+        "title": "Physio session",
+        "priority": "normal",
+        "labels": [],
+        "steps": [
+          "Warm up",
+          "Knee exercises",
+          "Stretch"
+        ],
+        "estimate": "45m",
+        "objectives": [
+          15
+        ]
+      },
+      "acts": [
+        {
+          "did": "made",
+          "task": 66,
+          "day": "-28d"
+        },
+        {
+          "did": "made",
+          "task": 67,
+          "day": "-21d"
+        },
+        {
+          "did": "skipped",
+          "task": 67,
+          "day": "-21d"
+        },
+        {
+          "did": "made",
+          "task": 68,
+          "day": "-14d"
+        },
+        {
+          "did": "made",
+          "task": 69,
+          "day": "-7d"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "name": "Home automation",
+      "objective": [
+        8
+      ]
+    },
+    {
+      "name": "Backend, due soon",
+      "priority": "high",
+      "label": [
+        "backend"
+      ]
+    },
+    {
+      "name": "Firmware work",
+      "objective": [
+        10
+      ]
+    }
+  ]
+}

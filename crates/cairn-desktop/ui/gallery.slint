@@ -1,0 +1,51 @@
+import { Theme, CardData, ColumnData, StepData, Other, Pill } from "tokens.slint";
+import { Chip, Field, Button, Page, Cap, Tab, Small, Heading, Lbl } from "atoms.slint";
+import { Sheet, Card, Key, Chooser, StepRow, OtherRow, Adder } from "molecules.slint";
+import { Lane } from "organisms.slint";
+
+export component Gallery inherits Window {
+    in property <string> shown;
+    in property <string> text;
+    in property <string> more;
+    in property <CardData> card;
+    in property <ColumnData> column;
+    in property <StepData> step;
+    in property <Other> other;
+    in property <[Pill]> pills;
+    out property <length> chip-wide: in-row.width;
+    background: Theme.back;
+    HorizontalLayout {
+        visible: shown == "chip-row";
+        width: 600px;
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+        in-row := Chip { text: root.text; caps: root.more; }
+    }
+    Rectangle {
+        x: 16px;
+        y: 16px;
+        width: parent.width - 32px;
+        height: parent.height - 32px;
+        if shown == "small": Small { text: root.text; }
+        if shown == "heading": Heading { text: root.text; }
+        if shown == "lbl": Lbl { text: root.text; }
+        if shown == "button": Button { text: root.text; }
+        if shown == "button-primary": Button { text: root.text; primary: true; }
+        if shown == "chip": Chip { text: root.text; count: root.more; }
+        if shown == "chip-solid": Chip { text: root.text; solid: true; }
+        if shown == "cap": Cap { text: root.text; }
+        if shown == "page": Page { name: root.text; }
+        if shown == "page-chosen": Page { name: root.text; chosen: true; }
+        if shown == "tab": Tab { name: root.text; key: root.more; }
+        if shown == "field": Field { label: root.text; hint: root.more; }
+        if shown == "key": Key { key: root.more; does: root.text; }
+        if shown == "card": Card { data: root.card; column: "current"; }
+        if shown == "chooser": Chooser { kind: "label"; said: root.text; pills: root.pills; }
+        if shown == "step": StepRow { at: 0; step: root.step; }
+        if shown == "other": OtherRow { kind: "blocked_by"; other: root.other; }
+        if shown == "adder": Adder { kind: "step"; hint: root.text; }
+        if shown == "sheet": Sheet { title: root.text; }
+        if shown == "lane": Lane { data: root.column; }
+    }
+}

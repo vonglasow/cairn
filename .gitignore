@@ -30,3 +30,7 @@ coverage.out
 *.key
 .package.*/
 coverage-*.out
+
+# the Rust build
+/target/
+*.profraw

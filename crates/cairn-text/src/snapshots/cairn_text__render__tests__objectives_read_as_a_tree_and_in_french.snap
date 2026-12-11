@@ -1,0 +1,8 @@
+---
+source: crates/cairn-text/src/render.rs
+expression: "render(&body, &Style { lang: Lang::Fr, ..PLAIN })"
+---
+n°  titre     état     priorité  échéance
+1   Ship      active   high
+2   └ Spec    active   normal
+3     └ Docs  reached  normal

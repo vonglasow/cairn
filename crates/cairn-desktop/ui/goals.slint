@@ -1,0 +1,665 @@
+import { ScrollView } from "std-widgets.slint";
+import { Words, Theme, Pill, Goals, Cards } from "tokens.slint";
+import { Small, Button, Lbl, Field } from "atoms.slint";
+
+component Tag inherits Rectangle {
+    in property <Pill> pill;
+    height: 18px;
+    background: pill.back;
+    border-radius: 9px;
+    HorizontalLayout {
+        padding-left: 7px;
+        padding-right: 7px;
+        Text {
+            text: pill.text;
+            color: pill.ink;
+            font-size: 11.5px;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component Bar inherits Rectangle {
+    in property <float> part;
+    height: 3px;
+    border-radius: 2px;
+    background: Theme.rule;
+    Rectangle {
+        x: 0;
+        width: parent.width * max(0, min(1, part));
+        border-radius: 2px;
+        background: Theme.done;
+    }
+}
+
+component Line inherits Rectangle {
+    in property <string> number;
+    in property <string> title;
+    in property <string> right;
+    in property <bool> done;
+    in property <bool> walked;
+    accessible-role: list-item;
+    accessible-label: title;
+    accessible-item-selected: walked;
+    height: 32px;
+    border-radius: 6px;
+    border-width: walked ? 1px : 0;
+    border-color: Theme.accent;
+    background: touch.has-hover || walked ? Theme.control : Theme.card;
+    opacity: done ? 0.5 : 1;
+    touch := TouchArea {
+        clicked => {
+            Goals.opened(number);
+        }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        Text {
+            text: number;
+            color: Theme.low;
+            font-family: "monospace";
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+        Text {
+            text: title;
+            color: Theme.text;
+            overflow: elide;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+        }
+        Small {
+            text: right;
+            vertical-alignment: center;
+        }
+    }
+}
+
+/// The objectives page: the tree on the left, the objective chosen on the right.
+export component Objectives inherits HorizontalLayout {
+    property <length> high: 50px;
+    property <length> gap: 2px;
+    property <length> indent: 22px;
+    vertical-stretch: 1;
+    padding: 16px;
+    spacing: 12px;
+    Rectangle {
+        width: 420px;
+        border-radius: 10px;
+        background: Theme.raised;
+        list := ScrollView {
+            content-height: max(self.visible-height, rows.preferred-height);
+            accessible-role: tree;
+            accessible-label: Words.say(Words.lang, "desktop-page-objectives");
+            ground := TouchArea {
+                property <int> at: floor((self.mouse-y - 8px) / (high + gap));
+                property <float> part: ((self.mouse-y - 8px) - at * (high + gap)) / high;
+                width: list.visible-width;
+                height: max(list.visible-height, rows.preferred-height);
+                moved => {
+                    if Goals.carrying == "" && at >= 0 && at < Goals.tree.length && (abs(self.mouse-x - self.pressed-x) > 4px || abs(self.mouse-y - self.pressed-y) > 4px) {
+                        Goals.carrying = Goals.tree[floor((self.pressed-y - 8px) / (high + gap))].number;
+                    }
+                    if Goals.carrying != "" {
+                        Goals.over = at;
+                        Goals.over-part = part;
+                        Goals.over-left = at >= 0 && at < Goals.tree.length && self.mouse-x < 8px + 10px + Goals.tree[at].depth * indent;
+                        Goals.carried();
+                    }
+                }
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
+                        if Goals.carrying != "" {
+                            Goals.dropped();
+                            Goals.carrying = "";
+                        } else if at >= 0 && at < Goals.tree.length && (e.modifiers.meta || e.modifiers.control) {
+                            Goals.gathered(Goals.tree[at].number);
+                        } else if at >= 0 && at < Goals.tree.length {
+                            Goals.chose(Goals.tree[at].number);
+                        }
+                    }
+                }
+            }
+            rows := VerticalLayout {
+                width: list.visible-width;
+                padding: 8px;
+                spacing: gap;
+                alignment: start;
+                for r[i] in Goals.tree: Rectangle {
+                    accessible-role: list-item;
+                    accessible-label: r.title;
+                    accessible-item-selected: r.chosen;
+                    accessible-item-selectable: true;
+                    height: high;
+                    border-radius: 6px;
+                    background: r.chosen || (ground.has-hover && ground.at == i && Goals.carrying == "") ? Theme.control : transparent;
+                    border-width: r.chosen ? 1px : 0px;
+                    border-color: Theme.selected;
+                    opacity: Goals.carrying == r.number ? Theme.ghost : (r.holds ? 0.5 : 1);
+                    property <bool> chosen: r.chosen;
+                    changed chosen => {
+                        if chosen {
+                            if self.y + self.height > list.visible-height - list.content-y {
+                                list.content-y = list.visible-height - self.y - self.height - 8px;
+                            } else if self.y < -list.content-y {
+                                list.content-y = -self.y + 8px;
+                            }
+                        }
+                    }
+                    Timer {
+                        interval: 600ms;
+                        running: Goals.carrying != "" && Goals.over == i && Goals.over-part >= 0.25 && Goals.over-part < 0.75 && r.kids != "" && !r.open;
+                        triggered => {
+                            Goals.held-over();
+                        }
+                    }
+                    Rectangle {
+                        x: r.depth * indent;
+                        width: 3px;
+                        height: parent.height - 16px;
+                        y: 8px;
+                        border-radius: 2px;
+                        background: r.edge;
+                    }
+                    if Goals.carrying != "" && Goals.over == i && Goals.landing != "": Rectangle {
+                        y: Goals.over-part < 0.25 ? -2px : (Goals.over-part >= 0.75 ? parent.height - 1px : 0px);
+                        height: Goals.over-part < 0.25 || Goals.over-part >= 0.75 ? 3px : parent.height;
+                        border-radius: 3px;
+                        background: Goals.over-part < 0.25 || Goals.over-part >= 0.75 ? Theme.accent : Theme.glow;
+                    }
+                    VerticalLayout {
+                        padding-left: 10px + r.depth * indent;
+                        padding-right: 10px;
+                        padding-top: 7px;
+                        padding-bottom: 7px;
+                        spacing: 5px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Rectangle {
+                                width: 12px;
+                                Text {
+                                    text: r.kids == "" ? "" : (r.open ? "▾" : "▸");
+                                    color: Theme.low;
+                                    vertical-alignment: center;
+                                }
+                                if r.kids != "": TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: r.title;
+                                    accessible-expandable: true;
+                                    accessible-expanded: r.open;
+                                    clicked => {
+                                        Goals.fold(r.number);
+                                    }
+                                }
+                            }
+                            Text {
+                                text: r.number;
+                                color: Theme.low;
+                                font-family: "monospace";
+                                font-size: 12px;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: r.title;
+                                color: Theme.text;
+                                font-weight: 500;
+                                overflow: elide;
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+                            if r.kids != "": Small {
+                                text: r.kids;
+                                vertical-alignment: center;
+                            }
+                            Tag {
+                                pill: r.state;
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            padding-left: 20px;
+                            Bar {
+                                y: (parent.height - 3px) / 2;
+                                width: 48px;
+                                part: r.part;
+                            }
+                            Small {
+                                text: r.said;
+                                font-family: "monospace";
+                                vertical-alignment: center;
+                            }
+                            if r.label.text != "": Tag {
+                                pill: r.label;
+                            }
+                            Rectangle {
+                                horizontal-stretch: 1;
+                            }
+                            if r.signal != "": Text {
+                                text: (r.hides.length > 0 ? "● " : "") + r.signal;
+                                accessible-label: r.signal;
+                                accessible-description: "late";
+                                color: Theme.late;
+                                font-size: 12px;
+                                overflow: elide;
+                                vertical-alignment: center;
+                                bubble := TouchArea {
+                                    accessible-role: none;
+                                }
+                                if bubble.has-hover && r.hides.length > 0: Rectangle {
+                                    x: parent.width - 320px;
+                                    y: parent.height + 6px;
+                                    width: 320px;
+                                    height: lines.preferred-height;
+                                    background: Theme.card;
+                                    border-radius: 8px;
+                                    border-width: 1px;
+                                    border-color: Theme.rule;
+                                    lines := VerticalLayout {
+                                        padding: 10px;
+                                        spacing: 4px;
+                                        for h in r.hides: Text {
+                                            text: h;
+                                            color: Theme.text;
+                                            font-size: 12px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if Goals.carrying != "" && Goals.landing != "": Rectangle {
+            x: parent.width - self.width - 12px;
+            y: 12px;
+            width: tag.preferred-width + 16px;
+            height: 22px;
+            border-radius: 11px;
+            background: Theme.tint;
+            tag := Text {
+                text: Goals.landing;
+                color: Theme.accent;
+                font-size: 12px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+    Rectangle {
+        horizontal-stretch: 1;
+        border-radius: 10px;
+        background: Theme.raised;
+        if Goals.number != "": ScrollView {
+            accessible-role: groupbox;
+            accessible-label: Goals.title;
+            VerticalLayout {
+                padding: 20px;
+                spacing: 12px;
+                alignment: start;
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text {
+                        text: Goals.number;
+                        color: Theme.low;
+                        font-family: "monospace";
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: Goals.title;
+                        color: Theme.text;
+                        font-size: 20px;
+                        font-weight: 600;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                    }
+                    for o in Goals.offers: Button {
+                        text: o.said;
+                        clicked => {
+                            Goals.offered(o.does);
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Tag {
+                        y: (parent.height - 18px) / 2;
+                        pill: Goals.state;
+                    }
+                    for l in Goals.labels: Tag {
+                        y: (parent.height - 18px) / 2;
+                        pill: l;
+                    }
+                    Small {
+                        text: Goals.facts;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                    }
+                }
+                if Goals.counted != "": VerticalLayout {
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Bar {
+                            y: (parent.height - 3px) / 2;
+                            horizontal-stretch: 1;
+                            part: Goals.part;
+                        }
+                        Small {
+                            text: Goals.counted;
+                            font-family: "monospace";
+                        }
+                    }
+                    Text {
+                        text: Goals.figures;
+                        color: Theme.text;
+                        font-size: 13px;
+                    }
+                    if Goals.tokens != "": Text {
+                        text: Goals.tokens;
+                        color: Theme.text;
+                        font-size: 13px;
+                    }
+                }
+                if Goals.note != "": Small {
+                    text: Goals.note;
+                    color: Theme.faint;
+                }
+                if Goals.proposed != "": Rectangle {
+                    height: 34px;
+                    border-radius: 6px;
+                    background: Theme.tint;
+                    Text {
+                        x: 12px;
+                        text: Goals.proposed;
+                        color: Theme.late;
+                        vertical-alignment: center;
+                    }
+                }
+                for w in Goals.waits: Small {
+                    text: w;
+                    color: Theme.text;
+                }
+                if Goals.notes != "": Small {
+                    text: Words.with(Words.lang, "desktop-objective-notes-in", ["folder", Goals.notes]);
+                    color: Theme.faint;
+                }
+                if Goals.tiles.length > 0: Lbl {
+                    text: Words.say(Words.lang, "desktop-objective-under");
+                }
+                if Goals.tiles.length > 0: HorizontalLayout {
+                    spacing: 10px;
+                    for t in Goals.tiles: Rectangle {
+                        accessible-role: list-item;
+                        accessible-label: t.title;
+                        horizontal-stretch: 1;
+                        height: 92px;
+                        border-radius: 8px;
+                        background: tile.has-hover ? Theme.control : Theme.card;
+                        tile := TouchArea {
+                            clicked => {
+                                Goals.chose(t.number);
+                            }
+                        }
+                        VerticalLayout {
+                            padding: 10px;
+                            spacing: 6px;
+                            HorizontalLayout {
+                                spacing: 6px;
+                                Text {
+                                    text: t.number;
+                                    color: Theme.low;
+                                    font-family: "monospace";
+                                    font-size: 12px;
+                                }
+                                Text {
+                                    text: t.title;
+                                    color: Theme.text;
+                                    overflow: elide;
+                                    horizontal-stretch: 1;
+                                }
+                            }
+                            HorizontalLayout {
+                                Tag {
+                                    pill: t.state;
+                                }
+                                Rectangle { }
+                            }
+                            Bar {
+                                part: t.part;
+                            }
+                            Small {
+                                text: t.warn != "" ? t.warn : t.counts;
+                                color: t.warn != "" ? Theme.late : Theme.low;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+                Lbl {
+                    text: Goals.own-head;
+                }
+                for t[i] in Goals.own: Line {
+                    walked: Goals.walked == i;
+                    number: t.number;
+                    title: t.title;
+                    right: t.right;
+                    done: t.done;
+                }
+                if Goals.subs-head != "": Lbl {
+                    text: Goals.subs-head;
+                }
+                for t[i] in Goals.in-subs: Line {
+                    walked: Goals.walked == Goals.own.length + i;
+                    number: t.number;
+                    title: t.title;
+                    right: t.serves == "" ? t.right : t.serves + " · " + t.right;
+                    done: t.done;
+                }
+                Line {
+                    walked: Goals.walked == Goals.own.length + Goals.in-subs.length;
+                    title: Words.say(Words.lang, "desktop-objective-new-task");
+                    number: "";
+                    right: "";
+                }
+                if Goals.more != "": Small {
+                    text: Goals.more;
+                    color: Theme.accent;
+                }
+            }
+        }
+    }
+}
+
+component Choice inherits Rectangle {
+    in property <string> label;
+    in property <[string]> choices;
+    in-out property <string> value;
+    property <bool> open;
+    property <int> at;
+    accessible-role: combobox;
+    accessible-label: label;
+    accessible-value: value;
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: keys.has-focus ? Theme.accent : Theme.rule;
+    background: Theme.back;
+    keys := FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.Return && !open {
+                open = true;
+                at = 0;
+                return accept;
+            }
+            if e.text == Key.Return && open {
+                value = choices[at];
+                open = false;
+                return accept;
+            }
+            if e.text == Key.DownArrow && open {
+                at = min(at + 1, choices.length - 1);
+                return accept;
+            }
+            if e.text == Key.UpArrow && open {
+                at = max(at - 1, 0);
+                return accept;
+            }
+            if e.text == Key.Escape && open {
+                open = false;
+                return accept;
+            }
+            return reject;
+        }
+    }
+    TouchArea {
+        clicked => {
+            keys.focus();
+        }
+    }
+    Text {
+        x: 10px;
+        text: value;
+        color: Theme.text;
+        vertical-alignment: center;
+    }
+    if open: Rectangle {
+        y: parent.height + 4px;
+        height: list.preferred-height;
+        background: Theme.card;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: Theme.rule;
+        list := VerticalLayout {
+            padding: 4px;
+            for c[i] in choices: Rectangle {
+                accessible-role: list-item;
+                accessible-label: c;
+                accessible-description: "choice";
+                accessible-item-selected: i == at;
+                height: 28px;
+                border-radius: 4px;
+                background: i == at ? Theme.control : transparent;
+                Text {
+                    x: 8px;
+                    text: c;
+                    color: Theme.text;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    clicked => {
+                        value = c;
+                        open = false;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The form of an objective, new or changed.
+export component GoalForm inherits VerticalLayout {
+    spacing: 10px;
+    Lbl {
+        text: Words.say(Words.lang, "desktop-objective-form-title");
+    }
+    Field {
+        label: Words.say(Words.lang, "desktop-objective-form-title");
+        text <=> Goals.form-title;
+    }
+    Lbl {
+        text: Words.say(Words.lang, "desktop-objective-form-parent");
+    }
+    Choice {
+        label: Words.say(Words.lang, "desktop-objective-form-parent");
+        choices: Goals.parents;
+        value <=> Goals.form-parent;
+    }
+    Lbl {
+        text: Words.say(Words.lang, "desktop-objective-form-deadline");
+    }
+    Field {
+        label: Words.say(Words.lang, "desktop-objective-form-deadline");
+        text <=> Goals.form-deadline;
+    }
+    Lbl {
+        text: Words.say(Words.lang, "desktop-objective-form-desc");
+    }
+    Field {
+        label: Words.say(Words.lang, "desktop-objective-form-desc");
+        text <=> Goals.form-desc;
+    }
+    HorizontalLayout {
+        alignment: end;
+        Button {
+            primary: true;
+            text: Words.say(Words.lang, "desktop-form-save");
+            clicked => {
+                Goals.saved();
+            }
+        }
+    }
+}
+
+component Fated inherits HorizontalLayout {
+    in property <string> who;
+    in property <string> said;
+    in property <string> fate;
+    in property <[string]> fates;
+    spacing: 8px;
+    accessible-role: list-item;
+    accessible-label: said;
+    Text {
+        text: said;
+        color: Theme.text;
+        horizontal-stretch: 1;
+        vertical-alignment: center;
+    }
+    for f in fates: Button {
+        primary: fate == f;
+        text: Words.say(Words.lang, "desktop-objective-fate-" + f);
+        clicked => {
+            Goals.fated(who, f);
+        }
+    }
+}
+
+/// The deletion of an objective: what becomes of each sub-objective, then of the tasks.
+export component GoalDelete inherits VerticalLayout {
+    spacing: 10px;
+    for f in Goals.fates: Fated {
+        who: f.number;
+        said: f.number + " " + f.title;
+        fate: f.fate;
+        fates: ["keep", "delete"];
+    }
+    if Goals.tasks-asked != "": Fated {
+        who: "";
+        said: Goals.tasks-asked;
+        fate: Goals.tasks-fate;
+        fates: ["detach", "delete"];
+    }
+    HorizontalLayout {
+        alignment: end;
+        if Goals.confirm != "": Rectangle {
+            accessible-role: button;
+            accessible-label: Goals.confirm;
+            accessible-description: "confirm";
+            width: sure.preferred-width;
+            height: 30px;
+            sure := Button {
+                primary: true;
+                text: Goals.confirm;
+                clicked => {
+                    Goals.deleted();
+                }
+            }
+        }
+    }
+}

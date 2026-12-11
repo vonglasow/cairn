@@ -1,0 +1,31 @@
+# The changelog of cairn: the conventional commits of the Rust cairn between two
+# vX.Y.Z tags. What a person reads: what breaks, what is new, what was fixed.
+[changelog]
+header = ""
+body = """
+{% if version %}## {{ version | trim_start_matches(pat="v") }} — {{ timestamp | date(format="%Y-%m-%d") }}{% else %}## Not released{% endif %}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {{ commit.message | split(pat="\n") | first | trim }}\
+{% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+tag_pattern = "v[0-9]*"
+commit_parsers = [
+  { message = ".*!:", group = "<0>Breaks" },
+  { body = "BREAKING CHANGE", group = "<0>Breaks" },
+  { message = "^feat", group = "<1>New" },
+  { message = "^fix", group = "<2>Fixed" },
+  { message = ".*", skip = true },
+]
+
+# Before 1.0, a change that breaks takes the minor number, as v1 did.
+[bump]
+features_always_bump_minor = true
+breaking_always_bump_major = false

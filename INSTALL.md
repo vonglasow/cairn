@@ -2,61 +2,39 @@
 
 Building cairn from a clone, on macOS, on Linux or on Windows. To install a
 version, with Homebrew or from a release, read
-[docs/install.md](docs/install.md).
+[docs/download.md](docs/download.md).
 
 ## What it needs
 
-- **Go 1.26 or later.** `go version` says which one is there. A Go a little
-  older fetches the toolchain `go.mod` names on its own, the first time.
-- **make.**
-- **On Linux, the system's graphics headers**, which the window is built
-  against. On Debian or Ubuntu:
+- **Rust**, by [rustup](https://rustup.rs): `rust-toolchain.toml` names the
+  toolchain, and rustup fetches it the first time.
+- **On Linux, the libraries the window is built against.** On Debian or
+  Ubuntu:
 
   ```sh
-  sudo apt install gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
-    libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev \
-    libxcursor-dev libvulkan-dev
+  sudo apt install libfontconfig1-dev libxkbcommon-dev
   ```
-
-  On another distribution, the same libraries under its own names: Gio, the
-  toolkit the window is drawn with, lists them at
-  <https://gioui.org/doc/install/linux>.
-- **On macOS, the command line tools** (`xcode-select --install`), for the C
-  compiler the window needs.
-- **On Windows, nothing more than Go.** The window and the store need no C
-  compiler there. `make` and the scripts are written for a POSIX shell, which
-  Git for Windows provides as Git Bash; without one, see "On Windows" below.
 
 ## Building it
 
 ```sh
 git clone git@github.com:vonglasow/cairn.git
 cd cairn
-make build
-bin/cairn --version
+cargo build --release
+target/release/cairn --version
 ```
 
-`bin/cairn --version` names the version the clone is at, and the commit it
-was built from. The first build fetches the modules cairn is built
-from, so it needs the network once.
+Put `target/release/cairn` on your `PATH`. It is the one binary: the command
+line, `cairn gui` and `cairn node`. A cairn built from source is no version:
+`cairn upgrade` leaves it to being built again, and `cairn plugin write` gives
+Claude Code the plugin it carries ([docs/claude-code.md](docs/claude-code.md)).
 
-### On Windows
+## Trying the window from the source
 
-In Git Bash, `make build` works as above and gives `bin/cairn`. Without a
-POSIX shell, in PowerShell:
-
-```powershell
-go build -o cairn.exe ./cmd/cairn
-.\cairn.exe --version
+```sh
+make run
 ```
 
-A build made this way does not know its version: it says `dev`, because the
-version is stamped by `make`. Put `cairn.exe` in a folder on your `PATH`.
-
-Put `bin/cairn` on your `PATH`, as [docs/install.md](docs/install.md) says. A
-cairn built from source is no version: `cairn upgrade` leaves it to being
-built again, and `cairn plugin write` gives Claude Code the plugin it carries
-([docs/claude-code.md](docs/claude-code.md)).
-
-`THIRD_PARTY_NOTICES`, beside this file, holds the licences of what cairn is
-built from; it goes wherever the binary goes.
+`make run` builds cairn and opens the window on a board of its own, under
+`target/dev`. It uses its own socket and keychain: the cairn you installed and
+its board are not touched. `make clean` removes it.

@@ -1,0 +1,26 @@
+[package]
+name = "cairn-bdd"
+description = "Runs the scenarios of bdd/features against the window."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+cairn-core = { path = "../crates/cairn-core" }
+cairn-desktop = { path = "../crates/cairn-desktop" }
+cairn-ipc = { path = "../crates/cairn-ipc" }
+cairn-text = { path = "../crates/cairn-text" }
+cucumber = "0.23"
+i-slint-backend-testing = "=1.19.1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde_json = "1"
+tempfile = "3"
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2"] }
+
+[[test]]
+name = "gui"
+harness = false
+
+[lints]
+workspace = true

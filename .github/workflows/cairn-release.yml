@@ -1,0 +1,174 @@
+# The release of cairn, run when a tag vX.Y.Z is pushed: the checks again
+# on the tagged commit, one archive per system, their sums, the changelog, the
+# GitHub release, the cask and the formula pushed to the tap, and the site
+# on GitHub Pages. Run by hand,
+# it builds the archives and stops there. See the Release section of
+# ARCHITECTURE.md.
+name: cairn release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/check.yml
+
+  archives:
+    needs: checks
+    if: ${{ !cancelled() && (needs.checks.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    strategy:
+      fail-fast: false
+      # Linux on 24.04: a binary needs the glibc it was built with, or newer.
+      matrix:
+        runs-on: [macos-26, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm, windows-2025]
+    runs-on: ${{ matrix.runs-on }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: the version the tag names
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          sed -i.was "s/^version = \"0.0.0\"/version = \"${GITHUB_REF_NAME#v}\"/" Cargo.toml
+          cargo update --workspace
+      - name: the libraries the window needs on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev
+      - run: cargo build --release --locked -p cairn
+      - name: the licences of cairn and of what it is built from, beside the binary and in the installers
+        run: |
+          cargo install --locked cargo-about@0.9.3 --features cli
+          cargo about generate -c about.toml -m crates/cairn/Cargo.toml about.hbs -o target/release/THIRD_PARTY_NOTICES
+          cp LICENSE target/release/LICENSE
+          perl -0pi -e 's/^binaries = \[/resources = ["..\/..\/target\/release\/THIRD_PARTY_NOTICES", "..\/..\/target\/release\/LICENSE"]\nbinaries = [/m' crates/cairn/Cargo.toml
+      - name: the archive cairn upgrade looks for, cairn-<os>-<arch>.tar.gz
+        run: |
+          os=$(rustc --print cfg | sed -n 's/^target_os="\(.*\)"/\1/p')
+          arch=$(rustc --print cfg | sed -n 's/^target_arch="\(.*\)"/\1/p')
+          exe=$([ "$os" = windows ] && echo .exe || true)
+          mkdir -p dist
+          tar czf "dist/cairn-$os-$arch.tar.gz" -C target/release "cairn$exe" THIRD_PARTY_NOTICES LICENSE
+      - name: the installers of the window, unsigned
+        run: |
+          cargo install --locked cargo-packager
+          cd crates/cairn && cargo packager --release
+          cd ../../dist
+          for f in *.dmg *.exe *.deb *.AppImage; do
+            [ -e "$f" ] || continue
+            ext="${f##*.}"
+            mv "$f" "cairn-desktop-$(rustc --print cfg | sed -n 's/^target_os="\(.*\)"/\1/p')-$(rustc --print cfg | sed -n 's/^target_arch="\(.*\)"/\1/p').$ext"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cairn-${{ matrix.runs-on }}
+          path: |
+            dist/cairn-*.tar.gz
+            dist/cairn-desktop-*
+          if-no-files-found: error
+
+  release:
+    needs: archives
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: cairn-*
+          path: dist
+          merge-multiple: true
+      - run: cargo install --locked git-cliff
+      - name: the archives again under the names v1's cairn upgrade looks for
+        run: |
+          for f in dist/cairn-macos-*.tar.gz dist/cairn-linux-*.tar.gz; do
+            name=${f#dist/cairn-}
+            os=${name%%-*}
+            arch=${name#*-}
+            arch=${arch%.tar.gz}
+            os=${os/macos/darwin}
+            arch=${arch/x86_64/amd64}
+            arch=${arch/aarch64/arm64}
+            cp "$f" "dist/cairn-$TAG-$os-$arch.tar.gz"
+          done
+      - name: the sums, and the notes followed by the changelog
+        run: |
+          (cd dist && sha256sum cairn-*.tar.gz cairn-desktop-* >SHA256SUMS)
+          git cliff --config cliff.toml --latest >dist/CHANGELOG.md
+          cat NOTES.md dist/CHANGELOG.md >notes.md
+      - name: the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --title "$TAG" --notes-file notes.md \
+            dist/cairn-*.tar.gz dist/cairn-desktop-* dist/SHA256SUMS dist/CHANGELOG.md
+      - name: the cask and the formula, fetching from this release
+        run: scripts/tap.sh "$TAG" dist "https://github.com/${{ github.repository }}/releases/download/$TAG"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tap
+          path: |
+            dist/Casks
+            dist/Formula
+          if-no-files-found: error
+
+  # The site, made from the tagged commit once the version is released, so the
+  # site out describes the version out. GitHub Pages takes it from the
+  # artifact; its source is set to "GitHub Actions" once, by hand.
+  site:
+    needs: release
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: cargo xtask site --out dist/site --version "$GITHUB_REF_NAME"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: dist/site
+
+  pages:
+    needs: site
+    runs-on: ubuntu-26.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+
+  tap:
+    needs: release
+    runs-on: ubuntu-26.04
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: vonglasow/homebrew-tap
+          token: ${{ secrets.GH_TOKEN }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: tap
+          path: .
+      - name: the cask and the formula, pushed to the tap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/cairn.rb Formula/cairn.rb
+          git commit -m "Brew cask and formula update for cairn version $TAG"
+          git push

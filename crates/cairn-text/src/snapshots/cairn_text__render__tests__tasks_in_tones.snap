@@ -1,0 +1,7 @@
+---
+source: crates/cairn-text/src/render.rs
+expression: "render(&body, &Style { tones: true, ..PLAIN })"
+---
+#   title          column   priority  deadline
+4   Write          [33mcurrent[0m  [33mhigh    [0m  2026-11-20
+12  Read the spec  [32mdone   [0m  normal

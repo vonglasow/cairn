@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cairn — objectives and tasks, for you and your agents</title>
+<meta name="description" content="cairn keeps your objectives and your tasks on your own computer: a window, a command line, an MCP server and a Claude Code plugin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="logo.svg" alt="">cairn</a>
+  <div class="links"><a href="#features">Features</a><a href="#agents">Agents</a><a href="#install">Install</a><a href="#guides">Guides</a><a href="usage.html">Docs</a><a href="https://github.com/vonglasow/cairn">GitHub</a></div>
+  <a class="btn main" href="#install">Install</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <h1>Your objectives and your tasks, on one board</h1>
+  <p class="lead">cairn keeps what you aim for and what you do about it on your own computer. Work on it from a window, from the command line, or let your AI agents work on it with you.</p>
+  <div class="acts"><a class="btn main" href="#install">Install cairn</a><a class="btn soft" href="#guides">Read the guides</a></div>
+  <p class="cmd">macOS: <code>brew install --cask vonglasow/tap/cairn</code> · free and open source</p>
+  <div class="glow"><div class="shot"><img src="tasks.png" alt="The tasks board of cairn: backlog, todo, current and done, with blocked, watching and paused below"></div></div>
+</div></header>
+
+<section id="features"><div class="wrap">
+  <h2>One engine, four ways in</h2>
+  <p class="sub">Every way in asks the same engine, so a task you move in the window is moved for your scripts and your agents too.</p>
+  <div class="surfaces">
+    <div class="surface"><b>The window</b><span>A board for macOS, Linux and Windows, driven by the keyboard as much as by the mouse.</span><code>cairn gui</code></div>
+    <div class="surface"><b>The command line</b><span>Every action as a command, with tables to read and JSON for your scripts.</span><code>cairn task list</code></div>
+    <div class="surface"><b>The MCP server</b><span>Every action as a tool for an AI agent, with the access you give it.</span><code>cairn mcp</code></div>
+    <div class="surface"><b>Claude Code</b><span>A plugin that ties each session to its task and keeps its notes.</span><code>cairn plugin write</code></div>
+  </div>
+
+  <div class="feature" style="margin-top:64px">
+    <div class="text">
+      <h3>Objectives that say how far along you are</h3>
+      <p>An objective holds sub-objectives at any depth, and the tasks that serve it. cairn counts each task once, in every objective above it.</p>
+      <ul><li>Progress and time spent, over the whole subtree</li><li>A deadline passed or a wait on another objective is said on the tree</li><li><kbd>t</kbd> shows the tasks of an objective on the board</li><li>Notes of its own, beside the tasks' notes</li></ul>
+    </div>
+    <div class="shot"><img src="objectives.png" alt="The objectives page: an objective with two sub-objectives, its progress and its tasks"></div>
+  </div>
+
+  <div class="feature flip" id="agents">
+    <div class="text">
+      <h3>Your agents, on the same board</h3>
+      <p>The Agents page shows the Claude sessions that run on your computer, the task each one holds, and what it waits for.</p>
+      <ul><li>Allow or deny a permission without going back to the terminal</li><li>See the context left and the tokens spent, per session and per task</li><li>Go to a session, or start one on a task in your terminal</li><li>Each session leaves a note in its task: how to resume it</li></ul>
+    </div>
+    <div class="shot"><img src="agents.png" alt="The agents page: three Claude sessions, one waiting for a permission, one working, one idle"></div>
+  </div>
+
+  <div class="feature flip" id="devices">
+    <div class="text">
+      <h3>All your devices, with no account</h3>
+      <p>Your devices sync with each other, sealed with a key only they hold. A server of your own carries the work between devices never on together, and sees only sealed bytes.</p>
+      <ul><li>A link or a QR code adds a device</li><li>Your server in one Docker image: <code>cairn anchor</code></li><li>24 recovery words get your work back on a new device</li></ul>
+    </div>
+    <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><span class="p">$</span> cairn device pair
+<span class="c">link  cairn://join/…</span>
+<span class="p">$</span> cairn config set sync.server "cairn://join/…" --level device
+<span class="p">$</span> cairn device recover
+<span class="c">Words: ········</span></pre></div>
+  </div>
+
+  <div class="feature">
+    <div class="text">
+      <h3>The command line, for you and your scripts</h3>
+      <p>Write a task with its labels, its priority and its deadline in its title. Read the answer as a table, or as JSON. A refusal says why, with an exit code a script can test.</p>
+      <ul><li>Shell completion for bash, zsh, fish and PowerShell</li><li>English and French</li><li><code>cairn upgrade</code> takes the newest release</li></ul>
+    </div>
+    <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre><span class="p">$</span> cairn task new "Renew the domain #admin !high ^friday"
+<span class="c">#         5
+title     Renew the domain
+deadline  2026-12-11
+labels    admin
+priority  high</span>
+<span class="p">$</span> cairn objective list
+#  title             state   priority  deadline
+1  Ship cairn 1.0    active  normal    2026-12-15
+2  └ Packaging       active  normal
+3  └ Documentation   active  normal
+<span class="p">$</span> cairn task edit 5 --objective 1
+<span class="p">$</span> cairn task show 99
+<span class="r">refused  no-such-task: 99</span>
+<span class="c">  No task has this number. cairn task list shows the tasks.</span></pre></div>
+  </div>
+
+  <div class="grid" style="margin-top:48px">
+    <div class="cell"><b>Filters and views</b><span>Narrow the board by column, label, objective or day due, and keep it under a name, one key away.</span></div>
+    <div class="cell"><b>Undo with ⌘Z</b><span>Take back the last thing you did on the board, and do it again with ⇧⌘Z.</span></div>
+    <div class="cell"><b>Series</b><span>A task that comes back: every weekday, every other Thursday, three days after it is done.</span></div>
+    <div class="cell"><b>Time</b><span>The time in focus counts itself; the Time page adds it up by day, by week, by objective.</span></div>
+    <div class="cell"><b>Notes beside each task</b><span>A folder per task and per objective, plain files that any note tool opens, Obsidian included.</span></div>
+    <div class="cell"><b>Themes</b><span>Base16 colour schemes, light and dark, held to readable contrasts.</span></div>
+  </div>
+</div></section>
+
+<section class="local"><div class="wrap">
+  <div><h2>Yours, on your computer</h2><p class="sub" style="margin:0">No account and no server to trust. A board is a folder on your disk; a workspace keeps one board for work and another for home.</p></div>
+  <div class="facts">
+    <div class="fact"><b>Backups</b><span>made in one command, restored in one command</span></div>
+    <div class="fact"><b>Export</b><span>the whole board as JSON, read back by import</span></div>
+    <div class="fact"><b>From 0.15</b><span>your board copied across, the old one left as it was</span></div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>Install cairn</h2>
+  <p class="sub">One program holds everything: the window, the command line and the MCP server.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" aria-controls="mac" id="t-mac">macOS</button>
+    <button role="tab" aria-selected="false" aria-controls="linux" id="t-linux">Linux</button>
+    <button role="tab" aria-selected="false" aria-controls="win" id="t-win">Windows</button>
+  </div>
+  <div class="panel" id="mac" role="tabpanel" aria-labelledby="t-mac">
+    <div class="line"><code>brew install --cask vonglasow/tap/cairn</code><button class="copy">Copy</button></div>
+    <p>cairn opens from Launchpad, and <code>cairn</code> is on your PATH. Or take the <code>.dmg</code> of the latest release.</p>
+  </div>
+  <div class="panel" id="linux" role="tabpanel" aria-labelledby="t-linux" hidden>
+    <div class="line"><code>brew install vonglasow/tap/cairn</code><button class="copy">Copy</button></div>
+    <p>Or take the <code>.deb</code>, the AppImage or the archive of the latest release.</p>
+  </div>
+  <div class="panel" id="win" role="tabpanel" aria-labelledby="t-win" hidden>
+    <p>Take the installer <code>cairn-desktop-windows-x86_64.exe</code> of the latest release: it adds cairn to the Start menu.</p>
+  </div>
+  <div class="agent"><b>With Claude Code</b>
+    <div class="line"><code>cairn plugin write</code><button class="copy">Copy</button></div>
+    <p>It writes the plugin and says the two commands that add it to Claude Code.</p>
+  </div>
+</div></section>
+
+<section id="guides" style="padding-top:0"><div class="wrap">
+  <h2>Guides</h2>
+  <p class="sub">Each one starts from something you want to do.</p>
+  <div class="guides">
+    <a class="guide" href="plan-a-week.html"><b>Plan a week</b><span>Choose what goes in todo, and keep the board honest as the week goes.</span></a>
+    <a class="guide" href="follow-an-objective.html"><b>Follow an objective</b><span>Split it, tie tasks to it, and see what is late.</span></a>
+    <a class="guide" href="plug-in-an-agent.html"><b>Plug in an agent</b><span>Give an agent the board over MCP, with the access you choose.</span></a>
+    <a class="guide" href="how-it-works.html"><b>How cairn works</b><span>The node, a merge, devices and keys, your server, backups: one picture each.</span></a>
+    <a class="guide" href="gui.html"><b>The window</b><span>Every page, key and menu of the board.</span></a>
+    <a class="guide" href="commands.html"><b>Commands</b><span>Every command, its flags and an example, made from cairn itself.</span></a>
+    <a class="guide" href="config.html"><b>Configuration</b><span>Workspaces, notes folders, and every setting.</span></a>
+  </div>
+</div></section>
+
+<div class="contrib"><div class="wrap">
+  <p><b>Contribute.</b> cairn is open source under the MIT licence. <a href="https://github.com/vonglasow/cairn/blob/main/INSTALL.md">Read how to build it</a>, then open an issue or a pull request.</p>
+  <a class="btn soft" href="https://github.com/vonglasow/cairn">cairn on GitHub</a>
+</div></div>
+
+<footer><div class="wrap"><span>cairn {version} · MIT</span><span><a href="#install">Install</a> · <a href="#guides">Guides</a> · <a href="https://github.com/vonglasow/cairn/releases">Changelog</a> · <a href="https://github.com/vonglasow/cairn">GitHub</a></span></div></footer>
+
+<script>
+{
+  const tabs=[...document.querySelectorAll('[role=tab]')];
+  const pick=t=>{for(const o of tabs){const on=o===t;o.setAttribute('aria-selected',on);document.getElementById(o.getAttribute('aria-controls')).hidden=!on;}};
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(t));t.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();pick(n);}});});
+  const ua=navigator.userAgent;pick(tabs[/Win/.test(ua)?2:/Linux|X11/.test(ua)&&!/Android/.test(ua)?1:0]);
+  for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied';}catch{b.textContent='Select it';}setTimeout(()=>b.textContent='Copy',1600);});
+}
+</script>
+</body>
+</html>

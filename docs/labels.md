@@ -5,7 +5,7 @@ nothing to cairn: a listing narrows by it, and that is all.
 
 ## How a label is written
 
-The boards, the command line and an agent write a label the same way, so one word is always one label:
+The window, the command line and an agent write a label the same way, so one word is always one label:
 
 1. lower case;
 2. the accents of the Latin letters taken off — `café` is `cafe`;
@@ -77,7 +77,7 @@ Putting a label where its scope does not allow is refused, naming the scope.
 Narrowing a label is refused while something outside the new scope carries it.
 
 What kind of thing an objective is — an area, a project — is a label scoped to
-objectives; see [objectives](objectives.md#two-levels).
+objectives; see [objectives](objectives.md#sub-objectives).
 
 ## In the window's form
 

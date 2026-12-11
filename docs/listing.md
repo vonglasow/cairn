@@ -2,15 +2,16 @@
 
 Two commands answer with several tasks. `task list` narrows by facts from a
 closed set — the column, the priority, a label. `task search` looks for words
-in everything a task says. Both narrow the same way, and the boards, the command line and an agent
+in everything a task says. Both narrow the same way, and the window, the command line and an agent
 all use the same search.
 
 ## Narrowing a listing
 
 ```sh
 cairn task list                                # the board, column by column
-cairn task list --state todo --priority high   # only what carries all of it
+cairn task list --column todo --priority high   # only what carries all of it
 cairn task list --label team --label urgent    # both labels, not either
+cairn task list --label 'core|sync' --label -wip # core or sync, and not wip
 cairn task list --objective 1                  # what serves 1 or a sub-objective of it
 cairn task list --objective 1 --itself         # 1 alone
 cairn task list --deadline-before 2026-10-01   # due on or before that day
@@ -18,7 +19,7 @@ cairn task list --blocker 3                    # what task 3 is in the way of
 cairn task list --unblocked                    # what nothing stops: no open blocker, no reason
 cairn task list --focus                        # in focus; --no-focus, the others
 cairn task list --number 25 --number 18        # those tasks, archived or not
-cairn task list --series                       # occurrences of a series; --series 3 for one
+cairn task list --series 0                     # occurrences of a series; --series 3 for one
 ```
 
 Everything named has to hold. A listing is flat and in the board's order:
@@ -36,22 +37,22 @@ its trace and everything it carries.
 
 ```sh
 cairn task archive 1
-cairn task archive --state done --yes    # a whole column at once
-cairn task label sprint-12 --state done  # mark a set before sweeping it
+cairn task archive --column done --yes    # a whole column at once
+cairn task label sprint-12 --column done  # mark a set before sweeping it
 cairn task list --archived               # only what was archived
 cairn task list --with-archived          # both
 cairn task unarchive 1
 ```
 
 Every listing leaves the archived out until asked. `task show` answers an
-archived task either way. On both boards, <kbd>x</kbd> archives or unarchives the card
+archived task either way. In the window, <kbd>x</kbd> archives or unarchives the card
 under the cursor, and <kbd>⇧A</kbd> shows what was archived, written faintly.
 
 ## Searching
 
 ```sh
 cairn task search spec                    # every word has to be found
-cairn task search spec --state todo       # narrowed like a listing
+cairn task search spec --column todo       # narrowed like a listing
 cairn task search T010 T013 --any         # any of the words
 ```
 
@@ -63,7 +64,7 @@ A number is looked for as text, so `228` also finds `1228`.
 With `--any`, the JSON says under `matched` which tasks each word found,
 including the words that found none.
 
-Both boards search the same way, and filter by the same narrowings: column,
+The window searches the same way, and filters by the same narrowings: column,
 priority, label, objective, a day due by, unblocked, series, focus. Each value of a filter
 says how many tasks it would keep.
 
@@ -94,7 +95,7 @@ A listing can be cut down, which matters most to an agent:
 ```sh
 cairn task list --json --fields number --fields title   # only those fields
 cairn task list --limit 50 --offset 100                 # a page; total says how many in all
-cairn task list --count state                           # only how many per column
+cairn task list --count column                           # only how many per column
 cairn task list --count label                           # only how many per label
 cairn task search spec --limit 50                       # a search pages the same way
 ```
@@ -110,20 +111,19 @@ takes, and a search — and opens them again in one act:
 
 ```sh
 cairn view new Home --objective 1                 # in place 1, the window's ⌘1
-cairn view new Shopping --label shopping --state todo
+cairn view new Shopping --label shopping --column todo
 cairn view new Spec --search spec
 cairn view list                                   # in their places, with what each keeps
 cairn view show Home                              # and the tasks outside it touching one it keeps
-cairn task list --view Home --state current       # a flag beside it narrows further
-cairn view edit Shopping --name Groceries --place 1 --state ""
+cairn task list --view Home --column current       # a flag beside it narrows further
+cairn view edit Shopping --name Groceries --place 1 --column ""
 cairn view delete Groceries                       # the view alone; nothing else changes
 ```
 
 - A view holds at least one filter or a search, and its name is one no other
   view has.
-- Its place is the key that opens it on a board: <kbd>⌘1</kbd>…<kbd>⌘9</kbd> in the window,
-  <kbd>v</kbd> and a figure in the terminal.
-- It is kept in the store, so a backup and an export carry it.
+- Its place is the key that opens it on a board: <kbd>⌘1</kbd>…<kbd>⌘9</kbd> in the window.
+- It is kept in the board, so a backup and an export carry it.
 - A label it names follows a rename. Deleting an objective a view names asks
   what becomes of the view.
 - Keeping, changing or deleting a view changes no task and writes no trace.

@@ -1,16 +1,15 @@
 # The first five minutes
 
-A task, its column, its focus; the board in a window and in the terminal.
+A task, its column, its focus; the board in a window.
 `cairn <thing> <verb> --help` says the rest of any command, with examples, and
 the reference lists every command and every flag.
 
 ```sh
 cairn task new "Write the spec"                # a task, numbered 1, in the backlog
-cairn task edit 1 --state todo --priority high # what it carries changes by name
+cairn task edit 1 --column todo --priority high # what it carries changes by name
 cairn task focus 1                             # what you are working on now
 cairn task list                                # the board, column by column
-cairn tui                                      # the same board, in the terminal
-cairn gui                                      # the same board, in a window
+cairn gui                                      # the board, in a window
 ```
 
 Three ideas carry the rest. **A task stands in a column** — `backlog`, `todo`,
@@ -23,29 +22,34 @@ happened to a task and `cairn timesheet show` how long the day's work took.
 ## Everything a task carries
 
 ```sh
-cairn task new "Write the spec" --desc "the one that unblocks the rest" --state todo --priority high --label spec --label team --deadline 2026-09-01 --estimate 90m
-cairn task edit 1 --title "Write the other spec" --desc "" --state current --priority critical --deadline 2026-09-15 --estimate 2h
+cairn task new "Write the spec" --desc "the one that unblocks the rest" --column todo --priority high --label spec --label team --deadline 2026-09-01 --estimate 90m
+cairn task edit 1 --title "Write the other spec" --desc "" --column current --priority critical --deadline 2026-09-15 --estimate 2h
 cairn task edit 1 --label +urgent --label -spec
-cairn task edit 5 --state blocked --blocker 3 --because "the client's answer"
+cairn task edit 5 --column blocked --blocker 3 --reason "the client's answer"
 cairn task edit 5 --blocker -3   # the last thing out of its way puts it in todo
 cairn task new "It does not hold" --link 4 --label bug   # task 4 says it too
 cairn task edit 6 --link +2 --link -4
 cairn task new "Read the spec" --label spec,team
+cairn task new "Review PR #review !high ^friday"   # label review, priority high, due friday
 cairn task new "Ship it" --steps - < steps.txt   # one line a step: [ ] to do, [x] done
 cairn task new "Write the docs" --objective 1
 cairn task new "Write the spec" --objective 1 --objective 2   # it serves both
 cairn task edit 1 --objective +3   # one more, without naming the others
 cairn task list      # each row says its column, priority, deadline and labels
                      # a task's steps are not listed: task show names them
-cairn task list --state todo --priority high   # only what carries all of it
+cairn task list --column todo --priority high   # only what carries all of it
 cairn task list --label team --label urgent    # both labels, not either
 cairn task list --objective 1                  # only what serves it
 cairn task list --view Home                    # what a view keeps
 cairn task search spec    # looks in the title, description, steps, deadline,
-                          # estimate, time spent — not in what --state and friends narrow by
+                          # estimate, time spent — not in what --column and friends narrow by
 cairn task show 1
-cairn task delete 1 --yes
-cairn task delete 1 --also 4 --yes   # several in one act: all of them, or none
+cairn task delete 1               # into the trash, for 30 days
+cairn task delete 1 --also 4      # several in one act: all of them, or none
+cairn trash list                  # what is in the trash, and until when
+cairn trash restore 1              # back from the trash, whole
+cairn trash purge 1 --yes          # out of the trash for good, its notes too
+cairn trash empty --yes           # every task in the trash, for good
 cairn task edit 1 --also 4 --priority high   # edit, move, focus, unfocus, archive the same way
 cairn task move 3 --first        # to the head of the ones it sits with
 cairn task move 3 --after 1      # directly behind another
@@ -55,23 +59,30 @@ cairn task focus                 # which ones are those again?
 cairn task unfocus 3             # done with that one
 cairn task unfocus               # done with all of them
 cairn task archive 1             # archived, kept whole
-cairn task archive --state done --yes  # the whole column in one go
-cairn task label sprint-12 --state done  # mark a sprint before sweeping it
+cairn task archive --column done --yes  # the whole column in one go
+cairn task label sprint-12 --column done  # mark a sprint before sweeping it
 cairn task list --archived       # only what was taken off
 cairn task unarchive 1           # back on the board
 ```
+
+A new task's title can carry its fields: `#label`, `!priority` and
+`^deadline`, a day as `--deadline` takes it or a weekday, today counted. A word
+cairn does not understand stays in the title, and so does `#` before a number,
+as `Fix #12`. `\#`, `\!` and `\^` keep the sign as text. A flag wins over a
+sign. Only a new task reads them: an edit keeps the title as written.
 
 | option | what it takes |
 |---|---|
 | `--title` | on `edit` only; `new` takes the title as its argument |
 | `--desc` | any text |
-| `--state` | `backlog` `todo` `current` `blocked` `watching` `paused` `done` — a new task starts in `backlog` |
+| `--column` | `backlog` `todo` `current` `blocked` `watching` `paused` `done` — a new task starts in `backlog` |
 | `--blocker` | the number of a task in its way; `+3` adds one, `-3` takes one away |
-| `--because` | what is in its way and is not a task cairn holds |
+| `--reason` | what is in its way and is not a task cairn holds |
 | `--link` | the number of a task it is linked to, shown on both; `+3` adds one, `-3` takes one away. A link has no kind and no direction, and any two tasks can be linked but a task and itself |
 | `--priority` | `low` `normal` `high` `critical` — a new task carries `normal` |
 | `--label` | one per flag or several at once: `--label spec --label team` and `--label spec,team` are the same thing. On `edit`, a label given plainly or as `+urgent` joins the others, `-spec` takes one away, and `=spec,team` says what the set becomes. See [labels](labels.md) for how a label is written |
-| `--deadline` | a day: `2026-09-01` |
+| `--deadline` | a day: `2026-09-01`, and an hour if wanted: `"2026-09-01 14:00"` |
+| `--remind` | a reminder, counted back from the deadline: `1d`, `1h`, `30m`, `2w`, `0` for at it; one per flag. With no hour, the deadline counts from 09:00. `-1h` takes one away, `=1d` says what they become. The node shows each as a notification of the system when it falls, with no window open; a task done or archived reminds no more |
 | `--estimate` | a duration: `90m`, `1h30m`, `2h` — read back as `1h30m`. Kept to the second, so anything finer is refused rather than rounded away |
 | `--spent` | the time spent, which is the time the task was in focus and the time added by hand. `+30m` adds time by hand today, `-15m` takes some back, and given plainly it sets the whole, the difference added today. It never falls below nothing, and a minute begun counts whole |
 | `--steps` | the steps the task is split into, one a line: `[ ] its title` for one to do, `[x] its title` for one done, in their order; `-` reads them from standard input. On `edit` they replace the steps it had, and given empty it keeps none |
@@ -80,6 +91,20 @@ cairn task unarchive 1           # back on the board
 A title is one line: a line break or a tab in it is refused, since neither survives a listing or a card. A description is several lines if it likes, but nothing a terminal would read as an instruction — an escape, a bell — gets in, and a label is one line like a title. A description too long to type is read from standard input, named as `-`: `cairn task new "Write the spec" --desc - < notes.md`. Given empty, an option clears what was there. `task show` says since when a task has stood in its column — `in todo since 2026-09-26 · 9 days`, `in_column_since` to a machine — read off what was done to it. Deleting a task
 deletes its steps with it. Add `--json` to any command to be answered as a
 machine — including when it refuses.
+
+## A task given up
+
+```sh
+cairn task drop 4 --reason "the client changed their mind"
+cairn task undrop 4   # back in the column it left
+```
+
+A dropped task goes to `done`, marked dropped, its steps as they are. It
+leaves the progress of every objective it counts in, blocks nothing, and
+leaves `--unblocked`. Its time spent still counts. A dropped occurrence of a
+series counts as skipped. A task moved out of `done` is no longer dropped. In
+the window, **Drop…** and **Bring back** are in a card's menu; the card says
+`⊘` and why.
 
 ## What cairn answers a script
 
@@ -100,9 +125,22 @@ reason is a word that stays the same when the sentence is reworded — the thing
 to branch on. A deletion refused for want of `--yes` names what it would have
 taken.
 
+cairn says a refusal on two lines: the reason and what was found, then why
+and what to do next.
+
+```
+refused  no-such-task: 99
+  No task has this number. cairn task list shows the tasks.
+```
+
 ## Reporting a bug
 
-Run cairn again with `--debug` (or `CAIRN_DEBUG=1`), do the one thing that goes
-wrong, then `cairn debug report`, and attach the archive it writes to an
-[issue](https://github.com/vonglasow/cairn/issues). None of the text you typed
-is in it.
+Run cairn again with `CAIRN_DEBUG=1` in front of the command, do the one thing
+that goes wrong, then `cairn debug report`, and attach the archive it writes
+to an [issue](https://github.com/vonglasow/cairn/issues). None of the text you
+typed is in it.
+
+`CAIRN_DEBUG=1` writes one line for each command: the action, each argument
+a text only by its length, and what was answered. `cairn debug report` packs
+these lines, the last twenty runs of the node, into a `.tar.gz` in the current
+folder.

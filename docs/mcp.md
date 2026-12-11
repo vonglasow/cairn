@@ -16,6 +16,11 @@ to it over standard input and output. No port is ever opened.
 
 With Claude Code, the [plugin](claude-code.md) declares it for you.
 
+`cairn mcp serve --access read|write|full` is the same server for cairn: the
+same tools, the same names. It serves the board its folder and environment
+say when it starts, or the one `--workspace` names, and no tool changes it. A
+refusal says its reason under `_meta` `cairn/refusal`.
+
 ## What an agent may do
 
 What an agent may reach is settled when the server starts, by one flag:

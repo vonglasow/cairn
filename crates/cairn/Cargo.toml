@@ -1,0 +1,35 @@
+[package]
+name = "cairn"
+description = "cairn, one binary: the command line, `cairn node` and `cairn gui`."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.packager]
+product-name = "cairn"
+identifier = "io.github.vonglasow.cairn"
+category = "Productivity"
+formats = ["app", "dmg", "nsis", "deb", "appimage"]
+binaries-dir = "../../target/release"
+out-dir = "../../dist"
+icons = ["../../assets/logo/cairn.icns", "../../assets/logo/cairn-16.png", "../../assets/logo/cairn-32.png", "../../assets/logo/cairn-128.png", "../../assets/logo/cairn-256.png", "../../assets/logo/cairn-512.png"]
+binaries = [{ path = "cairn", main = true }]
+
+[[bin]]
+name = "cairn"
+path = "src/main.rs"
+
+[dependencies]
+cairn-cli = { path = "../cairn-cli" }
+cairn-desktop = { path = "../cairn-desktop" }
+cairn-node = { path = "../cairn-node" }
+
+[dev-dependencies]
+cairn-core = { path = "../cairn-core" }
+cairn-ipc = { path = "../cairn-ipc" }
+serde_json = "1"
+tempfile = "3"
+
+[lints]
+workspace = true

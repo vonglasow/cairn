@@ -3,6 +3,20 @@
 Every change to a task is written down, and how long the work took is read
 back from it.
 
+## Undo and redo
+
+```sh
+cairn trace undo                 # undo the last act you did from the command line
+cairn trace redo                 # redo it
+```
+
+An act is undone through the surface that did it, by the person who did it,
+on this device, while the node runs: <kbd>⌘Z</kbd> in the window undoes only
+what was done since the window opened. The acts before it are undone in turn.
+An act is not undone when what it changed was changed again since, here or on
+another device: cairn says so, and nothing changes. A new act forgets what
+could be redone.
+
 ## What happened to a task
 
 ```sh
@@ -31,11 +45,8 @@ with everything the task held.
 Looking is not an act: `list`, `show` and `search` write nothing. Nothing is
 ever rewritten, so a task can be read back as it stood at any past moment.
 
-**Who** is `CAIRN_AUTHOR` when it is set, the user logged in otherwise. An
-agent over MCP is named by its client — `claude-code` — and the Claude Code
-plugin's hook writes its own acts as `claude session <id>`. **Through** is
-`cli`, `tui`, `gui`, `mcp`, `migration`, or `archive` for a task archived on
-its own.
+**Who** is the user logged in where the node runs. **Through** is
+`command-line`, `desktop`, `phone` or `agent`.
 
 `task show` reads one date off the trace: since when the task has stood in
 its column — `in todo since 2026-09-26 · 9 days`.
@@ -80,6 +91,10 @@ added by hand, and a focus left on too long is taken back the same way.
 
 A task's time spent is the sum of its days: the time it was in focus and the
 time added by hand.
+
+**On a shared board, each person has their own time.** `timesheet show` and
+`timesheet add` are yours alone. A task's time spent is the time of every
+person, and `objective show` says how much each person spent.
 
 ## Turning the time off
 

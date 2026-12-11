@@ -1,0 +1,67 @@
+{
+  "cairn": "tasks",
+  "labels": [
+    {
+      "label": "docs"
+    }
+  ],
+  "objectives": [
+    {
+      "deadline": "",
+      "description": "",
+      "estimate": "",
+      "labels": [],
+      "number": 1,
+      "priority": "normal",
+      "state": "active",
+      "title": "Ship"
+    }
+  ],
+  "series": [],
+  "tasks": [
+    {
+      "archived": false,
+      "blocked_by": [],
+      "column": "backlog",
+      "deadline": "2026-12-12",
+      "description": "",
+      "estimate": "",
+      "hour": "14:00",
+      "labels": [],
+      "linked": [],
+      "number": 1,
+      "objectives": [],
+      "priority": "normal",
+      "reason": "",
+      "reminders": [
+        "1h"
+      ],
+      "steps": [],
+      "time_spent": "",
+      "title": "Call the bank"
+    },
+    {
+      "archived": false,
+      "blocked_by": [],
+      "column": "backlog",
+      "deadline": "",
+      "description": "",
+      "estimate": "1h",
+      "labels": [
+        "docs"
+      ],
+      "linked": [],
+      "number": 2,
+      "objectives": [
+        1
+      ],
+      "priority": "normal",
+      "reason": "",
+      "steps": [],
+      "time_spent": "",
+      "title": "Two"
+    }
+  ],
+  "version": 8,
+  "views": []
+}

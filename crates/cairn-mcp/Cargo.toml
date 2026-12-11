@@ -1,0 +1,20 @@
+[package]
+name = "cairn-mcp"
+description = "The MCP server of cairn: each action a tool, over standard input and output."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cairn-core = { path = "../cairn-core" }
+cairn-ipc = { path = "../cairn-ipc" }
+cairn-text = { path = "../cairn-text" }
+serde_json = "1"
+
+[dev-dependencies]
+insta = { version = "1", features = ["json"] }
+tempfile = "3"
+
+[lints]
+workspace = true

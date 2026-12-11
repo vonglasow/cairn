@@ -24,7 +24,7 @@ handed out twice.
 cairn task move 3 --first        # to the head of its column
 cairn task move 3 --after 1      # directly behind another
 cairn task move 3 --last
-cairn task move 3 --state todo --after 5   # into todo, behind 5, in one act
+cairn task move 3 --column todo --after 5   # into todo, behind 5, in one act
 ```
 
 - A new task takes the last place in its column.
@@ -36,7 +36,7 @@ cairn task move 3 --state todo --after 5   # into todo, behind 5, in one act
   see [steps](steps.md#a-task-is-not-done-while-a-step-is-open).
 - Changing anything else a task carries never moves it.
 
-On both boards, a card moved or dropped somewhere is a move: where it lands is
+In the window, a card moved or dropped somewhere is a move: where it lands is
 its new place.
 
 A place is never shown as a number. The order is what there is to see.
@@ -53,12 +53,13 @@ cairn task unfocus 3             # done with that one
 cairn task unfocus               # done with all of them
 ```
 
-- Focusing a task in `backlog`, `todo` or `paused` moves it to the head of
-  `current`. One in `blocked` or `watching` stays where it is.
-- Putting a task in `done` lets go of its focus; focusing a task already done
-  is refused.
-- Moving a task into `blocked` lets go of its focus.
-- Both boards draw the tasks in focus first in `current`. That is drawn only:
+- Only a task in `current` is in focus. Focusing a task in `backlog`, `todo`,
+  `watching` or `paused` moves it to the head of `current`.
+- Focusing a task in `blocked` is refused while a reason or an open task stops
+  it. Once nothing stops it, focusing it moves it to `current`.
+- Focusing a task already done is refused.
+- A task that leaves `current`, for any column, lets go of its focus.
+- The window draws the tasks in focus first in `current`. That is drawn only:
   the order kept does not change.
 - A focus is what the [timesheet](trace.md#how-long-the-work-took) counts.
 

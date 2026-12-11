@@ -1,0 +1,932 @@
+import { Words, Theme, Pill, AgentData, Agents, CardData, Cards, StepData, Other, Form, Manage, Moved, Motion, Posed, RuleSeg } from "tokens.slint";
+import { Small, Cap, Mover, Grip, Button, Tag, Backdrop, Cross } from "atoms.slint";
+
+export component Throwing inherits HorizontalLayout {
+    callback thrown();
+    spacing: 8px;
+    Text {
+        text: Words.say(Words.lang, "desktop-throw-away");
+        color: Theme.text;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+    }
+    Button {
+        text: Words.say(Words.lang, "desktop-keep-it");
+        clicked => {
+            Moved.throwing = false;
+        }
+    }
+    Button {
+        text: Words.say(Words.lang, "desktop-throw");
+        primary: true;
+        clicked => {
+            Moved.throwing = false;
+            thrown();
+        }
+    }
+}
+
+export component Sheet inherits Rectangle {
+    in property <string> title;
+    in property <length> wide: 760px;
+    in property <bool> aside;
+    callback closed();
+    background: aside ? transparent : #00000080;
+    Backdrop {
+        clicked => {
+            closed();
+        }
+    }
+    Rectangle {
+        accessible-role: form;
+        accessible-label: root.title;
+        x: (aside ? parent.width - self.width - 16px : (parent.width - self.width + Moved.dw) / 2) + Moved.dx;
+        y: (aside ? 16px : 80px) + Moved.dy;
+        width: max(240px, min(root.wide, parent.width - 32px) + Moved.dw);
+        height: max(inside.min-height, min(inside.preferred-height, parent.height - 120px) + Moved.dh);
+        clip: true;
+        background: Theme.raised;
+        border-radius: 10px;
+        border-width: 1px;
+        border-color: Theme.rule;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #0008;
+        Mover { room-x: root.absolute-position.x; room-y: root.absolute-position.y; room-w: root.width; room-h: root.height; }
+        inside := VerticalLayout {
+            padding: 20px;
+            spacing: 10px;
+            Text {
+                text: root.title;
+                font-size: 18px;
+                font-weight: 600;
+                color: Theme.text;
+            }
+            @children
+            if Manage.done != "": Text {
+                text: Manage.done;
+                color: Theme.text;
+                wrap: word-wrap;
+            }
+            if Manage.said != "" && Manage.said-of == "": Text {
+                text: Manage.said;
+                color: Theme.wrong;
+                wrap: word-wrap;
+            }
+        }
+        Cross {
+            x: parent.width - self.width - 10px;
+            y: 10px;
+            clicked => {
+                closed();
+            }
+        }
+        Grip { x: parent.width - self.width; y: parent.height - self.height; }
+    }
+}
+
+export component Card inherits Rectangle {
+    in property <CardData> data;
+    accessible-role: list-item;
+    accessible-label: data.title;
+    accessible-item-selected: data.chosen;
+    property <bool> chosen: data.chosen;
+    changed chosen => {
+        if chosen {
+            Cards.sight-x = self.absolute-position.x;
+            Cards.sight-y = self.absolute-position.y;
+            Cards.sight-h = self.height;
+            Cards.sighted += 1;
+        }
+    }
+    in property <bool> stalled;
+    in property <string> column;
+    in property <Posed> posed: Motion.playing && data.staged >= 0 && data.staged < Motion.cards.length ? Motion.cards[data.staged] : Motion.rest;
+    in property <bool> flown;
+    vertical-stretch: 0;
+    height: stalled ? 56px : 88px;
+    property <bool> asking: Motion.asking;
+    changed asking => {
+        if !flown && data.staged >= 0 {
+            Motion.placed(data.staged, self.absolute-position.x - Motion.camera.dx, self.absolute-position.y - Motion.camera.dy, self.width, self.height);
+        }
+    }
+    property <bool> over: !flown && Cards.carrying != "" && Cards.carry-at.x >= self.absolute-position.x && Cards.carry-at.x < self.absolute-position.x + self.width && Cards.carry-at.y >= self.absolute-position.y && Cards.carry-at.y < self.absolute-position.y + self.height;
+    property <bool> upper: Cards.carry-at.y < self.absolute-position.y + self.height / 2;
+    property <bool> tipped: Cards.tipped == data.number;
+    changed tipped => {
+        if tipped {
+            Cards.peek = data;
+            Cards.peek-at = self.absolute-position;
+            Cards.peek-h = self.height;
+        }
+    }
+    changed over => {
+        if over {
+            Cards.over-card = data.number;
+            Cards.over-column = column;
+            Cards.over-above = upper;
+        } else if Cards.over-card == data.number {
+            Cards.over-card = "";
+        }
+    }
+    changed upper => {
+        if over {
+            Cards.over-above = upper;
+        }
+    }
+    face := Rectangle {
+        x: posed.dx;
+        y: posed.dy;
+        width: parent.width;
+        height: parent.height;
+        background: (data.focus ? Theme.tint : stalled ? Theme.raised : Theme.card).with-alpha(posed.drafted ? posed.fill : 1);
+        border-radius: 6px;
+        border-width: data.chosen || data.ring != "" ? 1.5px : posed.drafted ? 1px : 0px;
+        border-color: data.chosen ? Theme.selected : data.ring == "waiting" ? Theme.late : data.ring == "working" ? Theme.accent : Theme.rule.with-alpha(1 - posed.fill);
+        clip: true;
+        opacity: (Cards.carrying == data.number ? (flown ? Theme.ghost : 0.25) : 1) * posed.seen * (1 - min(0.6, posed.soft / 20));
+        transform-rotation: posed.turn;
+        transform-scale-x: posed.grow * posed.wide;
+        transform-scale-y: posed.grow * posed.high;
+        transform-origin: { x: self.width * posed.px, y: self.height * posed.py };
+        drop-shadow-blur: posed.lift * 18px;
+        drop-shadow-offset-y: posed.lift * 8px;
+        drop-shadow-color: #0009;
+                ContextMenuArea {
+                    Menu {
+                        for m in root.data.menu: MenuItem {
+                            title: m.said;
+                            activated => {
+                                Cards.menu-chose(root.data.number, m.key);
+                            }
+                        }
+                    }
+                    TouchArea {
+                        changed has-hover => {
+                            if self.has-hover {
+                                Cards.resting = root.data.number;
+                                Cards.peek = root.data;
+                                Cards.peek-at = self.absolute-position;
+                                Cards.peek-h = self.height;
+                            } else if Cards.resting == root.data.number {
+                                Cards.resting = "";
+                                if Cards.tipped == "" {
+                                    Cards.peeking = false;
+                                }
+                            }
+                        }
+                        double-clicked => {
+                            Cards.open(root.data.number);
+                        }
+                        moved => {
+                            if Cards.carrying == "" && (abs(self.mouse-x - self.pressed-x) > 4px || abs(self.mouse-y - self.pressed-y) > 4px) {
+                                Cards.carrying = root.data.number;
+                                Cards.carried = root.data;
+                                Cards.grip = { x: self.absolute-position.x + self.pressed-x - root.absolute-position.x, y: self.absolute-position.y + self.pressed-y - root.absolute-position.y };
+                                Cards.carried-w = root.width;
+                                Cards.carried-h = root.height;
+                            }
+                            if Cards.carrying != "" {
+                                Cards.carry-at = { x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y };
+                            }
+                        }
+                        pointer-event(e) => {
+                            if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && Cards.carrying != "" {
+                                Cards.dropped(Cards.carrying, Cards.over-column, Cards.over-card, Cards.over-above);
+                                Cards.carrying = "";
+                            } else if e.kind == PointerEventKind.up && e.button == PointerEventButton.left && root.data.chosen && !(e.modifiers.meta || e.modifiers.control || e.modifiers.shift) {
+                                Cards.click(root.data.number, false, false);
+                            }
+                            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left && !(root.data.chosen && !(e.modifiers.meta || e.modifiers.control || e.modifiers.shift)) {
+                                Cards.click(root.data.number, e.modifiers.meta || e.modifiers.control, e.modifiers.shift);
+                            }
+                            if e.kind == PointerEventKind.down && e.button == PointerEventButton.right && !root.data.chosen {
+                                Cards.click(root.data.number, false, false);
+                            }
+                        }
+                    }
+                }
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: 4px;
+            height: parent.height * (posed.drafted ? posed.stripe : 1);
+            background: data.edge;
+        }
+        body := VerticalLayout {
+            padding: 8px;
+            padding-left: 16px;
+            padding-right: 12px;
+            spacing: 5px;
+            HorizontalLayout {
+                spacing: 8px;
+                height: stalled || data.rule != "" ? 18px : 36px;
+                Text {
+                    text: posed.typed ? posed.title : data.title;
+                    color: Theme.text;
+                    font-size: 13.5px;
+                    font-weight: 500;
+                    wrap: word-wrap;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                if data.focus: Rectangle {
+                    accessible-role: image;
+                    accessible-label: Words.say(Words.lang, "desktop-tip-in-focus");
+                    opacity: Motion.beating ? 0 : 1;
+                    width: 9px;
+                    height: 9px;
+                    y: 4px;
+                    border-radius: 4.5px;
+                    background: Theme.accent;
+                    drop-shadow-blur: 6px;
+                    drop-shadow-color: Theme.glow;
+                }
+            }
+            if data.rule != "": Text {
+                text: "↻ " + data.rule;
+                font-size: 11.5px;
+                color: Theme.low;
+                overflow: elide;
+            }
+            Rectangle {
+                vertical-stretch: 1;
+            }
+            HorizontalLayout {
+                spacing: 10px;
+                opacity: posed.drafted ? posed.facts : 1;
+                Text {
+                    text: data.number + (data.described ? " ≡" : "");
+                    font-family: "monospace";
+                    font-size: 12.5px;
+                    color: Theme.low;
+                    vertical-alignment: center;
+                }
+                if data.series != "": Rectangle {
+                    width: series-mark.preferred-width;
+                    accessible-role: button;
+                    accessible-label: data.series;
+                    series-mark := Text {
+                        text: data.series;
+                        font-family: "monospace";
+                        font-size: 12.5px;
+                        color: Theme.accent;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            Cards.series(root.data.series);
+                        }
+                    }
+                }
+                if data.steps != "": HorizontalLayout {
+                    spacing: 5px;
+                    Rectangle {
+                        width: 10px;
+                        height: 10px;
+                        y: (parent.height - 10px) / 2;
+                        border-radius: 2px;
+                        border-width: 1px;
+                        border-color: Theme.low;
+                    }
+                    Text {
+                        text: data.steps;
+                        font-family: "monospace";
+                        font-size: 12.5px;
+                        color: Theme.low;
+                        vertical-alignment: center;
+                    }
+                }
+                for l in data.labels: Tag {
+                    y: (parent.height - 18px) / 2;
+                    pill: l;
+                }
+                if data.more != "": Rectangle {
+                    height: 18px;
+                    y: (parent.height - 18px) / 2;
+                    background: Theme.control;
+                    border-radius: 9px;
+                    HorizontalLayout {
+                        padding-left: 7px;
+                        padding-right: 7px;
+                        Text {
+                            text: data.more;
+                            color: Theme.text;
+                            font-size: 11.5px;
+                            font-weight: 500;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+                for f in data.facts: Text {
+                    text: f.said;
+                    font-family: "monospace";
+                    font-size: 12.5px;
+                    color: f.late ? Theme.late : Theme.low;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 0;
+                }
+            }
+            if data.progress >= 0: Rectangle {
+                height: 3px;
+                border-radius: 1.5px;
+                background: Theme.control;
+                Rectangle {
+                    x: 0;
+                    width: parent.width * data.progress;
+                    border-radius: 1.5px;
+                    background: Theme.done;
+                }
+            }
+        }
+        Rectangle {
+            background: Theme.text.with-alpha(posed.glare);
+        }
+        Rectangle {
+            background: Theme.back.with-alpha(posed.shade);
+        }
+    }
+    if over && Cards.carrying != data.number: Rectangle {
+        y: upper ? 0 : root.height - 3px;
+        height: 3px;
+        background: Theme.accent;
+    }
+}
+
+export component Key inherits HorizontalLayout {
+    in property <string> key;
+    in property <string> does;
+    in property <bool> acts;
+    in property <bool> bare;
+    callback chose();
+    accessible-role: button;
+    accessible-enabled: acts;
+    accessible-label: does;
+    accessible-action-default => {
+        chose();
+    }
+    spacing: 6px;
+    Cap {
+        y: (parent.height - 20px) / 2;
+        text: key;
+    }
+    if !bare: Small {
+        text: does;
+        vertical-alignment: center;
+        color: touch.has-hover && acts ? Theme.text : Theme.low;
+        touch := TouchArea {
+            enabled: acts;
+            mouse-cursor: acts ? pointer : default;
+            clicked => {
+                chose();
+            }
+        }
+    }
+}
+
+export component Chooser inherits Rectangle {
+    in property <string> kind;
+    in property <string> label;
+    in property <string> said;
+    in property <[Pill]> pills;
+    accessible-role: combobox;
+    accessible-label: label;
+    accessible-value: said;
+    height: 30px;
+    min-width: 0px;
+    preferred-width: 0px;
+    clip: true;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Form.picking == kind || keys.has-focus ? Theme.accent : Theme.rule;
+    background: Theme.back;
+    property <bool> open: Form.picking == kind;
+    changed open => {
+        if !open {
+            keys.focus();
+        }
+    }
+    function opened() {
+        Form.pick-at = { x: root.absolute-position.x, y: root.absolute-position.y + root.height + 4px };
+        Form.query = "";
+        Form.pick(root.kind);
+    }
+    keys := FocusScope {
+        property <bool> pressed;
+        key-pressed(e) => {
+            self.pressed = e.text == Key.Return || e.text == " ";
+            return self.pressed ? accept : reject;
+        }
+        key-released(e) => {
+            if self.pressed && (e.text == Key.Return || e.text == " ") {
+                self.pressed = false;
+                opened();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        for p in pills: Tag {
+            y: (parent.height - 18px) / 2;
+            pill: p;
+        }
+        Text {
+            text: pills.length > 0 ? "" : said;
+            color: Theme.text;
+            overflow: elide;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: "▾";
+            color: Theme.low;
+            vertical-alignment: center;
+        }
+    }
+    TouchArea {
+        clicked => {
+            keys.focus();
+            opened();
+        }
+    }
+}
+
+export component StepRow inherits Rectangle {
+    in property <int> at;
+    in property <StepData> step;
+    callback took();
+    accessible-role: list-item;
+    accessible-label: step.title;
+    accessible-item-selected: step.chosen;
+    accessible-checked: step.done;
+    property <bool> over: Form.step-carrying >= 0 && Form.step-at.x >= self.absolute-position.x && Form.step-at.x < self.absolute-position.x + self.width && Form.step-at.y >= self.absolute-position.y && Form.step-at.y < self.absolute-position.y + self.height;
+    property <bool> upper: Form.step-at.y < self.absolute-position.y + self.height / 2;
+    changed over => {
+        if over {
+            Form.step-over = at;
+            Form.step-above = upper;
+        }
+    }
+    changed upper => {
+        if over {
+            Form.step-above = upper;
+        }
+    }
+    height: 32px;
+    border-radius: 6px;
+    border-width: step.chosen ? 1px : 0px;
+    border-color: Theme.accent;
+    background: step.chosen ? Theme.tint : Theme.card;
+    opacity: Form.step-carrying >= 0 && step.chosen ? Theme.ghost : 1;
+    touch := TouchArea {
+        property <bool> held;
+        double-clicked => {
+            Form.step-renaming = at;
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                held = true;
+                took();
+                Form.step-clicked(at, e.modifiers.shift ? "stretch" : (e.modifiers.meta || e.modifiers.control) ? "gather" : (step.chosen ? "keep" : "choose"));
+            }
+            if e.kind == PointerEventKind.up {
+                held = false;
+                if Form.step-carrying >= 0 {
+                    Form.steps-dropped(Form.step-carrying, Form.step-over, Form.step-above);
+                    Form.step-carrying = -1;
+                    Form.step-over = -1;
+                }
+            }
+        }
+        moved => {
+            if held && (Form.step-carrying >= 0 || abs(self.mouse-y - self.pressed-y) > 4px) {
+                Form.step-carrying = at;
+                Form.step-at = { x: root.absolute-position.x + self.mouse-x, y: root.absolute-position.y + self.mouse-y };
+            }
+        }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        Text {
+            text: "⋮⋮";
+            color: Theme.low;
+            vertical-alignment: center;
+        }
+        Rectangle {
+            width: 14px;
+            height: 14px;
+            y: (parent.height - 14px) / 2;
+            border-radius: 3px;
+            border-width: 1px;
+            border-color: step.done ? Theme.done : Theme.low;
+            background: step.done ? Theme.done : transparent;
+            Text {
+                text: step.done ? "✓" : "";
+                color: Theme.back;
+                font-size: 10px;
+            }
+            TouchArea {
+                clicked => {
+                    Form.stepped(root.at, "tick");
+                }
+            }
+        }
+        if Form.step-renaming != at: Text {
+            text: step.title;
+            color: step.done ? Theme.faint : Theme.text;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        if Form.step-renaming == at: FocusScope {
+            horizontal-stretch: 1;
+            key-pressed(e) => {
+                if e.text == Key.Escape {
+                    Form.step-renaming = -1;
+                    took();
+                    return accept;
+                }
+                return reject;
+            }
+            name := TextInput {
+                accessible-label: step.title;
+                text: step.title;
+                color: Theme.text;
+                vertical-alignment: center;
+                single-line: true;
+                init => {
+                    self.focus();
+                    self.set-selection-offsets(self.text.character-count, self.text.character-count);
+                }
+                accepted => {
+                    Form.step-renamed(root.at, self.text);
+                    Form.step-renaming = -1;
+                    took();
+                }
+            }
+        }
+        Text {
+            text: "×";
+            color: Theme.low;
+            vertical-alignment: center;
+            TouchArea {
+                clicked => {
+                    Form.stepped(root.at, "delete");
+                }
+            }
+        }
+    }
+    if over && !step.chosen: Rectangle {
+        y: Form.step-above ? 0 : root.height - 2px;
+        height: 2px;
+        background: Theme.accent;
+    }
+}
+
+export component OtherRow inherits Rectangle {
+    in property <string> kind;
+    in property <Other> other;
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.rule;
+    background: Theme.back;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        Text {
+            text: other.said;
+            color: Theme.text;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        Text {
+            text: "×";
+            color: Theme.low;
+            vertical-alignment: center;
+            TouchArea {
+                clicked => {
+                    Form.unlinked(root.kind, root.other.key);
+                }
+            }
+        }
+    }
+}
+
+export component Adder inherits Rectangle {
+    in property <string> kind;
+    in property <string> hint;
+    height: 30px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.rule;
+    background: Theme.back;
+    HorizontalLayout {
+        padding-left: 10px;
+        Text {
+            text: hint;
+            color: Theme.low;
+            vertical-alignment: center;
+        }
+    }
+    TouchArea {
+        clicked => {
+            Form.pick-at = { x: root.absolute-position.x, y: root.absolute-position.y + root.height + 4px };
+            Form.query = "";
+            Form.pick(root.kind);
+        }
+    }
+}
+
+/// A Claude session's card: its state and for how long, its task, what it does and asks, its context, where it runs.
+export component AgentCard inherits Rectangle {
+    in property <AgentData> data;
+    accessible-role: list-item;
+    accessible-label: data.title;
+    accessible-item-selected: data.chosen;
+    border-radius: 6px;
+    background: Theme.card;
+    border-width: data.chosen ? 2px : data.state == "waiting" ? 1.5px : 0px;
+    border-color: data.chosen ? Theme.accent : Theme.late;
+    height: lines.preferred-height;
+    TouchArea {
+        clicked => {
+            Agents.chose(data.id);
+        }
+    }
+    lines := VerticalLayout {
+        padding: 10px;
+        spacing: 5px;
+        HorizontalLayout {
+            spacing: 8px;
+            Rectangle {
+                horizontal-stretch: 0;
+                width: pill.preferred-width + 16px;
+                height: 18px;
+                border-radius: 9px;
+                background: data.state == "waiting" ? Theme.late.with-alpha(0.18) : data.state == "working" ? Theme.done.with-alpha(0.18) : Theme.raised;
+                pill := Text {
+                    text: data.pill;
+                    font-size: 11px;
+                    color: data.state == "waiting" ? Theme.late : data.state == "working" ? Theme.done : Theme.faint;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text {
+                text: data.since;
+                font-size: 11px;
+                font-family: "monospace";
+                color: data.silent ? Theme.late : Theme.faint;
+                vertical-alignment: center;
+            }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            if data.number != "": Text {
+                text: "#" + data.number;
+                color: Theme.accent;
+                font-weight: 600;
+                font-size: 13px;
+            }
+            Text {
+                text: data.title;
+                font-weight: 600;
+                font-size: 13px;
+                color: Theme.text;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+        }
+        if data.maybe != "": HorizontalLayout {
+            spacing: 6px;
+            Text {
+                text: Words.say(Words.lang, "desktop-agent-maybe") + " #" + data.maybe-number + " " + data.maybe + "?";
+                font-size: 12px;
+                color: Theme.faint;
+                overflow: elide;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+            }
+            Button {
+                height: 22px;
+                text: Words.say(Words.lang, "desktop-agent-button-tie-one");
+                clicked => {
+                    Agents.pressed(data.id, "tie-one");
+                }
+            }
+        }
+        if data.asks != "": Text {
+            text: data.asks;
+            font-size: 12px;
+            font-family: data.answers.length > 0 && data.answers[0] != "answer" ? "monospace" : "";
+            color: Theme.late;
+            overflow: elide;
+        }
+        if data.answers.length > 0: HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            for b in data.answers: Button {
+                height: 22px;
+                primary: b == "allow" || b == "answer";
+                text: Words.say(Words.lang, "desktop-agent-button-" + b);
+                clicked => {
+                    Agents.pressed(data.id, b);
+                }
+            }
+        }
+        if data.doing != "" && data.asks == "": Text {
+            text: data.doing;
+            font-size: 12px;
+            color: Theme.faint;
+            overflow: elide;
+        }
+        for o in data.open: Text {
+            text: "○ " + o;
+            font-size: 12px;
+            color: Theme.faint;
+            overflow: elide;
+        }
+        if data.shared != "": Text {
+            text: "⚠ " + data.shared;
+            font-size: 12px;
+            color: Theme.late;
+            overflow: elide;
+        }
+        if data.branch != "": Text {
+            text: "⎇ " + data.branch;
+            font-size: 12px;
+            color: Theme.faint;
+            overflow: elide;
+        }
+        HorizontalLayout {
+            Text {
+                text: data.context-said;
+                font-size: 12px;
+                color: data.level == "full" ? Theme.wrong : Theme.faint;
+                horizontal-stretch: 1;
+            }
+            Text {
+                text: data.model;
+                font-size: 12px;
+                color: Theme.faint;
+            }
+        }
+        Rectangle {
+            height: 4px;
+            border-radius: 2px;
+            background: Theme.raised;
+            Rectangle {
+                x: 0;
+                width: parent.width * min(data.context, 100) / 100;
+                border-radius: 2px;
+                background: data.level == "full" ? Theme.wrong : data.level == "high" ? Theme.late : Theme.done;
+            }
+        }
+        if data.spent != "": Text {
+            text: data.spent;
+            font-size: 12px;
+            color: Theme.faint;
+            overflow: elide;
+        }
+        Text {
+            text: data.meta;
+            font-size: 11px;
+            color: Theme.low;
+            overflow: elide;
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            for b in data.buttons: Button {
+                height: 24px;
+                text: Words.say(Words.lang, "desktop-agent-button-" + b);
+                clicked => {
+                    Agents.pressed(data.id, b);
+                }
+            }
+        }
+    }
+}
+
+export component Cells inherits VerticalLayout {
+    in property <[Other]> cells;
+    in property <string> marked;
+    callback picked(string);
+    spacing: 2px;
+    for r in 4: HorizontalLayout {
+        spacing: 2px;
+        for c in 3: Rectangle {
+            property <Other> cell: cells.length > r * 3 + c ? cells[r * 3 + c] : { key: "", said: "" };
+            height: 46px;
+            border-radius: 5px;
+            accessible-role: button;
+            accessible-label: cell.said;
+            background: cell.key == marked ? Theme.accent : (spot.has-hover ? Theme.control : transparent);
+            Text {
+                text: cell.said;
+                color: cell.key == marked ? Theme.back : Theme.text;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            spot := TouchArea {
+                clicked => {
+                    picked(cell.key);
+                }
+            }
+        }
+    }
+}
+
+component RuleSegment inherits HorizontalLayout {
+    in property <RuleSeg> seg;
+    in property <int> day: -1;
+    spacing: 4px;
+    if seg.walked: Button {
+        text: "‹";
+        accessible-label: Words.say(Words.lang, "desktop-rule-back");
+        clicked => {
+            Form.rule-step(seg.line, -1);
+        }
+    }
+    if seg.walked: Text {
+        text: seg.on >= 0 && seg.on < seg.choices.length ? seg.choices[seg.on] : "";
+        color: Theme.text;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+        min-width: 56px;
+    }
+    if seg.walked: Button {
+        text: "›";
+        accessible-label: Words.say(Words.lang, "desktop-rule-next");
+        clicked => {
+            Form.rule-step(seg.line, 1);
+        }
+    }
+    if !seg.walked: HorizontalLayout {
+        spacing: 4px;
+        for c[i] in seg.choices: Rectangle {
+            border-radius: 6px;
+            border-width: i == root.day ? 2px : 0px;
+            border-color: Theme.accent;
+            Button {
+                text: c;
+                primary: seg.ticked ? seg.ticks[i] : i == seg.on;
+                clicked => {
+                    Form.rule-pick(seg.line, i);
+                }
+            }
+        }
+    }
+}
+
+/// The rule's picker under the rule field: a part a line, the keyboard on one of them.
+export component RulePicker inherits Rectangle {
+    accessible-role: list;
+    accessible-label: Words.say(Words.lang, "desktop-rule-parts");
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Theme.rule;
+    background: Theme.card;
+    VerticalLayout {
+        padding: 8px;
+        spacing: 6px;
+        for r in Form.rule-rows: Rectangle {
+            accessible-role: list-item;
+            accessible-label: r.said;
+            HorizontalLayout {
+            spacing: 10px;
+            Text {
+                text: r.said;
+                color: r.at ? Theme.accent : Theme.low;
+                font-size: 12px;
+                vertical-alignment: center;
+                width: 130px;
+            }
+            RuleSegment {
+                seg: r.a;
+                day: r.at && r.a.ticked ? r.day : -1;
+            }
+            if r.has-b: RuleSegment {
+                seg: r.b;
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+            }
+        }
+    }
+}

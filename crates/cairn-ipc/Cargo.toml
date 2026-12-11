@@ -1,0 +1,18 @@
+[package]
+name = "cairn-ipc"
+description = "The local socket between the surfaces of cairn and its node."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cairn-core = { path = "../cairn-core" }
+interprocess = "2.4"
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

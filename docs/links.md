@@ -26,19 +26,17 @@ Moving a task out of `done` is still possible, for a task put there by mistake.
 
 ## Opening a linked task
 
-The boards, the command line and an agent all open a new task already linked to the one you are on, in `todo`
+The window, the command line and an agent all open a new task already linked to the one you are on, in `todo`
 whatever that one's column:
 
 - the command line: `cairn task new "…" --link 105`;
-- the terminal board: <kbd>o</kbd> on a card opens the form with the
-  card already in `links`;
 - the window: <kbd>o</kbd> on a chosen card, or **New linked task** in its right-click
   menu;
 - an agent: `task_new` with `link`.
 
-Nothing else is carried over: labels and objectives are put by hand. Both
-forms have a `links` field, so a link is put or taken away there like any
-other field.
+Nothing else is carried over: labels and objectives are put by hand. The
+window's form has a `links` field, so a link is put or taken away there like
+any other field.
 
 ## What a link does not do
 

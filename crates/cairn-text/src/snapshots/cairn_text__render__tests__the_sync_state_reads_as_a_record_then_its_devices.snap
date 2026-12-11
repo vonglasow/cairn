@@ -1,0 +1,9 @@
+---
+source: crates/cairn-text/src/render.rs
+expression: "render(&body, &PLAIN)"
+---
+state    offline
+waiting  3
+name   last sync
+phone  2026-12-09T14:02:00Z
+imac
