@@ -472,3 +472,4 @@ A decision added, changed or undone is a line here, in the commit that does it.
 - On Linux the node's socket is a file in /tmp/cairn-<uid>, 0700 and owned by the user, not an abstract name, which has no rights. The place depends only on the uid, read from /proc/self, so a node and its surfaces meet whatever HOME each has.
 - `make release` computes the version with git-cliff and tags locally; the push stays the person's. cliff.toml reads every path, since main holds only Rust.
 - Each archive and installer carries LICENSE and THIRD_PARTY_NOTICES, made by cargo-about from the licences cargo deny accepts: the licences of the dependencies ask it of every copy. Slint's royalty-free text is pinned by its checksum in about.toml.
+- The checks run on macOS and Linux only: on Windows a test that lets the command line start the node never ends, and no Windows machine can run the tests before a push. The release still builds the Windows archive and installer.

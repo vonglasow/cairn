@@ -79,7 +79,7 @@ A Cargo workspace: the engine `cairn-core`, the node, the surfaces, one binary
 `prek` runs `cargo fmt --check`, `cargo clippy --all-targets -- -D
 warnings`, `cargo deny check`, `cargo test --workspace`, `cargo llvm-cov`
 (**90 % in all, 85 % per crate**) and `cargo xtask schemas`. CI runs the
-same on macOS, Linux and Windows.
+same on macOS and Linux.
 
 ## Process
 
