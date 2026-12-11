@@ -1706,10 +1706,13 @@ mod tests {
 
     impl Drop for Stops {
         fn drop(&mut self) {
-            if let Ok(mut line) = Line::connect(&self.0) {
-                let _ = line.ask(&ask_line(&Request::new("node.stop"), None, "test"));
+            let stopped = Line::connect(&self.0).is_ok_and(|mut line| {
+                line.ask(&ask_line(&Request::new("node.stop"), None, "test"))
+                    .is_ok()
+            });
+            if !stopped {
+                let _ = self.1.kill();
             }
-            let _ = self.1.kill();
             let _ = self.1.wait();
         }
     }
@@ -2368,7 +2371,8 @@ mod tests {
                     .count(),
                 _ => (w * h) as usize,
             };
-            if off * 200 > (w * h) as usize {
+            // Drawn on macOS: another system takes a sign Figtree lacks from other fonts.
+            if cfg!(target_os = "macos") && off * 200 > (w * h) as usize {
                 let seen =
                     std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target"))
                         .join(format!("cairn-{shown}.png"));

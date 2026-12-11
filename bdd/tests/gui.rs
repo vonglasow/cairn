@@ -46,15 +46,18 @@ impl Drop for Gui {
             let _ = ui.hide();
         }
         self.held = None;
-        if let Ok(mut line) = cairn_ipc::Line::connect(&self.socket) {
-            let _ = line.ask(&cairn_ipc::ask_line(
+        let stopped = cairn_ipc::Line::connect(&self.socket).is_ok_and(|mut line| {
+            line.ask(&cairn_ipc::ask_line(
                 &Request::new("node.stop"),
                 None,
                 "bdd",
-            ));
-        }
+            ))
+            .is_ok()
+        });
         if let Some(mut node) = self.node.take() {
-            let _ = node.kill();
+            if !stopped {
+                let _ = node.kill();
+            }
             let _ = node.wait();
         }
     }
@@ -4854,7 +4857,6 @@ fn notes_are(w: &mut Gui, task: u64, at: String) {
 fn written_on_device(w: &mut Gui, key: String, value: String) {
     w.ask(Request::new("node.stop"));
     if let Some(mut node) = w.node.take() {
-        let _ = node.kill();
         let _ = node.wait();
     }
     let file = w.folder.join("local.toml");

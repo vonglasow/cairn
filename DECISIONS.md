@@ -286,6 +286,7 @@ A decision added, changed or undone is a line here, in the commit that does it.
 - The screen state (page, chosen, gathered, open) is `cairn_view::screen::Screen`, after v1's rules: ⌘ gathers, ⇧ stretches within a column and gathers across columns, esc lets go of the form first, and a right-click on a card taken keeps every card taken for its menu. The phones will use the same.
 - A card's facts, its steps and its pills are made in `cairn-view` (`Card::facts`, `steps_done`, `pills`), with v1's words: `−2d`, `← #2`, `⊳1`, `5h/8h`, `◇ Parent › Objective +n`. The window only draws them.
 - The step box is drawn, not written: Figtree and v1's symbols font have no `☐`. `⊳` is written and comes from the system's fonts; the software renderer of the tests has none and draws nothing in its place.
+- The window's test pictures are drawn in Figtree, as the window is, and compared on macOS only: each system takes a sign Figtree lacks, such as `⌘`, from its own fonts.
 - Who focuses a card, a conflict and a number on its way wait for teams and sync: one person's card shows v1's glowing dot.
 - The window asks `Words.say(id)` for each word it shows; the words are in `cairn-text/locales/en/desktop.ftl`. A test reads the `ui/` files and refuses a word written in them.
 - Cards talk to the window through the `Cards` global, not through callbacks passed up from Card to Column to Lane.
