@@ -59,6 +59,13 @@ jobs:
       - name: the installers of the window, unsigned
         run: |
           cargo install --locked cargo-packager
+          # cargo-packager fetches AppRun 0764 when missing; appimagetool refuses less than 0755.
+          if [ "$RUNNER_OS" = Linux ]; then
+            tools=~/.cache/.cargo-packager/AppImage
+            mkdir -p "$tools"
+            curl -fsSL -o "$tools/AppRun-$(uname -m)" "https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-$(uname -m)"
+            chmod 755 "$tools/AppRun-$(uname -m)"
+          fi
           case "$RUNNER_OS" in
           macOS) formats=app,dmg ;;
           Linux) formats=deb,appimage ;;
