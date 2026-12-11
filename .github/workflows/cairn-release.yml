@@ -59,7 +59,12 @@ jobs:
       - name: the installers of the window, unsigned
         run: |
           cargo install --locked cargo-packager
-          cd crates/cairn && cargo packager --release
+          case "$RUNNER_OS" in
+          macOS) formats=app,dmg ;;
+          Linux) formats=deb,appimage ;;
+          Windows) formats=nsis ;;
+          esac
+          cd crates/cairn && cargo packager --release --formats "$formats"
           cd ../../dist
           for f in *.dmg *.exe *.deb *.AppImage; do
             [ -e "$f" ] || continue
