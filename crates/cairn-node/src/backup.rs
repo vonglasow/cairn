@@ -41,7 +41,7 @@ fn failed(at: &Path) -> impl Fn(std::io::Error) -> Refusal + '_ {
 fn copy(from: &Path, to: &Path) -> Result<(), Refusal> {
     let new = to.with_extension("new");
     fs::copy(from, &new)
-        .and_then(|_| fs::File::open(&new)?.sync_all())
+        .and_then(|_| fs::OpenOptions::new().write(true).open(&new)?.sync_all())
         .map_err(failed(&new))?;
     fs::rename(&new, to).map_err(failed(to))?;
     crate::store::synced(to)
