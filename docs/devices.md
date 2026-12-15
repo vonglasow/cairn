@@ -86,6 +86,11 @@ version is put beside it, its name marked with the start of its hash:
 `report (3fa2c1d0).pdf`. Each device keeps its own notes folder: one chosen
 with **Notes folder** stays where it is.
 
+A workspace that comes from another device does not take the files it
+finds in its folder on this device. They move to `notes.orphan-<time>` in
+the same folder, untouched, and do not sync. `cairn workspace check` names
+them under **aside**.
+
 What a device sends is sealed with a key that only your devices hold: a
 device gets it when it joins. A relay on the way, or a server, sees only
 sealed bytes, notes included.

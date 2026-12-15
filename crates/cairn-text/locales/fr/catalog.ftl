@@ -373,7 +373,7 @@ backup-place--secret = le secret S3, ou le mot de passe WebDAV ; gardé dans le 
 backup-place--move = envoyer aussi les sauvegardes déjà faites
 backup-place--try = seulement essayer le lieu, sans rien changer
 workspace-check-short = Dire si le tableau, sa trace et chaque sauvegarde se lisent, et les chemins de retour
-workspace-check-does = Dire si le tableau, sa trace et chaque sauvegarde de l'espace se lisent. Un fichier endommagé est mis de côté, intact ; la réponse nomme la dernière sauvegarde lisible et combien d'autres appareils tiennent le tableau, qui le rendent à la prochaine synchronisation.
+workspace-check-does = Dire si le tableau, sa trace et chaque sauvegarde de l'espace se lisent. Un fichier endommagé est mis de côté, intact ; la réponse nomme la dernière sauvegarde lisible et combien d'autres appareils tiennent le tableau, qui le rendent à la prochaine synchronisation. Elle nomme aussi les notes mises de côté, dans notes.orphan-<heure>, quand l'espace vient d'un autre appareil.
 workspace-check-example = { -bin } workspace check
 
 backup-show-short = Dire quand une sauvegarde a été faite et ce qu'elle contient

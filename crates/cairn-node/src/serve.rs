@@ -423,7 +423,7 @@ impl Node {
             .flatten()
             .flatten()
             .map(|e| e.file_name().to_string_lossy().into_owned())
-            .filter(|n| n.contains(".damaged-"))
+            .filter(|n| n.contains(".damaged-") || n.starts_with("notes.orphan-"))
             .collect();
         let this = key_hex(&device_key(&self.env)?);
         let devices = self
@@ -1733,6 +1733,31 @@ mod tests {
             assert_eq!(titled(n, "work"), ["report"]);
             assert_eq!(titled(n, "garden"), ["dig"]);
         }
+    }
+
+    #[test]
+    fn a_workspace_from_another_device_puts_the_notes_it_finds_aside() {
+        let kept = tempfile::tempdir().unwrap();
+        let (mut laptop, mut phone) = (device(kept.path(), "laptop"), device(kept.path(), "phone"));
+        on(&mut laptop, "workspace.add", json!({"name": "work"}), "");
+        on(&mut phone, "workspace.add", json!({"name": "garden"}), "");
+        on(&mut phone, "task.new", json!({"title": "dig"}), "garden");
+        let folder = registry(&laptop.env)
+            .unwrap()
+            .folder_of("garden", &laptop.env);
+        fs::create_dir_all(folder.join("notes/tasks/1")).unwrap();
+        fs::write(folder.join("notes/tasks/1/old.md"), "left by v1").unwrap();
+        join(&mut laptop, &mut phone, json!({}));
+        let theirs = registry(&phone.env)
+            .unwrap()
+            .folder_of("garden", &phone.env);
+        assert!(!folder.join("notes/tasks/1/old.md").exists());
+        assert!(!theirs.join("notes/tasks/1/old.md").exists());
+        let checked = on(&mut laptop, "workspace.check", json!({}), "garden");
+        let aside = checked["answer"]["body"]["aside"].clone();
+        let orphan = aside[0].as_str().unwrap_or_default();
+        assert!(orphan.starts_with("notes.orphan-"), "{checked}");
+        assert!(folder.join(orphan).join("tasks/1/old.md").exists());
     }
 
     #[test]

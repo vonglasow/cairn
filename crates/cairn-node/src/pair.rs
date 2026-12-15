@@ -312,14 +312,19 @@ impl Ours {
             {
                 continue;
             }
-            std::fs::create_dir_all(folder.join("notes")).map_err(failed)?;
             let stamp = format!("{}", store::now_ms());
+            let notes = folder.join("notes");
+            let found = std::fs::read_dir(&notes).is_ok_and(|mut d| d.next().is_some());
+            if !same && found {
+                let orphan = folder.join(format!("notes.orphan-{stamp}"));
+                std::fs::rename(&notes, orphan).map_err(failed)?;
+            }
+            std::fs::create_dir_all(&notes).map_err(failed)?;
             for name in [store::BOARD, store::TRACE] {
                 store::aside(&folder, name, &stamp)?;
             }
             store::save_board(&folder, &board, &trace)?;
             stale.insert(folder.clone());
-            let notes = folder.join("notes");
             b.insert(
                 id,
                 Shared {

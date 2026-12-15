@@ -1734,7 +1734,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Say whether the board, its trace and each backup of the workspace read. A damaged file is put aside, untouched; the answer names the last backup that reads and how many other devices hold the board, which give it back at the next sync.",
+    "description": "Say whether the board, its trace and each backup of the workspace read. A damaged file is put aside, untouched; the answer names the last backup that reads and how many other devices hold the board, which give it back at the next sync. It also names the notes put aside, in notes.orphan-<time>, when the workspace came from another device.",
     "inputSchema": {
       "properties": {},
       "required": [],

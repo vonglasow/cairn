@@ -373,7 +373,7 @@ backup-place--secret = the secret of S3, or the password of WebDAV; kept in the 
 backup-place--move = send the backups made so far there too
 backup-place--try = only try the place, and change nothing
 workspace-check-short = Say whether the board, its trace and each backup read, and the ways back
-workspace-check-does = Say whether the board, its trace and each backup of the workspace read. A damaged file is put aside, untouched; the answer names the last backup that reads and how many other devices hold the board, which give it back at the next sync.
+workspace-check-does = Say whether the board, its trace and each backup of the workspace read. A damaged file is put aside, untouched; the answer names the last backup that reads and how many other devices hold the board, which give it back at the next sync. It also names the notes put aside, in notes.orphan-<time>, when the workspace came from another device.
 workspace-check-example = { -bin } workspace check
 
 backup-show-short = Say when a backup was made and what it holds
