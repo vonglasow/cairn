@@ -1260,8 +1260,13 @@ impl Node {
                 let reg = registry(&env)?;
                 let mut listed = vec![];
                 let mut held_by = vec![];
-                for s in p.running(&*m) {
-                    let task = agent::held(&ws.notes.join("tasks"), &s.session_id)
+                let running = p.running(&*m);
+                let ids: Vec<&str> = running.iter().map(|s| s.session_id.as_str()).collect();
+                let holders = agent::holders(&ws.notes.join("tasks"), &ids);
+                for s in &running {
+                    let task = holders
+                        .get(&s.session_id)
+                        .copied()
                         .and_then(|n| self.board(msg, number(n)).ok())
                         .map(|(_, b)| holding(&b));
                     let here = Path::new(&s.cwd).starts_with(&ws.folder)
@@ -1271,7 +1276,7 @@ impl Node {
                     if task.is_none() && !here {
                         continue;
                     }
-                    let mut j = agent::shown(&p, &*m, &s, silent);
+                    let mut j = agent::shown(&p, &*m, s, silent);
                     let spent = p.spent(&mut self.spending, &s.session_id);
                     if let Some(o) = j.as_object_mut() {
                         o.insert(

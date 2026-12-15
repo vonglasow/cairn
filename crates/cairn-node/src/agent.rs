@@ -354,10 +354,21 @@ fn open_entry(at: &Path) -> bool {
 
 /// The task a session's open entry in the notes names.
 pub fn held(notes: &Path, id: &str) -> Option<u64> {
-    let tail = format!("-session-{id}.md");
-    entries(notes, |n| n.ends_with(&tail))
-        .first()
-        .map(|(n, _)| *n)
+    holders(notes, &[id]).get(id).copied()
+}
+
+/// The task each session named holds, by its open entry in the notes, read in one pass.
+pub fn holders(notes: &Path, ids: &[&str]) -> HashMap<String, u64> {
+    let id_of = |name: &str| {
+        name.split_once("-session-")
+            .and_then(|(_, t)| t.strip_suffix(".md"))
+            .filter(|id| ids.contains(id))
+            .map(String::from)
+    };
+    entries(notes, |n| id_of(n).is_some())
+        .into_iter()
+        .filter_map(|(n, p)| Some((id_of(p.file_name()?.to_str()?)?, n)))
+        .collect()
 }
 
 /// Whether a session other than the one named holds a task, by an open entry in its notes.
