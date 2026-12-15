@@ -797,6 +797,9 @@ completion--shell = le shell
 cairn--json = répondre en JSON, sur la sortie standard, refus compris
 mcp-instructions = La description d'une tâche dit ce qu'est la tâche ; ce qui a été fait ou décidé dessus va dans ses notes, jamais dans sa description. Ses notes sont le dossier que task_show nomme comme son contexte : une entrée datée, YYYY-MM-DD-<subject>.md, pour chaque travail, et summary.md, réécrit en entier, pour où en est la tâche.
 group-mcp = Répondre à un agent par MCP
+group-agent = Lister les sessions Claude en cours, leur répondre, les lier à une tâche et en lancer une
+group-lock = Mettre, ouvrir, fermer et retirer le mot de passe d'un workspace
+group-recovery = Créer, montrer et vérifier les 24 mots de récupération
 mcp-serve-short = Répondre à un agent par MCP, sur l'entrée et la sortie standard
 mcp-serve-example =
     cairn mcp serve --access write

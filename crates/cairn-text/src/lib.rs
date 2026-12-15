@@ -32,6 +32,19 @@ mod tests {
     }
 
     #[test]
+    fn every_group_of_the_command_line_says_what_it_does() {
+        for a in ACTIONS {
+            let Some((g, _)) = a.name.split_once('.') else {
+                continue;
+            };
+            for lang in [Lang::En, Lang::Fr] {
+                let id = format!("group-{g}");
+                assert!(message_in(lang, &id, &[]).is_some(), "{lang:?} {id}");
+            }
+        }
+    }
+
+    #[test]
     fn every_command_outside_the_catalogue_has_an_example() {
         for id in ["mcp-serve", "fixtures", "completion"] {
             let e = message(&format!("{id}-example"), &[]).unwrap_or_default();

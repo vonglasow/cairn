@@ -797,6 +797,9 @@ completion--shell = the shell
 cairn--json = answer as JSON, on standard output, refusals too
 mcp-instructions = A task's description says what the task is; what was done or decided on it goes in its notes, never in its description. Its notes are the directory task_show names as its context: a dated entry, YYYY-MM-DD-<subject>.md, for each piece of work, and summary.md, rewritten whole, for where the task stands.
 group-mcp = Answer an agent over MCP
+group-agent = List the Claude sessions running, answer them, tie them to a task and start one
+group-lock = Set, open, close and remove the password of a workspace
+group-recovery = Make, show and check the 24 recovery words
 mcp-serve-short = Answer an agent over MCP, on standard input and output
 mcp-serve-example =
     cairn mcp serve --access write
