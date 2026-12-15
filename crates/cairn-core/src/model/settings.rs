@@ -228,6 +228,13 @@ pub const KEYS: &[Key] = &[
         wrong: Reason::ConfigWeekends,
     },
     Key {
+        name: "time.todo",
+        kind: Kind::Bool,
+        levels: &[B],
+        default: "false",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
         name: "time.deleted",
         kind: Kind::Words(&["kept", "taken"]),
         levels: &[B],

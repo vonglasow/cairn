@@ -1657,6 +1657,28 @@ fn a_series_due_today_makes_its_occurrence_at_the_next_ask() {
 }
 
 #[test]
+fn a_task_in_backlog_moves_to_todo_on_its_day_once_the_board_says_so() {
+    let mut f = Fixture::new();
+    let column = |f: &mut Fixture, n: &str| show(f, n)["column"].clone();
+    f.ok(new("Call").text("deadline", "2026-11-19"));
+    f.ok(new("Plan").text("deadline", "2026-11-19"));
+    f.ok(new("Later").text("deadline", "2026-11-20"));
+    f.now += DAY;
+    f.ok(Request::new("task.list"));
+    assert_eq!(column(&mut f, "1"), "backlog");
+    set(&mut f, "time.todo", "true");
+    f.ok(new("Meet").text("deadline", "2026-11-19"));
+    f.ok(Request::new("task.list"));
+    assert_eq!(
+        ["1", "2", "3", "4"].map(|n| column(&mut f, n)),
+        ["todo", "todo", "backlog", "todo"]
+    );
+    f.ok(edit("2").text("column", "backlog"));
+    f.ok(Request::new("task.list"));
+    assert_eq!(column(&mut f, "2"), "backlog");
+}
+
+#[test]
 fn an_edit_changes_the_ones_to_come() {
     let mut f = series_on();
     f.ok(every("Stand-up", "every day"));

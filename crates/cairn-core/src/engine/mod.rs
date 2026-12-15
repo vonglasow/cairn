@@ -358,6 +358,7 @@ impl Engine {
         if follows {
             series::due(self, cx)?;
         }
+        listing::bring_due(self, cx)?;
         let before = match follows && action.access != Access::Read {
             true => series::opened(self),
             false => BTreeMap::new(),

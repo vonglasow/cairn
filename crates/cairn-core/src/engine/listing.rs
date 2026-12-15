@@ -559,6 +559,39 @@ pub(super) fn label(e: &mut Engine, input: &In, cx: &mut Context) -> Result<Answ
 }
 
 /// Archives the done tasks put in done before the period under way began.
+/// Moves each task in backlog whose deadline is today into todo, while the board says so; a move by hand that day wins.
+pub(super) fn bring_due(e: &mut Engine, cx: &Context) -> Result<()> {
+    if super::settings::value(e, "time.todo") != "true" {
+        return Ok(());
+    }
+    let today = Day::of_ms(cx.now_ms, &cx.zone);
+    let due: Vec<Task> = Tasks::of(e)
+        .0
+        .into_iter()
+        .filter(|t| !t.archived && t.column == Column::Backlog && t.deadline == Some(today))
+        .filter(|t| {
+            t.column_since_ms == t.created_ms || Day::of_ms(t.column_since_ms, &cx.zone) < today
+        })
+        .collect();
+    for was in &due {
+        let tasks = Tasks::of(e);
+        let mut t = was.clone();
+        t.column = Column::Todo;
+        t.rank = tasks.last_rank(Column::Todo, &t.id);
+        t.column_since_ms = cx.now_ms;
+        t.write(&e.board, Some(was))?;
+        let (before, after) = (shape(&tasks, was), shape(&tasks, &t));
+        e.record(
+            cx,
+            "task.edit",
+            &t.id,
+            before.to_string(),
+            after.to_string(),
+        )?;
+    }
+    Ok(())
+}
+
 pub(super) fn sweep(e: &mut Engine, cx: &Context) -> Result<()> {
     let Some(start) = Day::parse(&super::settings::value(e, "archive.start")) else {
         return Ok(());

@@ -81,6 +81,22 @@ An occurrence lands in `todo` unless the series says another column
 (`backlog`, `todo` or `current`), due on its own day, carrying the template,
 and serving the objectives the template serves.
 
+## On its day, into todo
+
+An occurrence that arrives in `backlog` is easy to miss on its day. Turn on
+`time.todo` and it moves to `todo` on its day:
+
+```sh
+cairn config set time.todo true
+```
+
+- It holds for every task in `backlog` whose deadline is today, not only the
+  occurrences of a series.
+- The move happens at the first request of the day: a command, the window or
+  an agent.
+- A task you move back to `backlog` that day stays there.
+- The trace writes the move as an edit of the column.
+
 ## Working with a series
 
 | command | what it does |
