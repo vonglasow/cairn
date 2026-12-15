@@ -2456,6 +2456,21 @@ mod tests {
         drag((100.0, 202.0), (480.0, 392.0));
         keep("cairn-tasks.png", &bytes);
         assert_eq!(*got.borrow(), ["#57 todo #42 true", "#57 todo  false"]);
+        let cards = ui.global::<Cards>();
+        cards.set_peeking(true);
+        window.dispatch_event(WindowEvent::PointerPressed {
+            position: at(100.0, 202.0),
+            button,
+        });
+        for x in [110.0, 130.0, 160.0] {
+            let position = at(x, 202.0);
+            window.dispatch_event(WindowEvent::PointerMoved { position });
+        }
+        assert!(!cards.get_peeking());
+        window.dispatch_event(WindowEvent::PointerReleased {
+            position: at(160.0, 202.0),
+            button,
+        });
         let task = serde_json::json!({"number": 42, "title": "Write the form", "column": "current",
             "priority": "high", "deadline": "2026-12-01", "estimate": "2h", "description": "As the mockup says.",
             "labels": ["desktop"], "objectives": [1], "blocked_by": [57], "linked": [],

@@ -4744,7 +4744,7 @@ export component App inherits Window {
             Cards.rest(Cards.resting);
         }
     }
-    if Cards.peeking && overlay == "": Rectangle {
+    if Cards.peeking && Cards.carrying == "" && overlay == "": Rectangle {
         property <length> top: Cards.peek-at.y - keys.absolute-position.y;
         x: max(8px, min(Cards.peek-at.x - keys.absolute-position.x, root.width - self.width - 8px));
         y: max(8px, min(top - self.height - 8px >= 8px ? top - self.height - 8px : top + Cards.peek-h + 8px, root.height - self.height - 8px));

@@ -185,6 +185,7 @@ export component Card inherits Rectangle {
                                 Cards.grip = { x: self.absolute-position.x + self.pressed-x - root.absolute-position.x, y: self.absolute-position.y + self.pressed-y - root.absolute-position.y };
                                 Cards.carried-w = root.width;
                                 Cards.carried-h = root.height;
+                                Cards.peeking = false;
                             }
                             if Cards.carrying != "" {
                                 Cards.carry-at = { x: self.absolute-position.x + self.mouse-x, y: self.absolute-position.y + self.mouse-y };
