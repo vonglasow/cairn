@@ -128,8 +128,38 @@ are on: add a step.
   is finished, `title` to rename one;
 - `step_delete` for a piece that is no longer part of it.
 
+Tick a step as soon as its work is checked — its code written and its tests
+green, or its decision recorded — never in a batch at the end, never left for
+the person to ask.
+
+Before a commit, a merge or detaching, compare what was delivered with the
+open steps: tick each one its work finished, and say which stay open and why.
+After each commit, the hook reminds you of the steps still open.
+
 Put a task in `done` only once its steps are ticked, or say which ones were
 ticked with it: over MCP, finishing a task ticks its open steps.
+
+## Adding a task — look for its twin first
+
+Before a task is added, `task_search` the board for one like it. When one is
+near, propose to add to it — a step, a note — rather than a second task. When
+two tasks on the board are alike, say so, and propose to merge them into one
+task with steps, or to do them together in one session. Nothing is added or
+merged without the person's yes.
+
+## The handoff — at the end of a session
+
+The hook writes the session's entry in the task's notes,
+`YYYY-MM-DD-session-<id>.md`. Before you detach, close the task or the person
+stops, add its handoff at the end of that entry, under `## Handoff`:
+
+- what was done, and the commits;
+- the steps ticked;
+- what comes next;
+- what waits on the person.
+
+The `daily` and `weekly` skills read it. Never write a line that starts with
+`released`: the hook writes it when the session lets the task go.
 
 ## Several tasks in one session
 
@@ -151,7 +181,7 @@ batch of them.
 
 When the work is delivered, write before moving the task:
 
-1. a dated entry naming what was delivered — the commit, the branch, pushed
+1. the handoff (above), then a dated entry naming what was delivered — the commit, the branch, pushed
    or not, what was checked — and what was left out;
 2. summary.md rewritten to say it is finished, and where the work is;
 3. `task_edit` with `column: done`, then `task_unfocus`.
@@ -236,6 +266,7 @@ cause from here. Ask them to run the command that went wrong again with
 
 ## Detaching — the subject changes, or the person stops
 
-1. Update `summary.md` in the task's notes: the decisions taken, where the
+1. Write the handoff (above).
+2. Update `summary.md` in the task's notes: the decisions taken, where the
    task stands, the next step. Rewrite it whole; keep it short.
-2. `task_unfocus` with the number. The hook closes the session's link.
+3. `task_unfocus` with the number. The hook closes the session's link.

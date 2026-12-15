@@ -33,8 +33,20 @@ const FILES: &[(&str, &str)] = &[
         include_str!("../plugin/skills/cairn/SKILL.md"),
     ),
     (
-        "skills/recap/SKILL.md",
-        include_str!("../plugin/skills/recap/SKILL.md"),
+        "skills/today/SKILL.md",
+        include_str!("../plugin/skills/today/SKILL.md"),
+    ),
+    (
+        "skills/daily/SKILL.md",
+        include_str!("../plugin/skills/daily/SKILL.md"),
+    ),
+    (
+        "skills/weekly/SKILL.md",
+        include_str!("../plugin/skills/weekly/SKILL.md"),
+    ),
+    (
+        "skills/split/SKILL.md",
+        include_str!("../plugin/skills/split/SKILL.md"),
     ),
     (
         "skills/status/SKILL.md",
@@ -123,7 +135,13 @@ mod tests {
         );
         let manifest = fs::read_to_string(dir.join("cairn/.claude-plugin/plugin.json")).unwrap();
         assert!(manifest.contains("\"version\": \"1.2.4\""), "{manifest}");
-        assert!(dir.join("cairn/skills/cairn/SKILL.md").is_file());
+        for skill in ["cairn", "status", "today", "daily", "weekly", "split"] {
+            assert!(
+                dir.join(format!("cairn/skills/{skill}/SKILL.md")).is_file(),
+                "{skill}"
+            );
+        }
+        assert!(!dir.join("cairn/skills/recap").exists());
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -137,6 +155,69 @@ mod tests {
         fs::create_dir_all(&other).unwrap();
         fs::write(other.join("mine.txt"), "").unwrap();
         assert_eq!(write(&other, "1").unwrap_err().reason, Reason::FileThere);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_commit_made_in_focus_reminds_once_of_the_open_steps() {
+        let kept = tempfile::tempdir().unwrap();
+        let dir = kept.path();
+        write(&dir.join("plugin"), "1").unwrap();
+        let (bin, notes, repo) = (dir.join("bin"), dir.join("notes"), dir.join("repo"));
+        let stub = format!(
+            "#!/bin/sh\ncase \"$1 $2\" in\n\"task show\") echo '{{\"column\":\"current\",\"notes\":\"{n}/tasks/7\",\"steps\":[{{\"title\":\"Read\",\"done\":true}},{{\"title\":\"Write\",\"done\":false}}]}}';;\n\"workspace show\") echo '{{\"notes\":\"{n}\"}}';;\nesac\n",
+            n = notes.display()
+        );
+        put(&bin.join("cairn.sh"), &stub).unwrap();
+        fs::rename(bin.join("cairn.sh"), bin.join("cairn")).unwrap();
+        let git = |args: &[&str]| {
+            let done = std::process::Command::new("git")
+                .args(["-c", "user.name=a", "-c", "user.email=a@b", "-C"])
+                .arg(&repo)
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(done.status.success(), "{done:?}");
+        };
+        fs::create_dir_all(&repo).unwrap();
+        git(&["init", "-q"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "one"]);
+        let hook = dir.join("plugin/cairn/hooks/cairn-session.sh");
+        let run = |input: J| {
+            let mut run = std::process::Command::new("bash")
+                .arg(&hook)
+                .env(
+                    "PATH",
+                    format!("{}:{}", bin.display(), std::env::var("PATH").unwrap()),
+                )
+                .env("TMPDIR", dir)
+                .env("CAIRN_IDLE_SECONDS", "0")
+                .stdin(std::process::Stdio::piped())
+                .stdout(std::process::Stdio::piped())
+                .spawn()
+                .unwrap();
+            std::io::Write::write_all(run.stdin.as_mut().unwrap(), input.to_string().as_bytes())
+                .unwrap();
+            String::from_utf8(run.wait_with_output().unwrap().stdout).unwrap()
+        };
+        let stop = |active: bool| {
+            run(
+                json!({"hook_event_name": "Stop", "session_id": "s", "cwd": repo, "stop_hook_active": active}),
+            )
+        };
+        run(
+            json!({"hook_event_name": "PostToolUse", "session_id": "s", "cwd": repo,
+            "tool_name": "mcp__cairn__task_focus", "tool_input": {"number": 7}}),
+        );
+        assert_eq!(stop(false), "");
+        git(&["commit", "-q", "--allow-empty", "-m", "two"]);
+        let told: J = serde_json::from_str(&stop(false)).unwrap();
+        let reason = told["reason"].as_str().unwrap_or_default();
+        assert!(
+            told["decision"] == "block" && reason.contains("Write") && !reason.contains("Read"),
+            "{told}"
+        );
+        assert_eq!(stop(false), "");
     }
 
     #[cfg(unix)]

@@ -14,7 +14,7 @@ nothing unless asked.
    - `task_list {"column": "current", "fields": ["number", "title", "blocked_by"]}`
    - `step_list` of each, keeping the steps not done.
 2. **Done since** — `trace_list` from the last day worked to today: the last
-   day before today with at least one act in the trace, as the recap skill
+   day before today with at least one act in the trace, as the daily skill
    finds it. Say the tasks put in `done` and the steps ticked, nothing more.
 3. **What is left in the version** — the version is the label `vX.Y.Z` of the
    next one, the smallest such label still on a task not done

@@ -9,6 +9,7 @@ cd "$(field .cwd)" 2>/dev/null || true
 export CAIRN_AUTHOR="claude session $session"
 notes=$(cairn workspace show --json 2>/dev/null | jq -r '.notes // empty')
 waits="${TMPDIR:-/tmp}/cairn-idle-$session"
+heads="${TMPDIR:-/tmp}/cairn-head-$session"
 
 open() { grep -L '^released' "$@" 2>/dev/null; }
 entry=$(open "$notes"/tasks/*/*-session-"$session".md | head -1)
@@ -30,6 +31,7 @@ case $(field .hook_event_name) in
         column=$(jq -r '.column // empty' <<<"$shown")
         [ "$column" = current ] || jq -n --arg c "cairn: cairn#$n is in $column, not current. Say so to the person, and ask before working on it." \
           '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $c}}'
+        git rev-parse HEAD >"$heads" 2>/dev/null || rm -f "$heads"
         [ "$n" != "$task" ] || exit 0
         [ -z "$entry" ] || { let_go; close_link; }
         dir=$(jq -r .notes <<<"$shown")
@@ -46,6 +48,15 @@ case $(field .hook_event_name) in
     [ -z "$task" ] || {
       wait=$(mktemp "$waits.XXXXXX")
       (sleep "$idle"; [ ! -e "$wait" ] || { let_go; rm -f "$wait"; }) </dev/null &>/dev/null &
+      head=$(git rev-parse HEAD 2>/dev/null)
+      [ -z "$head" ] || [ ! -f "$heads" ] || [ "$(cat "$heads")" = "$head" ] ||
+        [ "$(field .stop_hook_active)" = true ] || {
+        left=$(cairn task show "$task" --json 2>/dev/null |
+          jq -r '[.steps[]? | select(.done | not) | .title] | join("; ")')
+        [ -z "$left" ] || jq -n --arg r "cairn: a commit was made on cairn#$task. Tick each step its work finished (step_edit with done); say which stay open, and why: $left" \
+          '{decision: "block", reason: $r}'
+      }
+      [ -z "$head" ] || [ ! -f "$heads" ] || echo "$head" >"$heads"
     } ;;
   SessionStart)
     cairn workspace show --json 2>/dev/null | jq -r 'select(.why)
@@ -57,6 +68,7 @@ case $(field .hook_event_name) in
     [ -z "$plugin" ] || [ -z "$binary" ] || [ "$plugin" = "$binary" ] ||
       echo "cairn: the plugin of this session is $plugin, and cairn $binary: cairn plugin write writes the plugin of its version." ;;
   SessionEnd)
+    rm -f "$heads"
     [ -z "$task" ] || { let_go; close_link; } ;;
 esac
 exit 0

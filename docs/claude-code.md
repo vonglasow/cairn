@@ -154,15 +154,21 @@ workspace answers, and why. A project can also name one in its
 
 See [workspaces](config.md#workspaces).
 
-## Looking back
+## Skills
 
-Two more skills read without changing the work:
+The plugin carries these skills. Ask in your own words; Claude picks the
+skill.
 
-- **`recap`** reads back the last day worked, or a week: what was done, the
-  time per task, and for a week the objectives that moved. It also reads the
-  Claude Code sessions of the period that no task names, and proposes a task
-  for each; on your word it attaches them and adds their time. A session
-  tied to a task of another workspace is said, not proposed.
-- **`status`** says where things stand: the tasks in focus and in `current`
-  with their open steps, what was done since the last day worked, what is left
-  in the version, and what waits on you.
+| Skill | Ask | What it does |
+|-------|-----|--------------|
+| `cairn` | "let's work on cairn#42" | Ties the session to the task, reads its notes, ticks each step as its work is checked, and writes a handoff in the task's notes at the end of the session. |
+| `status` | "where am I?" | The tasks in focus and in `current` with their open steps, what was done since the last day worked, what is left in the version, what waits on you. |
+| `today` | "what do I do today?" | The meetings of the day, what is due, each task in hand with its next step, and three priorities proposed. |
+| `daily` | "what did I do yesterday?" | The last day worked: what moved, the time per task, what each handoff says comes next. |
+| `weekly` | "my week" | The week: the tasks done, the tasks in hand, the objectives that moved, the time per day. |
+| `split` | "split this spec into tasks" | Proposes tasks with their steps, blockers, labels and objective, reuses the tasks already on the board, and writes each one on your yes. |
+
+`today`, `daily`, `weekly` and `status` write nothing.
+
+After each commit made while a task is in focus, the hook reminds Claude of
+the task's open steps: it ticks the ones finished and says which stay open.
