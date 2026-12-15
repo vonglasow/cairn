@@ -170,14 +170,47 @@ pub fn tree(rows: &[J]) -> (Vec<&J>, Vec<usize>) {
     out
 }
 
+fn first(k: &str) -> usize {
+    ["number", "title"]
+        .iter()
+        .position(|f| *f == k)
+        .unwrap_or(2)
+}
+
+/// A list no table is made for: each row, the rows of its own lists under it.
+fn rows_of(list: &[J]) -> (Vec<&J>, Vec<usize>) {
+    let mut out = (vec![], vec![]);
+    for r in list {
+        out.0.push(r);
+        out.1.push(0);
+        let inner = r.as_object().into_iter().flat_map(|o| o.values());
+        for x in inner
+            .filter_map(J::as_array)
+            .flatten()
+            .filter(|x| x.is_object())
+        {
+            out.0.push(x);
+            out.1.push(1);
+        }
+    }
+    out
+}
+
+/// The short fields of rows that one of them fills, number and title first.
+fn columns_of<'a>(rows: &[&'a J], style: &Style) -> Vec<&'a str> {
+    let mut cols: Vec<&str> = vec![];
+    for (k, v) in rows.iter().filter_map(|r| r.as_object()).flatten() {
+        let filled = || rows.iter().any(|r| !said(&r[k], style).is_empty());
+        if !v.is_object() && !v.is_array() && !cols.contains(&k.as_str()) && filled() {
+            cols.push(k);
+        }
+    }
+    cols.sort_by_key(|k| first(k));
+    cols
+}
+
 /// One thing, a field a line: what it says, aligned after the name of each field.
 fn record(o: &serde_json::Map<String, J>, style: &Style) -> String {
-    let first = |k: &str| {
-        ["number", "title"]
-            .iter()
-            .position(|f| *f == k)
-            .unwrap_or(2)
-    };
     let mut shown: Vec<(&String, String)> = o
         .iter()
         .filter(|(_, v)| {
@@ -354,7 +387,23 @@ pub fn render(body: &J, style: &Style) -> String {
         .copied()
         .collect();
     if lists.is_empty() {
-        return record(o, style);
+        let mut out = record(o, style);
+        for a in o.values().filter_map(J::as_array) {
+            if !a.first().is_some_and(J::is_object) {
+                continue;
+            }
+            let (rows, depth) = rows_of(a);
+            if !out.is_empty() {
+                out += "\n";
+            }
+            out += &table(&rows, &columns_of(&rows, style), &depth, style);
+        }
+        if out.is_empty() && o.values().any(J::is_array) {
+            out = line(vec![
+                message_in(style.lang, "none", &[]).unwrap_or_default(),
+            ]);
+        }
+        return out;
     }
     let mut out = String::new();
     if let Some(place) = o.get("place").and_then(J::as_object) {
@@ -508,6 +557,30 @@ mod tests {
             "2026-11-15 21:30  #2   created\n2026-11-17 10:00  #12  time added  1h for 2026-11-17\n"
         );
         assert_eq!(render(&json!({"acts": []}), &PLAIN), "nothing was done\n");
+    }
+
+    #[test]
+    fn a_list_out_of_the_known_ones_reads_as_a_table() {
+        let steps = json!({"task": 1, "steps": [{"title": "Read", "done": true}, {"title": "Write", "done": false}]});
+        assert_eq!(
+            render(&steps, &PLAIN),
+            "task  1\n\ntitle  done\nRead   yes\nWrite\n"
+        );
+        let days = json!({"days": [{"day": "2026-12-15", "minutes": 30, "tasks": [
+            {"number": 1, "title": "Spec", "minutes": 30, "left_open_at_midnight": false}]}]});
+        assert_eq!(
+            render(&days, &PLAIN),
+            "#  title   day         minutes\n           2026-12-15  30\n1  └ Spec              30\n"
+        );
+    }
+
+    #[test]
+    fn an_empty_list_says_there_is_none() {
+        assert_eq!(render(&json!({"views": []}), &PLAIN), "none\n");
+        assert_eq!(
+            render(&json!({"in_focus": [], "tasks": []}), &PLAIN),
+            "none\n"
+        );
     }
 
     #[test]

@@ -1,5 +1,6 @@
 ---
 source: crates/cairn-text/src/render.rs
+assertion_line: 469
 expression: "render(&body, &PLAIN)"
 ---
 #         4
@@ -7,3 +8,6 @@ title     Write
 column    current
 labels    docs, core
 priority  high
+
+title  done
+Draft  yes

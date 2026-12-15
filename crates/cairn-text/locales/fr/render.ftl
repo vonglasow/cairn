@@ -42,6 +42,7 @@ trace-by = par { $who }
 trace-through = via { $what }
 trace-for = { $took } pour le { $day }
 trace-nothing = rien n'a été fait
+none = aucun
 field-waiting = en attente
 field-met = dernière synchro
 node-reminder = Rappel

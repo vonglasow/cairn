@@ -168,7 +168,9 @@ mod node {
         assert!(run(&["task", "show", "73"]).contains("read from standard input"));
         assert!(run(&["task", "list", "--column", "current"]).starts_with("#   title"));
         assert!(run(&["task", "new", "Stand-up", "--every", "every day"]).contains("Stand-up"));
-        assert_eq!(run(&["task", "delete", "74"]), "deleted  74\n");
+        assert!(
+            run(&["task", "delete", "74"]).starts_with("deleted  74\n\nday         series  task\n")
+        );
         assert_eq!(
             run(&["trash", "purge", "74"]),
             "refused  not-confirmed: trash.purge\n  This removes data. Do it again with --yes.\n"

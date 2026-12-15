@@ -42,6 +42,7 @@ trace-by = by { $who }
 trace-through = through { $what }
 trace-for = { $took } for { $day }
 trace-nothing = nothing was done
+none = none
 field-waiting = waiting
 field-met = last sync
 node-reminder = Reminder
