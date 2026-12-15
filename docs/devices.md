@@ -77,7 +77,9 @@ others go on. Two devices on at the same time sync; a device that was off
 catches up when it is on again.
 
 The files of each notes folder sync too, whatever they are. A file added,
-edited or deleted on one device is added, edited or deleted on the others, at the next round: within a minute.
+edited or deleted on one device is added, edited or deleted on the others.
+The node looks at the notes folder every two seconds: a few seconds after
+the last write on disk (Obsidian, an agent), a round starts.
 Files whose name starts with a dot stay on their device. A text note (`.md`,
 `.markdown`, `.txt`) edited on two devices before they meet keeps both edits,
 merged in one file, as the edits of a task's description are. Any other file

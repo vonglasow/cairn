@@ -105,9 +105,8 @@ fn stamp(meta: &fs::Metadata) -> (u64, u64) {
     (meta.len(), at.map_or(0, |d| d.as_millis() as u64))
 }
 
-/// Each file under the notes folder, by its path there, with its hash and stamp; a file read before and unchanged is not read again.
-fn scan(notes: &Path, seen: &Seen) -> Seen {
-    let mut found = Seen::new();
+/// Each file under the notes folder that syncs, by its path there, with its metadata.
+fn each(notes: &Path, mut f: impl FnMut(&Path, String, &fs::Metadata)) {
     let mut dirs = vec![notes.to_path_buf()];
     while let Some(d) = dirs.pop() {
         for e in fs::read_dir(&d).into_iter().flatten().flatten() {
@@ -124,18 +123,59 @@ fn scan(notes: &Path, seen: &Seen) -> Seen {
                 continue;
             };
             let rel = rel.to_string_lossy().replace('\\', "/");
-            let (len, at) = stamp(&meta);
-            let hash = match seen.get(&rel) {
-                Some((h, l, a)) if (*l, *a) == (len, at) => h.clone(),
-                _ => match fs::read(&path) {
-                    Ok(b) => sum(&b),
-                    Err(_) => continue,
-                },
-            };
-            found.insert(rel, (hash, len, at));
+            f(&path, rel, &meta);
         }
     }
+}
+
+/// Each file under the notes folder, by its path there, with its hash and stamp; a file read before and unchanged is not read again.
+fn scan(notes: &Path, seen: &Seen) -> Seen {
+    let mut found = Seen::new();
+    each(notes, |path, rel, meta| {
+        let (len, at) = stamp(meta);
+        let hash = match seen.get(&rel) {
+            Some((h, l, a)) if (*l, *a) == (len, at) => h.clone(),
+            _ => match fs::read(path) {
+                Ok(b) => sum(&b),
+                Err(_) => return,
+            },
+        };
+        found.insert(rel, (hash, len, at));
+    });
     found
+}
+
+/// The size and time of each file under the notes folder that syncs, read without opening one.
+pub fn stamps(notes: &Path) -> BTreeMap<String, (u64, u64)> {
+    let mut found = BTreeMap::new();
+    each(notes, |_, rel, meta| {
+        found.insert(rel, stamp(meta));
+    });
+    found
+}
+
+/// What the notes looked like at the last look, and whether they moved since the last sync.
+#[derive(Default)]
+pub struct Look<T> {
+    last: Option<T>,
+    moved: bool,
+}
+
+impl<T: PartialEq> Look<T> {
+    /// Takes a new look; true once the notes moved and then stayed as they were for one look.
+    pub fn settled(&mut self, now: T) -> bool {
+        let still = self.last.as_ref() == Some(&now);
+        let first = self.last.is_none();
+        self.last = Some(now);
+        match (first, still) {
+            (true, _) => false,
+            (_, false) => {
+                self.moved = true;
+                false
+            }
+            (_, true) => std::mem::take(&mut self.moved),
+        }
+    }
 }
 
 fn hashes(s: &Seen) -> Hashes {
@@ -240,4 +280,32 @@ pub fn find(boards: &[Shared], hash: &str) -> Option<Vec<u8>> {
         let path = kept.iter().find(|(_, (h, _, _))| h == hash)?.0;
         fs::read(s.notes.join(path)).ok().filter(|b| sum(b) == hash)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_stamps_of_the_notes_change_with_a_note_and_not_with_a_hidden_file() {
+        let kept = tempfile::tempdir().unwrap();
+        let notes = kept.path();
+        fs::create_dir_all(notes.join("tasks/1")).unwrap();
+        fs::write(notes.join("tasks/1/a.md"), "one").unwrap();
+        let first = stamps(notes);
+        fs::write(notes.join(".obsidian"), "moved").unwrap();
+        assert_eq!(stamps(notes), first);
+        fs::write(notes.join("tasks/1/a.md"), "one more").unwrap();
+        assert_ne!(stamps(notes), first);
+    }
+
+    #[test]
+    fn a_change_of_the_notes_asks_for_a_sync_once_the_writes_stop() {
+        let mut look = Look::default();
+        let seen: Vec<bool> = [1, 1, 2, 3, 3, 3, 4, 4]
+            .into_iter()
+            .map(|n| look.settled(n))
+            .collect();
+        assert_eq!(seen, [false, false, false, false, true, false, false, true]);
+    }
 }

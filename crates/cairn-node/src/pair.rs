@@ -23,6 +23,8 @@ pub const TICKET_MS: u64 = 10 * 60 * 1000;
 
 /// How often the node syncs with no change to send.
 const EVERY: Duration = Duration::from_secs(60);
+/// How often the node looks at the notes folders for a change on disk.
+const LOOK: Duration = Duration::from_secs(2);
 
 /// How long a device has to answer.
 const PATIENCE: Duration = Duration::from_secs(10);
@@ -736,6 +738,22 @@ impl Net {
                 tokio::select! {
                     () = poke.notified() => {}
                     () = tokio::time::sleep(EVERY) => {}
+                }
+            }
+        });
+        let (boards, poke) = (self.ours.shares.boards.clone(), self.ours.poke.clone());
+        self.rt.spawn(async move {
+            let mut look = notes::Look::default();
+            loop {
+                tokio::time::sleep(LOOK).await;
+                let mut folders: Vec<PathBuf> = boards
+                    .lock()
+                    .map(|b| b.values().map(|s| s.notes.clone()).collect())
+                    .unwrap_or_default();
+                folders.sort();
+                let now: Vec<_> = folders.iter().map(|f| notes::stamps(f)).collect();
+                if look.settled(now) {
+                    poke.notify_one();
                 }
             }
         });
