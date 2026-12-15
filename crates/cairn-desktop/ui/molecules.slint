@@ -658,9 +658,9 @@ export component AgentCard inherits Rectangle {
     accessible-label: data.title;
     accessible-item-selected: data.chosen;
     border-radius: 6px;
-    background: Theme.card;
-    border-width: data.chosen ? 2px : data.state == "waiting" ? 1.5px : 0px;
-    border-color: data.chosen ? Theme.accent : Theme.late;
+    background: data.apart ? transparent : Theme.card;
+    border-width: data.chosen ? 2px : data.state == "waiting" ? 1.5px : data.apart ? 1px : 0px;
+    border-color: data.chosen ? Theme.accent : data.state == "waiting" ? Theme.late : Theme.rule;
     height: lines.preferred-height;
     TouchArea {
         clicked => {
@@ -813,7 +813,7 @@ export component AgentCard inherits Rectangle {
             spacing: 6px;
             alignment: start;
             for b in data.buttons: Button {
-                height: 24px;
+                small: true;
                 text: Words.say(Words.lang, "desktop-agent-button-" + b);
                 clicked => {
                     Agents.pressed(data.id, b);

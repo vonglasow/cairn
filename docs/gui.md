@@ -155,6 +155,10 @@ its task, its context and its tokens. See
 - **Go to session** shows its terminal (iTerm2, Terminal, Ghostty, kitty).
   Other terminals: **Copy the command**.
 - **Open task**, **New task**, **Tie…** link a session to a task.
+- A session out of the workspace — in no folder linked to it, holding none of
+  its tasks — shows under the groups, in **Not in this workspace**, with a
+  thin border. **Link this folder…** links its folder to the workspace, as
+  `cairn workspace link` does.
 - Amber means silent for a long time, or a context above 70 %.
 - A count on the tab, and a notification, tell you when a session waits.
 - With `agents.permissions = true`, a session asks on its card: **Allow** or

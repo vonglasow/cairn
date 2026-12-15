@@ -1198,13 +1198,17 @@ export component App inherits Window {
                 color: Theme.low;
                 wrap: word-wrap;
             }
-            ScrollView {
+            agents-scroll := ScrollView {
                 vertical-stretch: 1;
-                HorizontalLayout {
+                VerticalLayout {
+                    width: agents-scroll.visible-width;
                     spacing: 14px;
                     alignment: start;
+                HorizontalLayout {
+                    spacing: 14px;
                     for g in Agents.groups: VerticalLayout {
-                        width: 330px;
+                        horizontal-stretch: 1;
+                        min-width: 240px;
                         spacing: 10px;
                         alignment: start;
                         HorizontalLayout {
@@ -1225,6 +1229,35 @@ export component App inherits Window {
                             data: a;
                         }
                     }
+                }
+                if Agents.apart.agents.length > 0: VerticalLayout {
+                    spacing: 10px;
+                    Rectangle {
+                        height: 1px;
+                        background: Theme.rule;
+                    }
+                    HorizontalLayout {
+                        Text {
+                            text: Agents.apart.head;
+                            font-size: 11px;
+                            color: Theme.low;
+                            horizontal-stretch: 1;
+                        }
+                        Text {
+                            text: Agents.apart.agents.length;
+                            font-size: 11px;
+                            color: Theme.low;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 14px;
+                        alignment: start;
+                        for a in Agents.apart.agents: AgentCard {
+                            width: 300px;
+                            data: a;
+                        }
+                    }
+                }
                 }
             }
         }

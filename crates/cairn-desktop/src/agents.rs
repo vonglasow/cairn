@@ -136,48 +136,59 @@ pub fn draw(ui: &App, h: &Held) {
         .map(|j| cairn_view::agents::agent(j, now, ms(&j["since"]), ms(&j["silent"]), lang))
         .collect();
     let chosen = h.agents.chosen.as_deref().unwrap_or_default();
-    let groups: Vec<AgentGroup> = cairn_view::agents::grouped(cards, &a.get_by(), lang)
+    let (apart, groups): (Vec<_>, Vec<_>) = cairn_view::agents::grouped(cards, &a.get_by(), lang)
         .into_iter()
-        .map(|(head, list)| AgentGroup {
-            head: head.into(),
-            agents: model(
-                list.into_iter()
-                    .map(|c| {
-                        let (maybe_number, maybe) = c
-                            .suggested
-                            .clone()
-                            .map_or_else(Default::default, |(n, t)| (n.to_string(), t));
-                        AgentData {
-                            chosen: c.id == chosen,
-                            id: c.id.into(),
-                            number: c.number.map_or_else(String::new, |n| n.to_string()).into(),
-                            state: c.state.into(),
-                            pill: c.pill.into(),
-                            since: c.since.into(),
-                            silent: c.silent,
-                            title: c.title.into(),
-                            maybe: maybe.into(),
-                            maybe_number: maybe_number.into(),
-                            asks: c.asks.into(),
-                            doing: c.doing.into(),
-                            open: model(c.open.into_iter().map(SharedString::from).collect()),
-                            shared: c.shared.into(),
-                            branch: c.branch.into(),
-                            context: c.context.0 as i32,
-                            level: c.context.1.into(),
-                            context_said: c.context_said.into(),
-                            model: c.model.into(),
-                            spent: c.spent.into(),
-                            meta: c.meta.into(),
-                            answers: model(c.answers.into_iter().map(SharedString::from).collect()),
-                            buttons: model(c.buttons.into_iter().map(SharedString::from).collect()),
-                        }
-                    })
-                    .collect(),
-            ),
-        })
-        .collect();
-    a.set_groups(crate::refill(&a.get_groups(), groups));
+        .partition(|(_, list)| list.first().is_some_and(|c| c.apart));
+    let shown = |groups: Vec<(String, Vec<cairn_view::agents::Agent>)>| -> Vec<AgentGroup> {
+        groups
+            .into_iter()
+            .map(|(head, list)| AgentGroup {
+                head: head.into(),
+                agents: model(
+                    list.into_iter()
+                        .map(|c| {
+                            let (maybe_number, maybe) = c
+                                .suggested
+                                .clone()
+                                .map_or_else(Default::default, |(n, t)| (n.to_string(), t));
+                            AgentData {
+                                chosen: c.id == chosen,
+                                id: c.id.into(),
+                                number: c.number.map_or_else(String::new, |n| n.to_string()).into(),
+                                state: c.state.into(),
+                                pill: c.pill.into(),
+                                since: c.since.into(),
+                                silent: c.silent,
+                                title: c.title.into(),
+                                maybe: maybe.into(),
+                                maybe_number: maybe_number.into(),
+                                asks: c.asks.into(),
+                                doing: c.doing.into(),
+                                open: model(c.open.into_iter().map(SharedString::from).collect()),
+                                shared: c.shared.into(),
+                                branch: c.branch.into(),
+                                context: c.context.0 as i32,
+                                level: c.context.1.into(),
+                                context_said: c.context_said.into(),
+                                model: c.model.into(),
+                                spent: c.spent.into(),
+                                meta: c.meta.into(),
+                                answers: model(
+                                    c.answers.into_iter().map(SharedString::from).collect(),
+                                ),
+                                buttons: model(
+                                    c.buttons.into_iter().map(SharedString::from).collect(),
+                                ),
+                                apart: c.apart,
+                            }
+                        })
+                        .collect(),
+                ),
+            })
+            .collect()
+    };
+    a.set_groups(crate::refill(&a.get_groups(), shown(groups)));
+    a.set_apart(shown(apart).pop().unwrap_or_default());
     a.set_waiting(match h.agents.count {
         true => h.agents.waiting() as i32,
         false => 0,
@@ -279,10 +290,11 @@ fn go(ui: &App, node: &mut Node, id: &str) {
 
 /// Walks the cards of the page, one step in a way.
 fn walk(ui: &App, h: &mut Held, by: i32) {
-    let ids: Vec<String> = ui
-        .global::<Agents>()
+    let a = ui.global::<Agents>();
+    let ids: Vec<String> = a
         .get_groups()
         .iter()
+        .chain([a.get_apart()])
         .flat_map(|g| {
             g.agents
                 .iter()
@@ -339,6 +351,21 @@ fn press(ui: &App, node: &mut Node, h: &mut Held, id: &str, b: &str) -> Then {
         }
         "open" => {
             return j["task"]["number"].as_u64().map_or(Then::Stay, Then::Open);
+        }
+        "link" => {
+            let here = node.ask(&Request::new("workspace.show")).ok();
+            let name = here
+                .as_ref()
+                .and_then(|w| w["workspace"].as_str())
+                .unwrap_or_default()
+                .to_string();
+            let folder = j["folder"].as_str().unwrap_or_default();
+            node.ask(
+                &Request::new("workspace.link")
+                    .text("name", &name)
+                    .text("folder", folder),
+            )
+            .map(|_| ())
         }
         "new" => {
             let title = [&j["name"], &j["project"]]

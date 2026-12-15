@@ -814,6 +814,7 @@ export struct AgentData {
     answers: [string],
     buttons: [string],
     chosen: bool,
+    apart: bool,
 }
 
 export struct AgentGroup {
@@ -836,6 +837,7 @@ export struct AgentQuestion {
 
 export global Agents {
     in property <[AgentGroup]> groups;
+    in property <AgentGroup> apart;
     in-out property <string> by: "state";
     in property <int> waiting;
     in property <string> said;

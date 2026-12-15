@@ -49,6 +49,8 @@ pub struct Agent {
     pub resume: String,
     /// The project it works in.
     pub project: String,
+    /// Whether it works out of this workspace: in no folder linked to it, holding none of its tasks.
+    pub apart: bool,
     /// The tokens it spent, and its task's when other sessions spent some too.
     pub spent: String,
 }
@@ -176,9 +178,11 @@ pub fn agent(j: &J, now_ms: u64, since_ms: u64, silent_ms: u64, lang: Lang) -> A
         true => "go",
         false => "copy",
     }];
-    match held {
-        Some(_) => buttons.push("open"),
-        None => buttons.extend(["new", "tie"]),
+    let apart = j["tied"] == false;
+    match (apart, held) {
+        (true, _) => buttons.push("link"),
+        (_, Some(_)) => buttons.push("open"),
+        (_, None) => buttons.extend(["new", "tie"]),
     }
     let open = j["task"]["open"]
         .as_array()
@@ -214,6 +218,7 @@ pub fn agent(j: &J, now_ms: u64, since_ms: u64, silent_ms: u64, lang: Lang) -> A
         buttons,
         resume: s("resume"),
         project: s("project"),
+        apart,
         spent: spent(j, lang),
     }
 }
@@ -245,8 +250,11 @@ fn spent(j: &J, lang: Lang) -> String {
 /// The cards in groups, by state, task or project, each under its head.
 pub fn grouped(agents: Vec<Agent>, by: &str, lang: Lang) -> Vec<(String, Vec<Agent>)> {
     let say = |id: &str| message_in(lang, &format!("desktop-agent-{id}"), &[]).unwrap_or_default();
-    let key = |a: &Agent| -> (u64, String) {
-        match by {
+    let key = |a: &Agent| -> (bool, u64, String) {
+        if a.apart {
+            return (true, 0, say("head-apart"));
+        }
+        let (n, head) = match by {
             "task" => match a.number {
                 Some(n) => (n, format!("#{n} {}", a.title)),
                 None => (u64::MAX, say("no-task")),
@@ -259,9 +267,10 @@ pub fn grouped(agents: Vec<Agent>, by: &str, lang: Lang) -> Vec<(String, Vec<Age
                     .unwrap_or(3);
                 (at as u64, say(&format!("head-{}", a.state)))
             }
-        }
+        };
+        (false, n, head)
     };
-    let mut groups: Vec<((u64, String), Vec<Agent>)> = vec![];
+    let mut groups: Vec<((bool, u64, String), Vec<Agent>)> = vec![];
     for a in agents {
         let k = key(&a);
         match groups.iter_mut().find(|(g, _)| *g == k) {
@@ -272,7 +281,7 @@ pub fn grouped(agents: Vec<Agent>, by: &str, lang: Lang) -> Vec<(String, Vec<Age
     groups.sort_by(|(a, _), (b, _)| a.cmp(b));
     groups
         .into_iter()
-        .map(|((_, head), list)| (head, list))
+        .map(|((_, _, head), list)| (head, list))
         .collect()
 }
 
@@ -393,6 +402,25 @@ mod tests {
             (65 * 60_000, "1h5m"),
         ] {
             assert_eq!(lasted(ms), said);
+        }
+    }
+
+    #[test]
+    fn a_session_out_of_the_workspace_stands_apart_and_offers_to_link_its_folder() {
+        let out = json!({"id": "e5", "state": "working", "tied": false, "project": "garden",
+            "terminal": {"reachable": true}});
+        let a = agent(&out, 0, 0, 0, Lang::En);
+        assert_eq!((a.apart, a.buttons.clone()), (true, vec!["go", "link"]));
+        assert!(!agent(&waiting(), 0, 0, 0, Lang::En).apart);
+        for by in ["state", "task", "project"] {
+            let all = vec![a.clone(), agent(&waiting(), 0, 0, 0, Lang::En)];
+            let groups = grouped(all, by, Lang::En);
+            let last = groups.last().unwrap();
+            assert_eq!(
+                (last.0.as_str(), last.1.len(), groups.len()),
+                ("Not in this workspace", 1, 2),
+                "{by}"
+            );
         }
     }
 

@@ -225,24 +225,32 @@ export component Button inherits Rectangle {
     in property <string> text;
     in property <string> key;
     in property <bool> primary;
+    in property <bool> small;
     callback clicked();
     accessible-role: button;
     accessible-label: text;
     accessible-action-default => {
         root.clicked();
     }
-    height: 30px;
+    height: small ? 24px : 30px;
     border-radius: 6px;
     background: primary ? Theme.accent : (touch.has-hover ? Theme.card : Theme.control);
     border-width: primary ? 0px : 1px;
     border-color: Theme.rule;
     HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 14px;
-        Text {
+        padding-left: small ? 10px : 14px;
+        padding-right: small ? 10px : 14px;
+        if !small: Text {
             text: root.text;
             color: primary ? Theme.back : Theme.text;
             font-weight: primary ? 600 : 400;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+        if small: Text {
+            text: root.text;
+            font-size: 12px;
+            color: Theme.text;
             vertical-alignment: center;
             horizontal-alignment: center;
         }

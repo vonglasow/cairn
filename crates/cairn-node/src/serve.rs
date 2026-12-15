@@ -11,7 +11,7 @@ use crate::plugin;
 use crate::store::{self, Local, Store, Ulids, now_ms};
 use crate::upgrade;
 use crate::v1;
-use crate::workspace::{HOME, Registry, Workspace};
+use crate::workspace::{HOME, Registry, Why, Workspace};
 use cairn_core::catalog::{self, Access};
 use cairn_core::doc::{Board, Device, Person, format};
 use cairn_core::engine::{Context, Request};
@@ -1272,11 +1272,13 @@ impl Node {
                     let here = Path::new(&s.cwd).starts_with(&ws.folder)
                         || reg
                             .resolve(None, &env, Path::new(&s.cwd), &|p: &Path| p.exists())
-                            .is_ok_and(|w| w.folder == ws.folder);
-                    if task.is_none() && !here {
-                        continue;
-                    }
+                            .is_ok_and(|w| {
+                                w.folder == ws.folder && !matches!(w.why, Why::Default | Why::Home)
+                            });
                     let mut j = agent::shown(&p, &*m, s, silent);
+                    if let Some(o) = j.as_object_mut() {
+                        o.insert("tied".into(), json!(task.is_some() || here));
+                    }
                     let spent = p.spent(&mut self.spending, &s.session_id);
                     if let Some(o) = j.as_object_mut() {
                         o.insert(
@@ -2839,7 +2841,7 @@ mod tests {
 
     impl Machine for Fake {
         fn alive(&self, pid: u32) -> bool {
-            pid < 3
+            pid < 3 || pid == 4
         }
         fn ancestors(&self, _: u32) -> Vec<String> {
             vec!["/Applications/iTerm.app/Contents/MacOS/iTerm2".into()]
@@ -2884,9 +2886,12 @@ mod tests {
             (1, "a3f9c1d2-term", "busy", "permission", ""),
             (2, "b5d0e44b-desk", "idle", "", "claude-desktop"),
             (3, "c04d77cc-gone", "busy", "", ""),
+            (4, "e5f6a7b8-else", "idle", "", ""),
         ];
+        let garden = data.join("garden").display().to_string();
         for (pid, id, status, waiting, entry) in sessions {
-            let s = json!({"pid": pid, "sessionId": id, "cwd": w, "status": status, "waitingFor": waiting,
+            let cwd = if pid == 4 { &garden } else { &w };
+            let s = json!({"pid": pid, "sessionId": id, "cwd": cwd, "status": status, "waitingFor": waiting,
                 "statusUpdatedAt": 1795966226461_i64, "entrypoint": entry});
             fs::write(
                 claude.join("sessions").join(format!("{pid}.json")),
@@ -2949,7 +2954,16 @@ mod tests {
         );
         let listed = body(ask("agent.list", json!({}), false));
         let agents = listed["agents"].as_array().unwrap();
-        assert_eq!(agents.len(), 2);
+        assert_eq!(agents.len(), 3);
+        let tied: Vec<(&J, &J)> = agents.iter().map(|a| (&a["short"], &a["tied"])).collect();
+        assert_eq!(
+            tied,
+            [
+                (&json!("a3f9c1"), &json!(true)),
+                (&json!("b5d0e4"), &json!(true)),
+                (&json!("e5f6a7"), &json!(false))
+            ]
+        );
         let held = agents.iter().find(|a| a["short"] == "a3f9c1").unwrap();
         assert_eq!(
             (&held["spent"], &held["task"]["tokens_in"]),
@@ -3116,6 +3130,7 @@ mod tests {
             .as_array()
             .into_iter()
             .flatten()
+            .filter(|a| a["tied"] == true)
             .map(|a| a["short"].clone())
             .collect();
         assert_eq!(shorts, [json!("d1e2f3")]);

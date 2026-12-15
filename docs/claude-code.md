@@ -116,9 +116,11 @@ claude --resume <session-id>
 
 ## The sessions running
 
-`cairn agent list` lists the Claude sessions running in the workspace, those
-of Claude Desktop with those of a terminal, and the window's Agents tab shows
-them. From there:
+`cairn agent list` lists every Claude session running, those of Claude
+Desktop with those of a terminal, and the window's Agents tab shows them.
+`tied` says whether a session is in the workspace: it holds one of its tasks,
+or runs in a folder `cairn workspace link` linked to it. The default
+workspace does not take a session that is in no linked folder. From there:
 
 - `cairn agent go <session>` brings its terminal to the front: iTerm2,
   Terminal and Ghostty on macOS, kitty on Linux. Any other terminal, an
