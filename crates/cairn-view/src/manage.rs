@@ -22,7 +22,7 @@ pub struct Setting {
     pub kind: String,
     /// The values it may take, each with what it is called.
     pub choices: Vec<(String, String)>,
-    /// The section it stands under: `look`, `tabs`, `time`, `archive` or `agent`.
+    /// The section it stands under: `look`, `tabs`, `time`, `archive`, `backup`, `agent` or `sync`.
     pub section: String,
 }
 
@@ -34,7 +34,7 @@ fn section(key: &str) -> &'static str {
         "time" | "focus" => "time",
         "archive" => "archive",
         "backup" => "backup",
-        "agents" | "approach" => "agent",
+        "agents" | "approach" | "git" => "agent",
         "sync" => "sync",
         _ => "look",
     }
@@ -143,6 +143,7 @@ mod tests {
             "series.on",
             "archive.days",
             "approach.label",
+            "git.on",
             "workspace.colour",
             "pages.tasks",
             "focus.session",
@@ -165,6 +166,7 @@ mod tests {
             ("backup", "backup.every"),
             ("agent", "agents.notify"),
             ("agent", "approach.label"),
+            ("agent", "git.on"),
             ("sync", "sync.server"),
         ]
         .map(|(a, b)| (a.to_string(), b.to_string()));

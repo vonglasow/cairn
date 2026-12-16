@@ -164,6 +164,7 @@ Two sessions in one checkout overwrite their work. Give each task a git
 worktree of its own:
 
 1. Turn git support on: `cairn config set git.on true`. It is off by default.
+   In the window: Settings, level Board, section Agent, Git.
 2. Start the session with `--worktree`:
    `cairn agent start --folder ~/code/cairn --terminal Ghostty --task 42 --worktree`.
    In the window, the **Worktree** box of the start sheet does the same.
