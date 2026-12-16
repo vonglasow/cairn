@@ -2240,6 +2240,15 @@ mod tests {
         assert!(seen && took < std::time::Duration::from_secs(1), "{took:?}");
     }
 
+    /// Syncs until a round reaches a peer or the server: a slow run may miss the patience once.
+    fn reached(n: &Node) {
+        let net = n.net.as_ref().unwrap();
+        assert!(
+            (0..5).any(|_| net.sync_now() > 0),
+            "no round reached a peer"
+        );
+    }
+
     #[test]
     fn a_server_carries_the_work_between_devices_never_on_together() {
         let kept = tempfile::tempdir().unwrap();
@@ -2339,11 +2348,11 @@ mod tests {
             .as_str()
             .unwrap()
             .to_string();
-        laptop.net.as_ref().unwrap().sync_now();
+        reached(&laptop);
         drop(laptop);
         let mut phone = node("phone");
         phone.listen().unwrap();
-        phone.net.as_ref().unwrap().sync_now();
+        reached(&phone);
         assert_eq!(titles(&mut phone), month);
         assert_eq!(current(&mut phone), 15);
         drop(phone);
