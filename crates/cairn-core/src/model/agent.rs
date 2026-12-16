@@ -235,6 +235,36 @@ pub fn resume_of(windows: bool, folder: &str, id: &str) -> String {
     }
 }
 
+/// The branch of a task's worktree: its title in lower case, words joined by `-`, 50 characters at most.
+pub fn branch(title: &str) -> String {
+    let words: Vec<String> = title
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_string)
+        .collect();
+    let mut named = String::new();
+    for w in words {
+        let next = if named.is_empty() {
+            w
+        } else {
+            format!("{named}-{w}")
+        };
+        if next.chars().count() > 50 {
+            if named.is_empty() {
+                named = next.chars().take(50).collect();
+            }
+            break;
+        }
+        named = next;
+    }
+    if named.is_empty() {
+        "task".into()
+    } else {
+        named
+    }
+}
+
 /// The command that starts a session, asked to work on a task when one is named, given the socket of a node that is not the default one.
 pub fn command_for(task: Option<u64>, socket: Option<&str>) -> String {
     let claude = match task {
@@ -502,6 +532,18 @@ pub fn answered(questions: &J, chosen: &[String]) -> Result<String, Refusal> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_worktree_branch_is_named_from_the_title() {
+        assert_eq!(branch("Write the sync protocol"), "write-the-sync-protocol");
+        assert_eq!(
+            branch("  Fix: the card's date (v2)! "),
+            "fix-the-card-s-date-v2"
+        );
+        assert_eq!(branch("Écrire l'été"), "écrire-l-été");
+        assert_eq!(branch(&"a".repeat(80)).len(), 50);
+        assert_eq!(branch("!!"), "task");
+    }
     use super::*;
 
     #[test]

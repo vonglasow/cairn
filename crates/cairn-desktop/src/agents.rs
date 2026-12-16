@@ -281,6 +281,20 @@ fn start(ui: &App, node: &mut Node, h: &Held, number: u64) {
             .unwrap_or("~");
         a.set_folder(folder.into());
     }
+    let on = node.ask(&Request::new("config.show")).is_ok_and(|s| {
+        s["settings"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|k| k["key"] == "git.on" && k["value"] == "true")
+    });
+    let title = node
+        .ask(&Request::new("task.show").text("number", &n))
+        .map(|t| t["title"].as_str().unwrap_or_default().to_string());
+    a.set_branch(match (on, title) {
+        (true, Ok(t)) => cairn_core::model::agent::branch(&t).into(),
+        _ => SharedString::new(),
+    });
     ui.set_overlay("agent-start".into());
 }
 
@@ -636,14 +650,15 @@ pub fn wire(
                 return;
             };
             let a = ui.global::<Agents>();
-            done(
-                node.borrow_mut().ask(
-                    &Request::new("agent.start")
-                        .text("folder", &a.get_folder())
-                        .text("terminal", &a.get_terminal())
-                        .text("task", &n.to_string()),
-                ),
-            );
+            let r = Request::new("agent.start")
+                .text("folder", &a.get_folder())
+                .text("terminal", &a.get_terminal())
+                .text("task", &n.to_string());
+            let r = match !a.get_branch().is_empty() && a.get_worktree() {
+                true => r.yes("worktree"),
+                false => r,
+            };
+            done(node.borrow_mut().ask(&r));
         }
     });
 }

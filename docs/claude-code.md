@@ -142,8 +142,8 @@ From there:
 - `cairn agent go <session>` brings its terminal to the front: iTerm2,
   Terminal and Ghostty on macOS, kitty on Linux. Any other terminal, an
   editor or Claude Desktop says the command that resumes it instead.
-- `cairn agent start --folder <dir> --terminal <terminal> [--task <n>]`
-  starts claude in a new tab, asked to work on the task when one is named,
+- `cairn agent start --folder <dir> --terminal <terminal> [--task <n>]
+  [--worktree]` starts claude in a new tab, asked to work on the task when one is named,
   with `CAIRN_SOCKET` when the node runs on a socket of its own;
   `cairn agent terminals` names the terminals it starts in.
 - `cairn agent tie <session> --task <n>` ties a session to a task, and
@@ -157,6 +157,35 @@ From there:
   `cairn agent answer <session> --choice Postgres --choice "Tests, Docs"`, one
   `--choice` for each question in its order, the labels joined by commas where
   it takes several.
+
+## A worktree per task
+
+Two sessions in one checkout overwrite their work. Give each task a git
+worktree of its own:
+
+1. Turn git support on: `cairn config set git.on true`. It is off by default.
+2. Start the session with `--worktree`:
+   `cairn agent start --folder ~/code/cairn --terminal Ghostty --task 42 --worktree`.
+   In the window, the **Worktree** box of the start sheet does the same.
+   Click it to start in the folder itself.
+
+cairn then:
+
+- names the branch from the task's title: `write-the-sync-protocol`;
+- makes the worktree in the repository of the folder:
+  `<repository>/.worktrees/<branch>`, or uses the one there;
+- writes `worktree.md` in the task's notes: the path and the branch;
+- starts the session in the worktree.
+
+A session that opens in that worktree puts the task in focus, and lets it go
+when it ends. A task done or dropped keeps its worktree: remove it with
+`git worktree remove`.
+
+| Refusal | When |
+|---|---|
+| `git-off` | `git.on` is false. |
+| `worktree-of-what` | No `--task`. |
+| `not-a-repository` | The folder is not in a git repository. |
 
 ## Which board a session uses
 

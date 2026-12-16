@@ -861,6 +861,8 @@ export global Agents {
     in property <[string]> terminals;
     in-out property <string> terminal;
     in-out property <string> folder;
+    in property <string> branch;
+    in-out property <bool> worktree: true;
     callback grouped(string);
     callback chose(string);
     callback pressed(string, string);

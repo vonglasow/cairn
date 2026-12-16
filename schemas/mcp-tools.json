@@ -3100,6 +3100,10 @@
             "gnome-terminal"
           ],
           "type": "string"
+        },
+        "worktree": {
+          "description": "start it in a worktree of its own, on a branch named from the task's title (git.on true)",
+          "type": "boolean"
         }
       },
       "required": [

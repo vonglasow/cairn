@@ -528,6 +528,49 @@ const START_TERMINAL: &str = r#"on run argv
 	end tell
 end run"#;
 
+/// The worktree of a branch inside the repository holding the folder, made when missing, the branch with it.
+pub fn worktree(folder: &Path, branch: &str) -> Result<PathBuf, Refusal> {
+    let git = |args: &[&str]| {
+        Command::new("git")
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .arg("-C")
+            .arg(folder)
+            .args(args)
+            .output()
+    };
+    let top = git(&["rev-parse", "--show-toplevel"])
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim()))
+        .ok_or_else(|| Refusal::new(Reason::NotARepository, folder.display().to_string()))?;
+    let tree = top.join(".worktrees").join(branch);
+    if tree.is_dir() {
+        return Ok(tree);
+    }
+    let known = git(&[
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        &format!("refs/heads/{branch}"),
+    ])
+    .is_ok_and(|o| o.status.success());
+    let place = tree.display().to_string();
+    let made = match known {
+        true => git(&["worktree", "add", &place, branch]),
+        false => git(&["worktree", "add", "-b", branch, &place]),
+    };
+    match made {
+        Ok(o) if o.status.success() => Ok(tree),
+        Ok(o) => Err(Refusal::new(
+            Reason::NotWritten,
+            String::from_utf8_lossy(&o.stderr).trim().to_string(),
+        )),
+        Err(e) => Err(Refusal::new(Reason::NotWritten, e.to_string())),
+    }
+}
+
 fn ran(c: &mut Command) -> Result<(), String> {
     match c.status() {
         Ok(s) if s.success() => Ok(()),

@@ -4195,6 +4195,30 @@ export component App inherits Window {
             label: Words.say(Words.lang, "desktop-agent-folder");
             text <=> Agents.folder;
         }
+        if Agents.branch != "": Rectangle {
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Agents.worktree ? Theme.accent : Theme.rule;
+            VerticalLayout {
+                padding: 10px;
+                spacing: 4px;
+                Text {
+                    text: Words.say(Words.lang, "desktop-agent-worktree");
+                    color: Theme.low;
+                    font-size: 12px;
+                }
+                Text {
+                    text: "⎇ " + Agents.branch;
+                    color: Agents.worktree ? Theme.text : Theme.low;
+                }
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    Agents.worktree = !Agents.worktree;
+                }
+            }
+        }
         HorizontalLayout {
             alignment: end;
             spacing: 8px;

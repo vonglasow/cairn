@@ -847,6 +847,7 @@ agent-start-example = { -bin } agent start --folder ~/code/cairn --terminal iTer
 agent-start--folder = le dossier où travaille la session
 agent-start--terminal = le terminal où elle tourne
 agent-start--task = la tâche sur laquelle elle est invitée à travailler
+agent-start--worktree = la démarrer dans un worktree à elle, sur une branche nommée d'après le titre de la tâche (git.on true)
 
 agent-terminals-short = Nommer les terminaux où lancer une session Claude
 agent-terminals-does = Nommer les terminaux installés sur cette machine où agent start ouvre une session : iTerm2, Terminal et Ghostty sur macOS, Ghostty, kitty et gnome-terminal sur Linux.

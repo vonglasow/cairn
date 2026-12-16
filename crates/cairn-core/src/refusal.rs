@@ -273,6 +273,9 @@ reasons! {
     NotAnHour = "not-an-hour" => Refused,
     ReminderWithoutDeadline = "reminder-without-deadline" => Refused,
     PlaceUnreachable = "place-unreachable" => Unreachable,
+    GitOff = "git-off" => Refused,
+    WorktreeOfWhat = "worktree-of-what" => Refused,
+    NotARepository = "not-a-repository" => Refused,
 }
 
 impl fmt::Display for Reason {
@@ -358,7 +361,7 @@ mod tests {
 
     #[test]
     fn every_reason_is_counted() {
-        assert_eq!(Reason::ALL.len(), 203);
+        assert_eq!(Reason::ALL.len(), 206);
         assert_eq!(Reason::NotThere.to_string(), "not-there");
     }
 }

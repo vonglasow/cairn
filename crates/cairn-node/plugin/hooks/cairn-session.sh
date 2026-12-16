@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ties this session to its task through a session entry in the task's notes; never blocks, always exits 0.
+# Ties this session to its task through a session entry in the task's notes, or the worktree it opens in; never blocks, always exits 0.
 
 idle=${CAIRN_IDLE_SECONDS:-600}
 input=$(cat)
@@ -59,6 +59,14 @@ case $(field .hook_event_name) in
       [ -z "$head" ] || [ ! -f "$heads" ] || echo "$head" >"$heads"
     } ;;
   SessionStart)
+    top=$(git rev-parse --show-toplevel 2>/dev/null)
+    tie=$(grep -lFx "path: $top" "$notes"/tasks/*/worktree.md 2>/dev/null | head -1)
+    [ -z "$top" ] || [ -n "$entry" ] || [ -z "$tie" ] || {
+      n=$(basename "$(dirname "$tie")")
+      cairn task focus "$n" >/dev/null 2>&1 &&
+        printf 'cd %s\nclaude --resume %s\n' "$(field .cwd)" "$session" \
+          >"$notes/tasks/$n/$(date +%F)-session-$session.md"
+    }
     cairn workspace show --json 2>/dev/null | jq -r 'select(.why)
       | "cairn: the cairn MCP server of this session answers from the workspace \(.workspace // .folder) (\(.folder)), because of the \(.why). "
       + "It keeps it while the session lasts; workspace_show says it again. "

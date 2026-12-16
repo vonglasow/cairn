@@ -1434,8 +1434,32 @@ impl Node {
                     ));
                 }
                 let task = req_text(req, "task").parse::<u64>().ok();
-                if let Some(n) = task {
-                    self.board(msg, number(n))?;
+                let shown = match task {
+                    Some(n) => Some(self.board(msg, number(n))?.1),
+                    None => None,
+                };
+                let mut folder = folder;
+                if let Some(cairn_core::engine::Value::Bool(true)) = req.args.get("worktree") {
+                    let set = self.board(msg, Request::new("config.show"))?.1;
+                    let on = set["settings"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .any(|s| s["key"] == "git.on" && s["value"] == "true");
+                    if !on {
+                        return Err(Refusal::new(Reason::GitOff, ""));
+                    }
+                    let Some(t) = shown else {
+                        return Err(Refusal::new(Reason::WorktreeOfWhat, ""));
+                    };
+                    let branch =
+                        cairn_core::model::agent::branch(t["title"].as_str().unwrap_or(""));
+                    folder = agent::worktree(&folder, &branch)?;
+                    let notes = PathBuf::from(t["notes"].as_str().unwrap_or(""));
+                    let tie = format!("path: {}\nbranch: {branch}\n", folder.display());
+                    std::fs::create_dir_all(&notes)
+                        .and_then(|()| std::fs::write(notes.join("worktree.md"), tie))
+                        .map_err(|e| Refusal::new(Reason::NotWritten, e.to_string()))?;
                 }
                 let socket = self.env.vars.get("CAIRN_SOCKET").map(String::as_str);
                 let command = cairn_core::model::agent::command_for(task, socket);
@@ -2974,6 +2998,93 @@ mod tests {
         fn now_ms(&self) -> u64 {
             now_ms() + self.1.load(std::sync::atomic::Ordering::Relaxed)
         }
+    }
+
+    #[test]
+    fn a_session_on_a_task_gets_a_worktree_of_its_own_in_the_repository() {
+        let kept = tempfile::tempdir().unwrap();
+        let data = kept.path().canonicalize().unwrap();
+        let repo = data.join("repo");
+        fs::create_dir_all(&repo).unwrap();
+        let git = |args: &[&str]| {
+            std::process::Command::new("git")
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .env_remove("GIT_INDEX_FILE")
+                .arg("-C")
+                .arg(&repo)
+                .args([
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "user.email=t@t",
+                    "-c",
+                    "commit.gpgsign=false",
+                ])
+                .args(args)
+                .output()
+                .unwrap()
+        };
+        git(&["init", "-q"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "first"]);
+        let env = Env {
+            vars: HashMap::from([("HOME".to_string(), data.display().to_string())]),
+            data: data.clone(),
+        };
+        let fake = Arc::new(Fake(std::sync::Mutex::new(vec![]), Default::default()));
+        let mut node = Node::new(env, "s").with_machine(fake.clone());
+        let mut ask = |action: &str, args: J| {
+            let msg = json!({"ask": {"action": action, "args": args, "confirmed": true}, "cwd": repo, "again": false});
+            node.answer(&msg).0
+        };
+        ask("workspace.add", json!({"name": "w", "folder": "~/w"}));
+        ask("workspace.use", json!({"name": "w"}));
+        ask("task.new", json!({"title": "Write the sync protocol"}));
+        let start =
+            json!({"folder": "~/repo", "terminal": "Terminal", "task": "1", "worktree": true});
+        assert_eq!(
+            ask("agent.start", start.clone())["refused"]["reason"],
+            "git-off"
+        );
+        ask("config.set", json!({"key": "git.on", "value": "true"}));
+        let tree = repo.join(".worktrees").join("write-the-sync-protocol");
+        for _ in 0..2 {
+            let started = ask("agent.start", start.clone());
+            assert_eq!(
+                started["answer"]["body"]["folder"],
+                tree.display().to_string()
+            );
+        }
+        assert_eq!(
+            String::from_utf8_lossy(
+                &git(&[
+                    "-C",
+                    ".worktrees/write-the-sync-protocol",
+                    "branch",
+                    "--show-current"
+                ])
+                .stdout
+            )
+            .trim(),
+            "write-the-sync-protocol"
+        );
+        let notes = ask("task.show", json!({"number": "1"}))["answer"]["body"]["notes"].clone();
+        let tie =
+            fs::read_to_string(Path::new(notes.as_str().unwrap()).join("worktree.md")).unwrap();
+        assert!(tie.contains(&format!("path: {}", tree.display())), "{tie}");
+        let alone = json!({"folder": "~/repo", "terminal": "Terminal", "worktree": true});
+        assert_eq!(
+            ask("agent.start", alone)["refused"]["reason"],
+            "worktree-of-what"
+        );
+        let plain = data.join("plain");
+        fs::create_dir_all(&plain).unwrap();
+        let outside =
+            json!({"folder": "~/plain", "terminal": "Terminal", "task": "1", "worktree": true});
+        assert_eq!(
+            ask("agent.start", outside)["refused"]["reason"],
+            "not-a-repository"
+        );
     }
 
     #[test]

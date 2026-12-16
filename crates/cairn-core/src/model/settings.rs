@@ -221,6 +221,13 @@ pub const KEYS: &[Key] = &[
         wrong: Reason::ConfigRecurrence,
     },
     Key {
+        name: "git.on",
+        kind: Kind::Bool,
+        levels: &[B],
+        default: "false",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
         name: "time.weekends",
         kind: Kind::Words(&["shown", "hidden"]),
         levels: &[D, P],
