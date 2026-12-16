@@ -15,4 +15,5 @@ pub mod screen;
 pub mod sizes;
 pub mod steps;
 pub mod theme;
+pub mod tray;
 pub mod tree;

@@ -4,6 +4,7 @@ fn main() -> std::process::ExitCode {
     cairn_cli::run(&cairn_cli::Parts {
         gui: cairn_desktop::run,
         node: cairn_node::run::run,
+        tray: cairn_desktop::tray::run,
         anchor: cairn_node::anchor::run,
     })
 }

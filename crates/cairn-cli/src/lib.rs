@@ -182,6 +182,7 @@ fn command() -> Command {
         root = root.subcommand(leaf(a, a.name));
     }
     root.subcommand(Command::new("gui").about(words("group-gui")))
+        .subcommand(Command::new("tray").about(words("group-tray")))
         .subcommand(
             Command::new("anchor")
                 .about(words("group-anchor"))
@@ -540,6 +541,8 @@ pub struct Parts {
     pub gui: fn(Option<String>) -> ExitCode,
     /// Runs the node.
     pub node: fn(Option<String>) -> ExitCode,
+    /// Shows the item in the menu bar while the node runs.
+    pub tray: fn() -> ExitCode,
     /// Runs the anchor of a server and tells its link, or frees the room of a device on it.
     pub anchor: Anchor,
 }
@@ -572,6 +575,7 @@ pub fn run(parts: &Parts) -> ExitCode {
     };
     match (group, gm.subcommand()) {
         ("gui", _) => (parts.gui)(workspace.map(str::to_string)),
+        ("tray", _) => (parts.tray)(),
         ("anchor", None) => said(
             (parts.anchor)(None, &|link| println!("{link}")).map(|()| json!({})),
             as_json,

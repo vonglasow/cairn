@@ -13,11 +13,17 @@ use std::process::{Command, Stdio};
 
 /// The name of this person's socket: `CAIRN_SOCKET`, or one per user.
 pub fn socket() -> String {
+    std::env::var("CAIRN_SOCKET")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(own)
+}
+
+/// The socket of this user's own node, whatever `CAIRN_SOCKET` says.
+pub fn own() -> String {
     let var = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
-    var("CAIRN_SOCKET").unwrap_or_else(|| {
-        let user = var("USER").or_else(|| var("USERNAME")).unwrap_or_default();
-        format!("cairn-{user}.sock")
-    })
+    let user = var("USER").or_else(|| var("USERNAME")).unwrap_or_default();
+    format!("cairn-{user}.sock")
 }
 
 /// Where the socket is a file, on Linux: its abstract names have no rights, so any user could reach them.

@@ -32,6 +32,7 @@ exceptions = [
     { crate = "async_io_stream", allow = ["Unlicense"] },
     { crate = "pharos", allow = ["Unlicense"] },
     { crate = "ws_stream_wasm", allow = ["Unlicense"] },
+    { crate = "ksni", allow = ["Unlicense"] },
     { crate = "slint", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
     { crate = "slint-build", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },
     { crate = "slint-macros", allow = ["LicenseRef-Slint-Royalty-free-2.0"] },

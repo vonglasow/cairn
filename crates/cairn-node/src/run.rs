@@ -87,6 +87,27 @@ fn lock_at(data: &Path, name: &str) -> PathBuf {
     data.join("cairn").join(format!("{name}.lock"))
 }
 
+/// Keeps the item in the menu bar shown while the node runs: started again when it ends, given up when it cannot show.
+fn tray(lock: PathBuf) {
+    let bin = std::env::current_exe(); // nosemgrep: rust.lang.security.current-exe.current-exe
+    let Ok(bin) = bin else {
+        return;
+    };
+    loop {
+        let shown = std::process::Command::new(&bin)
+            .arg("tray")
+            .env("CAIRN_TRAY_LOCK", &lock)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status();
+        if !shown.is_ok_and(|s| s.success()) {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(10));
+    }
+}
+
 /// Runs the node on the socket named, or the person's, until it is stopped; returns at once when one runs there.
 pub fn run(socket_named: Option<String>) -> ExitCode {
     let name = socket_named.unwrap_or_else(socket);
@@ -107,6 +128,10 @@ pub fn run(socket_named: Option<String>) -> ExitCode {
     let node = Arc::new(Mutex::new(node));
     let reminding = Arc::clone(&node);
     std::thread::spawn(move || remind(&reminding));
+    if name == cairn_ipc::own() {
+        let lock = lock.with_extension("tray");
+        std::thread::spawn(move || tray(lock));
+    }
     let built: Arc<str> = std::env::current_exe() // nosemgrep: rust.lang.security.current-exe.current-exe
         .map(|b| cairn_ipc::built(&b))
         .unwrap_or_default()

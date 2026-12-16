@@ -21,6 +21,7 @@ mod menu;
 mod narrow;
 mod pages;
 mod task;
+pub mod tray;
 
 pub use ui::{App, Cards, Form, Manage, Motion, Narrow, Pages, Theme, ThemeRow};
 use ui::{CardData, ColumnData, Fact, Other, Pill, Swatch, Words, WorkspaceData};

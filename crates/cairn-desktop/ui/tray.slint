@@ -1,0 +1,57 @@
+export struct TrayLine {
+    number: int,
+    said: string,
+    up: string,
+}
+
+export component Tray inherits SystemTrayIcon {
+    in property <string> said;
+    in property <string> since;
+    in property <[TrayLine]> focused;
+    in property <string> current-head;
+    in property <[TrayLine]> current;
+    in property <string> leave;
+    in property <string> open;
+    callback chose(int);
+    callback left(int);
+    callback opened();
+    title: root.said;
+    tooltip: "cairn";
+    icon: @image-url("../../../assets/logo/cairn-edge-32.png");
+    Menu {
+        if root.since != "": MenuItem {
+            title: root.since;
+            enabled: false;
+        }
+        for l in root.focused: MenuItem {
+            title: "✓ " + l.said + (l.up != "" ? "   " + l.up : "");
+            activated => {
+                root.left(l.number);
+            }
+        }
+        MenuSeparator { }
+        if root.current.length > 0: MenuItem {
+            title: root.current-head;
+            enabled: false;
+        }
+        for l in root.current: MenuItem {
+            title: l.said;
+            activated => {
+                root.chose(l.number);
+            }
+        }
+        MenuSeparator { }
+        if root.focused.length > 0: MenuItem {
+            title: root.leave;
+            activated => {
+                root.left(0);
+            }
+        }
+        MenuItem {
+            title: root.open;
+            activated => {
+                root.opened();
+            }
+        }
+    }
+}

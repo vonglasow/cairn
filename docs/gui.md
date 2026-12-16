@@ -183,6 +183,21 @@ its task, its context and its tokens. See
 - **Theme…**: nine schemes, or your own base16 `.yaml`. See
   [configuration](config.md#every-key).
 
+## The menu bar
+
+The cairn item in the menu bar (macOS) or the tray (Windows, Linux) shows the
+task in focus and its time, for example `#480 · 1h12m`. With no task in
+focus, it shows **No focus**. Click it:
+
+- **In focus since 09:41**: when the focus started.
+- A task in focus has a tick. Choose it to take it out of focus.
+- **Current**: the tasks in `current`. Choose one to put it in focus.
+- **Leave the focus**: no task stays in focus.
+- **Open the window**.
+
+The item shows while the node runs, also with the window closed. It reads
+the board again every 20 seconds. Run it by hand with `cairn tray`.
+
 ## Workspaces
 
 The pill at the top names the workspace. Click it, or push <kbd>⌘⇧O</kbd>:
