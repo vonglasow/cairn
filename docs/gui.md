@@ -26,6 +26,9 @@ line or from an agent show by themselves.
   Blue: it works.
 - **Top line**: workspace pill, pages, search, filters, views, settings. On
   macOS, drag it to move the window.
+- **Many filters**: the pills that do not fit fold into one chip, **+N**.
+  Click it to see them. **×** removes one; a click changes it.
+  **Save as a view…** and **Views** always stay in the window.
 - **Pages**: Tasks, Objectives, Time, Series, Agents. <kbd>⇥</kbd> goes to
   the next page. <kbd>g</kbd> then <kbd>t</kbd>, <kbd>o</kbd>, <kbd>i</kbd> or
   <kbd>a</kbd> goes to one page.

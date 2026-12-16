@@ -67,6 +67,33 @@ fn drawn_pill(held: &Held, i: i32) -> Option<(&'static str, String)> {
     held.filters.pills().get(at).cloned()
 }
 
+/// The width the "+N" chip takes in the header, its spacing included.
+const MORE: f32 = 66.0;
+
+/// The width a solid pill takes in the header, its spacing included, from its words.
+fn wide(said: &str, caps: &str) -> f32 {
+    said.chars().count() as f32 * 7.5 + caps.chars().count() as f32 * 6.5 + 52.0
+}
+
+/// Folds the pills again when the room the header leaves them changes.
+pub fn roomed(ui: &App, held: &RefCell<Held>, free: f32) {
+    let n = ui.global::<Narrow>();
+    let shown: f32 = n.get_pills().iter().map(|c| wide(&c.said, &c.caps)).sum();
+    let more = if n.get_folded().row_count() > 0 {
+        MORE
+    } else {
+        0.0
+    };
+    let room = free + shown + more;
+    let Ok(mut h) = held.try_borrow_mut() else {
+        return;
+    };
+    if h.room.is_none_or(|r| (r - room).abs() > 4.0) {
+        h.room = Some(room);
+        show(ui, &h);
+    }
+}
+
 /// Fills the pills, the views and the count the search shows.
 pub fn show(ui: &App, held: &Held) {
     let Some(b) = &held.board else { return };
@@ -74,29 +101,36 @@ pub fn show(ui: &App, held: &Held) {
     let f = &held.filters;
     let pills = f.pills();
     let at = drawn(held);
-    n.set_pills(model(
-        at.iter()
-            .filter_map(|&i| Some((pills.get(i)?, b.kept.get(i)?)))
-            .map(|((k, v), kept)| KeyCap {
-                caps: kept.to_string().into(),
-                said: pill(held, k, v).into(),
-                ..Default::default()
-            })
-            .collect(),
-    ));
+    let caps: Vec<KeyCap> = at
+        .iter()
+        .filter_map(|&i| Some((pills.get(i)?, b.kept.get(i)?)))
+        .map(|((k, v), kept)| KeyCap {
+            caps: kept.to_string().into(),
+            said: pill(held, k, v).into(),
+            ..Default::default()
+        })
+        .collect();
+    let widths: Vec<f32> = caps.iter().map(|c| wide(&c.said, &c.caps)).collect();
+    let fit = held
+        .room
+        .map_or(caps.len(), |r| cairn_view::filter::fold(&widths, r, MORE));
     let objectives = ui.get_page() == "objectives";
+    let nots: Vec<bool> = at
+        .iter()
+        .filter_map(|&i| pills.get(i))
+        .map(|(k, v)| *k == "label" && v.starts_with('-'))
+        .collect();
+    n.set_pills(model(caps[..fit].to_vec()));
+    n.set_folded(model(caps[fit..].to_vec()));
     n.set_faint(model(
         at.iter()
             .filter_map(|&i| pills.get(i))
+            .take(fit)
             .map(|(k, _)| objectives && !reaches_objectives(k))
             .collect(),
     ));
-    n.set_nots(model(
-        at.iter()
-            .filter_map(|&i| pills.get(i))
-            .map(|(k, v)| *k == "label" && v.starts_with('-'))
-            .collect(),
-    ));
+    n.set_nots(model(nots[..fit.min(nots.len())].to_vec()));
+    n.set_folded_nots(model(nots[fit.min(nots.len())..].to_vec()));
     n.set_views(model(
         b.views
             .iter()
@@ -304,6 +338,14 @@ pub fn wire(
     refresh: impl Fn() + Clone + 'static,
 ) {
     let n = ui.global::<Narrow>();
+    n.on_roomed({
+        let (ui, held) = (ui.as_weak(), held.clone());
+        move |free| {
+            if let Some(ui) = ui.upgrade() {
+                roomed(&ui, &held, free);
+            }
+        }
+    });
     let refused = |ui: &App, no: &cairn_core::refusal::Refusal| {
         ui.set_refused(refusal(no, &Style::default()).trim_end().into());
     };

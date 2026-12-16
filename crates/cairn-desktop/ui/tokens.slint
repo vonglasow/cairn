@@ -475,6 +475,11 @@ export struct FilterRow {
 
 export global Narrow {
     in property <[KeyCap]> pills;
+    in property <[KeyCap]> folded;
+    in property <[bool]> folded-nots;
+    in-out property <length> folded-x;
+    in-out property <length> folded-y;
+    callback roomed(float);
     in property <[bool]> faint;
     in property <[bool]> nots;
     in property <[KeyCap]> views;

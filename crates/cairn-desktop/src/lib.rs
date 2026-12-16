@@ -628,6 +628,7 @@ struct Held {
     page_before: Option<String>,
     agents: agents::Look,
     ways: Vec<J>,
+    room: Option<f32>,
 }
 
 /// One request per card taken, or one for all of them through `also`.
@@ -1996,14 +1997,19 @@ mod tests {
         n.invoke_chose("priority".into(), "critical".into());
         assert!(column(&ui, 0).is_empty());
         assert_eq!(
-            n.get_pills().row_data(0).unwrap().said,
+            n.get_pills()
+                .iter()
+                .chain(n.get_folded().iter())
+                .next()
+                .unwrap()
+                .said,
             "Priority: critical"
         );
         n.invoke_save("Critical".into(), 1);
         assert_eq!(n.get_views().row_count(), 1);
         n.invoke_save("Critical".into(), 1);
         assert!(!ui.get_refused().is_empty());
-        assert_eq!(n.get_pills().row_count(), 0);
+        assert_eq!(n.get_pills().row_count() + n.get_folded().row_count(), 0);
         n.invoke_whole();
         assert!(n.get_shown().is_empty());
         n.invoke_view(1);

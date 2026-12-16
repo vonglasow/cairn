@@ -4972,6 +4972,7 @@ fn filtered_by(w: &mut Gui, said: String) {
         .global::<cairn_desktop::Narrow>()
         .get_pills()
         .iter()
+        .chain(w.ui().global::<cairn_desktop::Narrow>().get_folded().iter())
         .map(|p| pill_reads(&p.said))
         .collect();
     assert_eq!(

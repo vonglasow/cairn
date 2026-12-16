@@ -374,6 +374,21 @@ pub fn count(cards: &[Card], kind: &str, value: &str) -> usize {
         .count()
 }
 
+/// How many pills fit in the room, from their widths; the rest fold into one chip that takes `more`.
+pub fn fold(widths: &[f32], room: f32, more: f32) -> usize {
+    if widths.iter().sum::<f32>() <= room {
+        return widths.len();
+    }
+    let mut used = more;
+    widths
+        .iter()
+        .take_while(|w| {
+            used += *w;
+            used <= room
+        })
+        .count()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -469,6 +484,21 @@ mod tests {
         p.iter()
             .map(|(k, v)| (k.to_string(), v.to_string()))
             .collect()
+    }
+
+    #[test]
+    fn the_pills_that_do_not_fit_fold_into_one_chip() {
+        let cases: [(&[f32], f32, usize); 6] = [
+            (&[], 0.0, 0),
+            (&[50.0, 50.0], 100.0, 2),
+            (&[50.0, 50.0, 50.0], 100.0, 1),
+            (&[50.0, 50.0, 50.0], 140.0, 2),
+            (&[50.0], 10.0, 0),
+            (&[50.0, 50.0], 99.0, 1),
+        ];
+        for (widths, room, fit) in cases {
+            assert_eq!(fold(widths, room, 40.0), fit, "{widths:?} in {room}");
+        }
     }
 
     #[test]

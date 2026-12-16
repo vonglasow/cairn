@@ -486,3 +486,4 @@ A decision added, changed or undone is a line here, in the commit that does it.
 - --filter is expanded by the engine into the arguments a list already takes, so one parser serves every list and the window, views and the engine keep those arguments.
 - The Raycast extension calls the cairn command with --json, as an agent would: cairn keeps no local API and no webhook, and the extension holds no logic of its own.
 - A list offers --filter alone: its keys are engine arguments that no surface offers, so one way remains; a list with no key has no --filter.
+- The header folds the filter pills that do not fit into one +N chip, from widths estimated by their words: Slint gives no width of a pill to the code, and the buttons at the right must stay in view.

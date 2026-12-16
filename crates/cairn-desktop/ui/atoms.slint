@@ -68,6 +68,7 @@ export component Chip inherits Rectangle {
     in property <bool> dot;
     in property <bool> on;
     in property <bool> struck;
+    in property <bool> accent;
     callback clicked();
     callback dropped();
     accessible-role: button;
@@ -78,10 +79,10 @@ export component Chip inherits Rectangle {
     }
     height: 26px;
     horizontal-stretch: 0;
-    border-radius: solid ? 13px : 6px;
+    border-radius: solid || accent ? 13px : 6px;
     border-width: solid ? 0px : 1px;
-    border-color: Theme.rule;
-    background: solid || on ? Theme.control : (touch.has-hover ? Theme.card : transparent);
+    border-color: accent ? Theme.accent : Theme.rule;
+    background: accent ? Theme.tint : (solid || on ? Theme.control : (touch.has-hover ? Theme.card : transparent));
     touch := TouchArea {
         clicked => {
             root.clicked();

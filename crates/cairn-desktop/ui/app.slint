@@ -294,6 +294,12 @@ export component App inherits Window {
                     }
                 }
                 HorizontalLayout {
+                    property <length> free: self.width - self.min-width;
+                    changed free => {
+                        if self.width > 0 {
+                            Narrow.roomed(self.free / 1px);
+                        }
+                    }
                     padding-left: title-inset;
                     padding-right: 12px;
                     spacing: 8px;
@@ -381,7 +387,17 @@ export component App inherits Window {
                             Narrow.dropped(i);
                         }
                     }
-                    if Narrow.pills.length > 0 || search != "": Chip {
+                    if Narrow.folded.length > 0: Chip {
+                        y: (parent.height - 26px) / 2;
+                        accent: true;
+                        text: "+" + Narrow.folded.length + " ▾";
+                        clicked => {
+                            Narrow.folded-x = self.absolute-position.x;
+                            Narrow.folded-y = self.absolute-position.y + self.height + 6px;
+                            overlay = "folded";
+                        }
+                    }
+                    if Narrow.pills.length + Narrow.folded.length > 0 || search != "": Chip {
                         y: (parent.height - 26px) / 2;
                         text: Words.say(Words.lang, "desktop-filter-clear");
                         clicked => {
@@ -2160,6 +2176,44 @@ export component App inherits Window {
                 y: 10px;
                 clicked => {
                     overlay = "";
+                }
+            }
+        }
+    }
+    if overlay == "folded": Rectangle {
+        Backdrop {
+            clicked => {
+                overlay = "";
+            }
+        }
+        Rectangle {
+            accessible-role: list;
+            x: max(8px, min(Narrow.folded-x, root.width - self.width - 8px));
+            y: Narrow.folded-y;
+            width: max(200px, folds.preferred-width);
+            height: folds.preferred-height;
+            background: Theme.raised;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.rule;
+            folds := VerticalLayout {
+                padding: 8px;
+                spacing: 6px;
+                for p[j] in Narrow.folded: HorizontalLayout {
+                    alignment: start;
+                    Chip {
+                        solid: true;
+                        struck: Narrow.folded-nots[j];
+                        text: p.said;
+                        count: p.caps;
+                        clicked => {
+                            overlay = "";
+                            Narrow.picked(Narrow.pills.length + j);
+                        }
+                        dropped => {
+                            Narrow.dropped(Narrow.pills.length + j);
+                        }
+                    }
                 }
             }
         }
