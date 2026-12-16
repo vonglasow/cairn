@@ -10,8 +10,8 @@ nothing unless asked.
 
 1. **In hand** — the tasks in focus and the tasks in `current`, with their open
    steps:
-   - `task_list {"focus": true, "fields": ["number", "title", "column"]}`
-   - `task_list {"column": "current", "fields": ["number", "title", "blocked_by"]}`
+   - `task_list {"filter": "focus", "fields": ["number", "title", "column"]}`
+   - `task_list {"filter": "column:current", "fields": ["number", "title", "blocked_by"]}`
    - `step_list` of each, keeping the steps not done.
 2. **Done since** — `trace_list` from the last day worked to today: the last
    day before today with at least one act in the trace, as the daily skill
@@ -20,8 +20,8 @@ nothing unless asked.
    next one, the smallest such label still on a task not done
    (`label_list {}`). `task_list` with that label and `"count": "column"` says
    how many sit in each column; the ones not in `done` are what is left.
-4. **What waits on the person** — `task_list {"column": "blocked", "fields": ["number", "title", "reason"]}`,
-   whatever its `reason` says the person must do; `task_list {"column": "watching", "fields": ["number", "title"]}`;
+4. **What waits on the person** — `task_list {"filter": "column:blocked", "fields": ["number", "title", "reason"]}`,
+   whatever its `reason` says the person must do; `task_list {"filter": "column:watching", "fields": ["number", "title"]}`;
    a focus session asking to be renewed; an `approach.md` not yet agreed, when
    the configuration names an `[approach] label`.
 

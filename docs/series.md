@@ -103,7 +103,7 @@ cairn config set time.todo true
 |---|---|
 | `task skip N` | archives the open occurrence, writes it skipped, and makes the next |
 | `task edit N … --series` | changes this occurrence and the ones to come: title, priority, labels, estimate, steps, objectives |
-| `series list [--column active\|stopped] [--search …]` | every series, its next day, what it did so far |
+| `series list [--filter "state:active\|stopped words"]` | every series, its next day, what it did so far |
 | `series show N` | its rule and next days, template, every occurrence, and its trace |
 | `series edit N` | the template, the rule, the day it counts from, the column; tasks already made never change |
 | `series stop N` | nothing more is made; the open occurrence stays an ordinary task |

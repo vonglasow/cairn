@@ -100,7 +100,133 @@ pub struct Action {
     pub answer: &'static str,
 }
 
+/// The keys each list reads in its filter: arguments the engine takes, never offered alone.
+pub const FILTERS: [(&str, &[&str]); 11] = [
+    (
+        "task.search",
+        &[
+            "column",
+            "priority",
+            "label",
+            "objective",
+            "deadline-before",
+            "unblocked",
+            "focus",
+            "no-focus",
+            "archived",
+            "with-archived",
+            "itself",
+        ],
+    ),
+    (
+        "task.archive",
+        &[
+            "column",
+            "priority",
+            "label",
+            "objective",
+            "deadline-before",
+            "unblocked",
+            "focus",
+            "no-focus",
+            "archived",
+            "with-archived",
+            "itself",
+        ],
+    ),
+    (
+        "task.label",
+        &[
+            "column",
+            "priority",
+            "label",
+            "objective",
+            "deadline-before",
+            "unblocked",
+            "focus",
+            "no-focus",
+            "archived",
+            "with-archived",
+            "itself",
+        ],
+    ),
+    (
+        "task.list",
+        &[
+            "column",
+            "priority",
+            "label",
+            "objective",
+            "deadline-before",
+            "unblocked",
+            "focus",
+            "no-focus",
+            "archived",
+            "with-archived",
+            "itself",
+            "search",
+            "ref",
+            "blocker",
+            "number",
+            "series",
+        ],
+    ),
+    (
+        "view.new",
+        &[
+            "column",
+            "priority",
+            "label",
+            "objective",
+            "deadline-before",
+            "unblocked",
+            "focus",
+            "no-focus",
+            "archived",
+            "with-archived",
+            "itself",
+            "search",
+        ],
+    ),
+    (
+        "view.edit",
+        &[
+            "column",
+            "priority",
+            "label",
+            "objective",
+            "deadline-before",
+            "unblocked",
+            "focus",
+            "no-focus",
+            "archived",
+            "with-archived",
+            "itself",
+            "search",
+        ],
+    ),
+    ("objective.list", &["state", "priority", "label"]),
+    ("series.list", &["state", "search"]),
+    ("trace.list", &["since", "until", "by"]),
+    ("timesheet.show", &["since", "until"]),
+    ("label.list", &["for"]),
+];
+
+/// The keys an action reads in its filter.
+pub fn filter_keys(action: &str) -> &'static [&'static str] {
+    FILTERS
+        .iter()
+        .find(|(a, _)| *a == action)
+        .map_or(&[], |(_, k)| k)
+}
+
 impl Action {
+    /// The arguments a surface offers: all but the keys its filter reads.
+    pub fn offered(&self) -> impl Iterator<Item = &Arg> {
+        let keys = filter_keys(self.name);
+        self.args.iter().filter(move |a| !keys.contains(&a.name))
+    }
+
     /// The words on the command line: `task new`.
     pub fn line(&self) -> String {
         self.name.replace('.', " ")
@@ -157,6 +283,29 @@ mod tests {
         }
     }
     use std::collections::HashSet;
+
+    #[test]
+    fn a_list_offers_its_filter_and_not_the_keys_it_reads() {
+        let offered = |n: &str| -> Vec<&str> {
+            find(n).map_or(vec![], |a| a.offered().map(|x| x.name).collect())
+        };
+        assert_eq!(offered("objective.list"), ["filter"]);
+        assert_eq!(offered("agent.list"), ["listening"]);
+        assert!(!offered("trash.list").contains(&"filter"));
+        assert!(offered("task.archive").contains(&"filter"));
+        assert!(!offered("task.list").contains(&"column"));
+        assert!(offered("task.list").contains(&"fields"));
+        assert!(offered("view.new").contains(&"filter"));
+        assert!(!offered("view.new").contains(&"label"));
+        assert!(offered("trace.list").contains(&"filter"));
+        assert!(!offered("trace.show").contains(&"filter"));
+        for (action, keys) in FILTERS {
+            let a = find(action).unwrap();
+            for k in keys {
+                assert!(a.args.iter().any(|x| x.name == *k), "{action} {k}");
+            }
+        }
+    }
 
     #[test]
     fn each_name_is_declared_once() {

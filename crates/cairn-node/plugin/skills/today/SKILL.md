@@ -12,16 +12,16 @@ person's yes.
 ## The facts
 
 1. **In hand** — the tasks in focus and in `current`:
-   - `task_list {"focus": true, "fields": ["number", "title", "column"]}`
-   - `task_list {"column": "current", "fields": ["number", "title", "blocked_by", "steps", "due_in"]}`
-2. **Due today** — `task_list {"deadline-before": "<today>", "fields": ["number", "title", "column", "overdue", "series"]}`,
+   - `task_list {"filter": "focus", "fields": ["number", "title", "column"]}`
+   - `task_list {"filter": "column:current", "fields": ["number", "title", "blocked_by", "steps", "due_in"]}`
+2. **Due today** — `task_list {"filter": "due:<today>", "fields": ["number", "title", "column", "overdue", "series"]}`,
    keeping the ones not in `done`. `overdue` says how many days late.
 3. **The meetings of the day** — among them, the tasks with a `series` not 0:
    an occurrence of a series, with its day and hour.
 4. **The handoff of each current task** — in its notes (`task_show` names the
    directory), the `## Handoff` part of the newest `*-session-*.md` entry, and
    `summary.md` when there is none.
-5. **What waits on the person** — `task_list {"column": "blocked", "fields": ["number", "title", "reason"]}`.
+5. **What waits on the person** — `task_list {"filter": "column:blocked", "fields": ["number", "title", "reason"]}`.
 
 ## What to say
 

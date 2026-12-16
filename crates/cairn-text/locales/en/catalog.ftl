@@ -31,9 +31,9 @@ task-list-short = List tasks, all of them or only some
 task-list-does = List every task, or only the ones carrying everything named. A task has to carry all of it, not one of it. Given numbers, only those tasks, archived or not, the answer saying under unknown which number is no task. Each row carries every field, or only the fields named. Given a limit or an offset, only that page of them, in the board's order, the answer saying under total how many there are in all. Given count, no row: only how many sit in each column or carry each label.
 task-list-example =
     { -bin } task list
-    { -bin } task list --column todo --priority high
-    { -bin } task list --label team --archived
-    { -bin } task list --number 25 --number 18
+    { -bin } task list --filter "column:todo priority:high"
+    { -bin } task list --filter "label:team archived"
+    { -bin } task list --filter '#25 #18'
     { -bin } task list --limit 50 --offset 100
     { -bin } task list --count state
 task-list--column = keep only the tasks sitting in this column
@@ -56,7 +56,7 @@ task-list--count = answer no row, only how many of the tasks kept sit in each co
 task-list--series = keep only the occurrences of this series, by its number; named alone, or 0, the occurrences of every series
 task-list--limit = answer at most this many tasks, in the board's order, the answer then saying under total how many there are in all
 task-list--offset = leave out this many tasks first, in the board's order, the answer then saying under total how many there are in all; past the last one, no task
-task-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
+task-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 task-list--search = keep only the tasks carrying every word of it, wherever among their facts
 
 task-show-short = Show what a task carries
@@ -105,7 +105,6 @@ task-delete--also = another one taken in the same act as the number — every on
 trash-list-short = List the tasks in the trash
 trash-list-does = List the tasks in the trash, the last deleted first, with the day each one goes for good.
 trash-list-example = { -bin } trash list
-trash-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 
 trash-restore-short = Put a task back from the trash
 trash-restore-does = Put a task back from the trash, whole: its column, its place, its steps, labels, links and notes.
@@ -124,13 +123,12 @@ trash-empty-example = { -bin } trash empty --yes
 conflict-list-short = List what merges left that breaks a rule
 conflict-list-does = List each conflict: a rule two devices broke together, as a blocking cycle, a task serving an objective and one under it, a task waiting on a deleted one, or serving a deleted objective. Each one names its tasks and the ways out; nothing is chosen for you.
 conflict-list-example = { -bin } conflict list
-conflict-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 
 task-search-short = Look for a task by anything it carries
 task-search-does = List every task carrying everything named, wherever among its facts each one sits — or, with any, every task carrying at least one of it, the answer then saying under matched which tasks each thing named matched. Each row carries every field, or only the fields named. Given a limit or an offset, only that page of what it kept, in the board's order, the answer saying under total how many it kept in all, and matched speaking only of the tasks on the page.
 task-search-example =
     { -bin } task search spec
-    { -bin } task search spec team --column todo
+    { -bin } task search spec team --filter "column:todo"
     { -bin } task search T010 T013 --any
     { -bin } task search spec --limit 50 --offset 100
 task-search--named = what to look for, read the way it is shown
@@ -149,12 +147,13 @@ task-search--itself = keep to the tasks serving the objective named itself, leav
 task-search--fields = the fields each task's row carries in the JSON answer, among number, title, column, archived, priority, labels, blocked_by, linked, reason, deadline, estimate, time_spent, objectives, described, series, blocks, overdue, due_in, age, objective_late, dropped; every one when it is not named
 task-search--limit = answer at most this many tasks, in the board's order, the answer then saying under total how many there are in all
 task-search--offset = leave out this many tasks first, in the board's order, the answer then saying under total how many there are in all; past the last one, no task
+task-search--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 task-archive-short = Archive a task, keeping everything it carries
 task-archive-does = Archive a task. Everything it carries is kept, and it can be unarchived; deleting is the other thing.
 task-archive-example =
     { -bin } task archive 1
-    { -bin } task archive --column done
+    { -bin } task archive --filter "column:done"
 task-archive--number = the number of the task
 task-archive--also = another one taken in the same act as the number — every one of them, or none
 task-archive--column = keep only the tasks sitting in this column
@@ -168,6 +167,7 @@ task-archive--no-focus = keep only the tasks not in focus
 task-archive--archived = keep only the archived tasks, instead of the ones still on the board
 task-archive--with-archived = keep both the tasks on the board and the ones taken off it
 task-archive--itself = keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives
+task-archive--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 task-unarchive-short = Unarchive a task, back on the board
 task-unarchive-does = Unarchive a task: it is back on the board, as it was.
@@ -176,7 +176,7 @@ task-unarchive--number = the number of the task
 
 task-label-short = Put a label on every task a narrowing reaches
 task-label-does = Put a label on every task the narrowing reaches, keeping the ones each already carries.
-task-label-example = { -bin } task label sprint-12 --column done
+task-label-example = { -bin } task label sprint-12 --filter "column:done"
 task-label--put = the label to put on them
 task-label--column = keep only the tasks sitting in this column
 task-label--priority = keep only the tasks carrying this priority
@@ -189,6 +189,7 @@ task-label--no-focus = keep only the tasks not in focus
 task-label--archived = keep only the archived tasks, instead of the ones still on the board
 task-label--with-archived = keep both the tasks on the board and the ones taken off it
 task-label--itself = keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives
+task-label--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 task-move-short = Move a task in the order
 task-move-does = Move a task to another place among the ones it sits with, or into another column and a place in it, in one act — behind a task in another column, it goes into that column; the tasks named under also follow it there, one behind the other, in the same act. Moved into done while one of its steps is still open, it is refused unless confirmed; confirmed, its steps are ticked with it.
@@ -260,7 +261,6 @@ step-list-short = Name the steps of a task
 step-list-does = Name the steps of a task, in their order, each with its place and whether it is done.
 step-list-example = { -bin } step list 3
 step-list--number = the number of the task
-step-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 
 step-edit-short = Tick, untick, rename or move a step
 step-edit-does = Tick a step of a task, untick it, rename it, or move it to another place, the step named by its place in the task. Answers the task's steps.
@@ -298,11 +298,11 @@ objective-list-short = List objectives, all of them or only some
 objective-list-does = List every objective, or only the ones carrying everything named. An objective has to carry all of it, not one of it.
 objective-list-example =
     { -bin } objective list
-    { -bin } objective list --state reached
+    { -bin } objective list --filter "state:reached"
 objective-list--state = keep only the objectives standing here
 objective-list--priority = keep only the objectives carrying this priority
 objective-list--label = keep only the objectives carrying this label; named twice, only those carrying both
-objective-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
+objective-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 objective-show-short = Show what an objective carries, and how far along it is
 objective-show-does = Show what an objective carries, what tasks serve it and how far along it is.
@@ -373,7 +373,6 @@ backup-new-example = { -bin } backup new
 backup-list-short = List every backup
 backup-list-does = List every backup.
 backup-list-example = { -bin } backup list
-backup-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 backup-place-short = Choose where backups go, after trying the place
 backup-place-does = Choose where backups go: nothing for this computer, a folder, s3://host/bucket/path, sftp://user@host/path or https:// for WebDAV. The place is tried first: a file is written, read back and removed. The key and the secret go to the keychain, never to the configuration. With --move, the backups made so far go there too.
 backup-place-example = { -bin } backup place s3://s3.eu-central-003.backblazeb2.com/backups/cairn --key 0035e1 --move
@@ -429,9 +428,9 @@ label-list-short = List every label, with what carries it
 label-list-does = List every label some task or objective carries, and every one made on its own, in alphabetical order, with how many tasks and how many objectives carry it, archived tasks included, and what it may be put on. Given what the labels are for, only those that may be put on it.
 label-list-example =
     { -bin } label list
-    { -bin } label list --for objectives
+    { -bin } label list --filter "for:objectives"
 label-list--for = keep only the labels that may be put on tasks, or on objectives
-label-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
+label-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 label-new-short = Make a label nothing carries yet
 label-new-does = Make a label before any task or objective carries it, written the one way a label is, for tasks, objectives or both; it is listed and offered until it is deleted, carried or not. Answers the labels there are.
@@ -467,16 +466,15 @@ label-rename--to = the name it takes
 view-list-short = List the views
 view-list-does = List every view in its place, with what it holds, what of it is gone, and how many tasks it keeps today.
 view-list-example = { -bin } view list
-view-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 
 series-list-short = List the series
 series-list-does = List every series, active and stopped, with its rule, its next day and what it did so far, or only those in one state, or carrying every word of a search in their title or their rule.
 series-list-example =
     { -bin } series list
-    { -bin } series list --state stopped --search expense
+    { -bin } series list --filter "state:stopped expense"
 series-list--state = keep only the series in this state
 series-list--search = keep only the series carrying every word of it in their title or their rule
-series-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
+series-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 series-show-short = Show a series, its occurrences and what happened to it
 series-show-does = Show a series: its rule in words and its next days, what its next occurrence is made from, what it did so far, every day it made a task for or missed, archived tasks included, and everything that happened to it, its trace.
@@ -522,7 +520,6 @@ trace-show-short = Show what has been done to a task
 trace-show-does = Show everything done to a task, oldest first, with what each change went from and to.
 trace-show-example = { -bin } trace show 1
 trace-show--number = the number of the task
-trace-show--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 
 trace-undo-short = Undo the last act you did through this surface
 trace-undo-does = Undo the last act you did on this device through this surface, while the node runs, the acts before it in turn. It is refused when what it changed was changed again since, here or on another device.
@@ -540,21 +537,22 @@ trace-list-short = List what was done over a period
 trace-list-does = List what was done from a day onward, today when none is given, up to a last day when one is, across every task, each act saying who did it and through what — or only what one author did.
 trace-list-example =
     { -bin } trace list
-    { -bin } trace list --since 2026-09-01
-    { -bin } trace list --since 2026-09-29 --until 2026-09-29
-    { -bin } trace list --by sam
+    { -bin } trace list --filter "since:2026-09-01"
+    { -bin } trace list --filter "since:2026-09-29 until:2026-09-29"
+    { -bin } trace list --filter "by:sam"
 trace-list--since = the first day to look at; today when left out
 trace-list--until = the last day to look at, the whole of it; no end when left out
 trace-list--by = keep only what this author did: a name, a login, an agent, a Claude session
+trace-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 timesheet-show-short = Say how long the work took, day by day
 timesheet-show-does = Say how long the work took, day by day and task by task: the time each task was in focus, the minutes several shared split between them, and what was added by hand — each to the minute begun, the day the sum of those, with no ceiling.
 timesheet-show-example =
     { -bin } timesheet show
-    { -bin } timesheet show --since 2026-09-01 --until 2026-09-07
+    { -bin } timesheet show --filter "since:2026-09-01 until:2026-09-07"
 timesheet-show--since = the first day to say; today when left out
 timesheet-show--until = the last day to say; today when left out
-timesheet-show--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
+timesheet-show--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 timesheet-add-short = Add time spent on a task without it being in focus
 timesheet-add-does = Add time spent on a task without it being in focus — a meeting, an afternoon nobody focused — to the day it was spent. Less than nothing takes some back. Answers that day's timesheet.
@@ -577,7 +575,6 @@ debug-report--to = the folder to write the archive in; the current one when not 
 workspace-list-short = List the workspaces, the default marked
 workspace-list-does = List every workspace this device knows, from its device file: its name and the folder holding its board and its notes, the default marked.
 workspace-list-example = { -bin } workspace list
-workspace-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 
 workspace-show-short = Say which workspace answers, and why
 workspace-show-does = Say which workspace answers this command and why — a flag, the environment, a project, a project file, the default workspace or home — with the folder and the notes it uses.
@@ -636,8 +633,8 @@ notes-move--leave = leave the notes where they are, and stop saying they are the
 view-new-short = Keep filters under a name
 view-new-does = Keep under a name the filters task list takes, and a search, so task list --view opens them again in one act. A name is one no view has yet, whatever its case or its accents, and a view holds at least one filter or a search. An objective is held by its number and a label by its name, kept as a label until it is deleted, so a rename follows. No task changes, and no trace is written.
 view-new-example =
-    { -bin } view new "Home automation" --objective 4
-    { -bin } view new Shopping --label shopping --column todo
+    { -bin } view new 'Home automation' --filter "objective:4"
+    { -bin } view new Shopping --filter "label:shopping column:todo"
 view-new--name = what the view is called
 view-new--column = keep only the tasks sitting in this column
 view-new--priority = keep only the tasks carrying this priority
@@ -651,6 +648,7 @@ view-new--archived = keep only the archived tasks, instead of the ones still on 
 view-new--with-archived = keep both the tasks on the board and the ones taken off it
 view-new--itself = keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives
 view-new--search = keep only the tasks carrying every word of it, wherever among their facts, the way task search looks
+view-new--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 view-show-short = Show what a view holds and keeps
 view-show-does = Show what a view holds, what of it is gone, how many tasks it keeps of how many, and the tasks outside it that block, wait on or are linked to one it keeps, each once.
@@ -660,7 +658,7 @@ view-show--view = the name of the view, to show
 view-edit-short = Rename a view, change its filters or move it
 view-edit-does = Rename a view, change the filters it holds, or move it to another place, the others moving along. A filter named takes the place of the one the view held, and named empty takes it away; what is not named stays. No task changes, and no trace is written.
 view-edit-example =
-    { -bin } view edit Shopping --name Groceries --label shopping --label garden
+    { -bin } view edit Shopping --name Groceries --filter "label:shopping label:garden"
     { -bin } view edit Groceries --place 1
 view-edit--view = the name of the view, to change
 view-edit--name = the name it takes
@@ -677,6 +675,7 @@ view-edit--archived = keep only the archived tasks, instead of the ones still on
 view-edit--with-archived = keep both the tasks on the board and the ones taken off it
 view-edit--itself = keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives
 view-edit--search = keep only the tasks carrying every word of it, wherever among their facts, the way task search looks
+view-edit--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 view-delete-short = Delete a view
 view-delete-does = Delete a view, the views after it moving up a place. No task, objective or label changes, and no trace is written.
@@ -705,7 +704,6 @@ upgrade-example =
 device-list-short = List the devices of this board
 device-list-does = List the devices that sync this board, and when each was last seen.
 device-list-example = { -bin } device list
-device-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 
 device-pair-short = Make a ticket to add a device
 device-pair-does = Make a pairing ticket, shown as a QR code and as a link. It works for 10 minutes, once.
@@ -827,7 +825,6 @@ agent-list-short = List the Claude sessions running in this workspace
 agent-list-does = List the agent sessions on this machine: the Claude sessions running, and the sessions agent report names. Each says whether it is tied to the workspace in use — it holds one of its tasks, or runs in a folder linked to it — and what it is doing: working, waiting for the person, idle, unknown when a working session says nothing for agents.silent, or done for 5 minutes once it ended. Each says the task it holds, its branch, model and context, and the terminal it runs in. A session run in a terminal and one run in Claude Desktop show alike.
 agent-list-example = { -bin } agent list
 agent-list--listening = say a window listens for the permissions sessions ask, for the next 10 seconds
-agent-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command
 
 agent-report-short = Say the state of an agent session
 agent-report-does = Say what an agent session is doing: working, waiting, idle or done. A hook or the agent itself runs it; the Agents page and agent list show it. A report with a seq lower than or equal to the last one is not kept. A working session that says nothing for agents.silent shows unknown; a session done leaves the page 5 minutes later. The state stays on this machine: it is not synced.

@@ -142,37 +142,12 @@
     "description": "List every task, or only the ones carrying everything named. A task has to carry all of it, not one of it. Given numbers, only those tasks, archived or not, the answer saying under unknown which number is no task. Each row carries every field, or only the fields named. Given a limit or an offset, only that page of them, in the board's order, the answer saying under total how many there are in all. Given count, no row: only how many sit in each column or carry each label.",
     "inputSchema": {
       "properties": {
-        "archived": {
-          "description": "keep only the archived tasks, instead of the ones still on the board",
-          "type": "boolean"
-        },
-        "blocker": {
-          "description": "keep only the tasks this task is in the way of",
-          "type": "integer"
-        },
-        "column": {
-          "description": "keep only the tasks sitting in this column",
-          "enum": [
-            "backlog",
-            "todo",
-            "current",
-            "blocked",
-            "watching",
-            "paused",
-            "done"
-          ],
-          "type": "string"
-        },
         "count": {
           "description": "answer no row, only how many of the tasks kept sit in each column (state) or carry each label (label), and under total how many there are in all",
           "enum": [
             "column",
             "label"
           ],
-          "type": "string"
-        },
-        "deadline-before": {
-          "description": "keep only the tasks whose deadline is on or before this day",
           "type": "string"
         },
         "fields": {
@@ -207,89 +182,20 @@
           "type": "array"
         },
         "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
-        },
-        "focus": {
-          "description": "keep only the tasks in focus",
-          "type": "boolean"
-        },
-        "itself": {
-          "description": "keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives",
-          "type": "boolean"
-        },
-        "label": {
-          "description": "keep only the tasks carrying this label; a|b for one or the other, -a for the ones without it; named twice, only those that meet both",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
         },
         "limit": {
           "description": "answer at most this many tasks, in the board's order, the answer then saying under total how many there are in all",
           "type": "integer"
         },
-        "no-focus": {
-          "description": "keep only the tasks not in focus",
-          "type": "boolean"
-        },
-        "number": {
-          "description": "the number of a task to answer, and no other; named twice, both — archived or not, and a number no task carries said under unknown",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "objective": {
-          "description": "keep only the tasks serving this objective or one of its sub-objectives",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
         "offset": {
           "description": "leave out this many tasks first, in the board's order, the answer then saying under total how many there are in all; past the last one, no task",
           "type": "integer"
         },
-        "priority": {
-          "description": "keep only the tasks carrying this priority",
-          "enum": [
-            "low",
-            "normal",
-            "high",
-            "critical"
-          ],
-          "type": "string"
-        },
-        "ref": {
-          "description": "keep only the task carrying this reference; ado: keeps every reference with this prefix",
-          "type": "string"
-        },
-        "search": {
-          "description": "keep only the tasks carrying every word of it, wherever among their facts",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "series": {
-          "description": "keep only the occurrences of this series, by its number; named alone, or 0, the occurrences of every series",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "unblocked": {
-          "description": "keep only the tasks nothing stops: no open task in their way, and no reason said",
-          "type": "boolean"
-        },
         "view": {
           "description": "the name of a view, whose filters keep the tasks first; any filter beside it narrows further, and the tasks outside it touching one it keeps are named under outside",
           "type": "string"
-        },
-        "with-archived": {
-          "description": "keep both the tasks on the board and the ones taken off it",
-          "type": "boolean"
         }
       },
       "required": [],
@@ -519,12 +425,7 @@
     },
     "description": "List the tasks in the trash, the last deleted first, with the day each one goes for good.",
     "inputSchema": {
-      "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        }
-      },
+      "properties": {},
       "required": [],
       "type": "object"
     },
@@ -602,12 +503,7 @@
     },
     "description": "List each conflict: a rule two devices broke together, as a blocking cycle, a task serving an objective and one under it, a task waiting on a deleted one, or serving a deleted objective. Each one names its tasks and the ways out; nothing is chosen for you.",
     "inputSchema": {
-      "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        }
-      },
+      "properties": {},
       "required": [],
       "type": "object"
     },
@@ -627,27 +523,6 @@
         "any": {
           "description": "keep a task carrying any one of what is named rather than all of it, and say under matched which tasks each one matched",
           "type": "boolean"
-        },
-        "archived": {
-          "description": "keep only the archived tasks, instead of the ones still on the board",
-          "type": "boolean"
-        },
-        "column": {
-          "description": "keep only the tasks sitting in this column",
-          "enum": [
-            "backlog",
-            "todo",
-            "current",
-            "blocked",
-            "watching",
-            "paused",
-            "done"
-          ],
-          "type": "string"
-        },
-        "deadline-before": {
-          "description": "keep only the tasks whose deadline is on or before this day",
-          "type": "string"
         },
         "fields": {
           "description": "the fields each task's row carries in the JSON answer, among number, title, column, archived, priority, labels, blocked_by, linked, reason, deadline, estimate, time_spent, objectives, described, series, blocks, overdue, due_in, age, objective_late, dropped; every one when it is not named",
@@ -679,20 +554,9 @@
           },
           "type": "array"
         },
-        "focus": {
-          "description": "keep only the tasks in focus",
-          "type": "boolean"
-        },
-        "itself": {
-          "description": "keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives",
-          "type": "boolean"
-        },
-        "label": {
-          "description": "keep only the tasks carrying this label; a|b for one or the other, -a for the ones without it; named twice, only those that meet both",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
+        "filter": {
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
+          "type": "string"
         },
         "limit": {
           "description": "answer at most this many tasks, in the board's order, the answer then saying under total how many there are in all",
@@ -705,38 +569,9 @@
           },
           "type": "array"
         },
-        "no-focus": {
-          "description": "keep only the tasks not in focus",
-          "type": "boolean"
-        },
-        "objective": {
-          "description": "keep only the tasks serving this objective or one of its sub-objectives",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
         "offset": {
           "description": "leave out this many tasks first, in the board's order, the answer then saying under total how many there are in all; past the last one, no task",
           "type": "integer"
-        },
-        "priority": {
-          "description": "keep only the tasks carrying this priority",
-          "enum": [
-            "low",
-            "normal",
-            "high",
-            "critical"
-          ],
-          "type": "string"
-        },
-        "unblocked": {
-          "description": "keep only the tasks nothing stops: no open task in their way, and no reason said",
-          "type": "boolean"
-        },
-        "with-archived": {
-          "description": "keep both the tasks on the board and the ones taken off it",
-          "type": "boolean"
         }
       },
       "required": [
@@ -764,74 +599,13 @@
           },
           "type": "array"
         },
-        "archived": {
-          "description": "keep only the archived tasks, instead of the ones still on the board",
-          "type": "boolean"
-        },
-        "column": {
-          "description": "keep only the tasks sitting in this column",
-          "enum": [
-            "backlog",
-            "todo",
-            "current",
-            "blocked",
-            "watching",
-            "paused",
-            "done"
-          ],
+        "filter": {
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
-        },
-        "deadline-before": {
-          "description": "keep only the tasks whose deadline is on or before this day",
-          "type": "string"
-        },
-        "focus": {
-          "description": "keep only the tasks in focus",
-          "type": "boolean"
-        },
-        "itself": {
-          "description": "keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives",
-          "type": "boolean"
-        },
-        "label": {
-          "description": "keep only the tasks carrying this label; a|b for one or the other, -a for the ones without it; named twice, only those that meet both",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "no-focus": {
-          "description": "keep only the tasks not in focus",
-          "type": "boolean"
         },
         "number": {
           "description": "the number of the task",
           "type": "integer"
-        },
-        "objective": {
-          "description": "keep only the tasks serving this objective or one of its sub-objectives",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "priority": {
-          "description": "keep only the tasks carrying this priority",
-          "enum": [
-            "low",
-            "normal",
-            "high",
-            "critical"
-          ],
-          "type": "string"
-        },
-        "unblocked": {
-          "description": "keep only the tasks nothing stops: no open task in their way, and no reason said",
-          "type": "boolean"
-        },
-        "with-archived": {
-          "description": "keep both the tasks on the board and the ones taken off it",
-          "type": "boolean"
         }
       },
       "required": [],
@@ -873,74 +647,13 @@
     "description": "Put a label on every task the narrowing reaches, keeping the ones each already carries.",
     "inputSchema": {
       "properties": {
-        "archived": {
-          "description": "keep only the archived tasks, instead of the ones still on the board",
-          "type": "boolean"
-        },
-        "column": {
-          "description": "keep only the tasks sitting in this column",
-          "enum": [
-            "backlog",
-            "todo",
-            "current",
-            "blocked",
-            "watching",
-            "paused",
-            "done"
-          ],
-          "type": "string"
-        },
-        "deadline-before": {
-          "description": "keep only the tasks whose deadline is on or before this day",
-          "type": "string"
-        },
-        "focus": {
-          "description": "keep only the tasks in focus",
-          "type": "boolean"
-        },
-        "itself": {
-          "description": "keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives",
-          "type": "boolean"
-        },
-        "label": {
-          "description": "keep only the tasks carrying this label; a|b for one or the other, -a for the ones without it; named twice, only those that meet both",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "no-focus": {
-          "description": "keep only the tasks not in focus",
-          "type": "boolean"
-        },
-        "objective": {
-          "description": "keep only the tasks serving this objective or one of its sub-objectives",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "priority": {
-          "description": "keep only the tasks carrying this priority",
-          "enum": [
-            "low",
-            "normal",
-            "high",
-            "critical"
-          ],
+        "filter": {
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
         },
         "put": {
           "description": "the label to put on them",
           "type": "string"
-        },
-        "unblocked": {
-          "description": "keep only the tasks nothing stops: no open task in their way, and no reason said",
-          "type": "boolean"
-        },
-        "with-archived": {
-          "description": "keep both the tasks on the board and the ones taken off it",
-          "type": "boolean"
         }
       },
       "required": [
@@ -1223,10 +936,6 @@
     "description": "Name the steps of a task, in their order, each with its place and whether it is done.",
     "inputSchema": {
       "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        },
         "number": {
           "description": "the number of the task",
           "type": "integer"
@@ -1396,34 +1105,7 @@
     "inputSchema": {
       "properties": {
         "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        },
-        "label": {
-          "description": "keep only the objectives carrying this label; named twice, only those carrying both",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "priority": {
-          "description": "keep only the objectives carrying this priority",
-          "enum": [
-            "low",
-            "normal",
-            "high",
-            "critical"
-          ],
-          "type": "string"
-        },
-        "state": {
-          "description": "keep only the objectives standing here",
-          "enum": [
-            "active",
-            "on-hold",
-            "reached",
-            "dropped"
-          ],
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
         }
       },
@@ -1731,12 +1413,7 @@
     },
     "description": "List every backup.",
     "inputSchema": {
-      "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        }
-      },
+      "properties": {},
       "required": [],
       "type": "object"
     },
@@ -1956,15 +1633,7 @@
     "inputSchema": {
       "properties": {
         "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        },
-        "for": {
-          "description": "keep only the labels that may be put on tasks, or on objectives",
-          "enum": [
-            "tasks",
-            "objectives"
-          ],
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
         }
       },
@@ -2127,12 +1796,7 @@
     },
     "description": "List every view in its place, with what it holds, what of it is gone, and how many tasks it keeps today.",
     "inputSchema": {
-      "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        }
-      },
+      "properties": {},
       "required": [],
       "type": "object"
     },
@@ -2150,19 +1814,7 @@
     "inputSchema": {
       "properties": {
         "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        },
-        "search": {
-          "description": "keep only the series carrying every word of it in their title or their rule",
-          "type": "string"
-        },
-        "state": {
-          "description": "keep only the series in this state",
-          "enum": [
-            "active",
-            "stopped"
-          ],
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
         }
       },
@@ -2375,10 +2027,6 @@
     "description": "Show everything done to a task, oldest first, with what each change went from and to.",
     "inputSchema": {
       "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        },
         "number": {
           "description": "the number of the task",
           "type": "integer"
@@ -2444,16 +2092,8 @@
     "description": "List what was done from a day onward, today when none is given, up to a last day when one is, across every task, each act saying who did it and through what — or only what one author did.",
     "inputSchema": {
       "properties": {
-        "by": {
-          "description": "keep only what this author did: a name, a login, an agent, a Claude session",
-          "type": "string"
-        },
-        "since": {
-          "description": "the first day to look at; today when left out",
-          "type": "string"
-        },
-        "until": {
-          "description": "the last day to look at, the whole of it; no end when left out",
+        "filter": {
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
         }
       },
@@ -2474,15 +2114,7 @@
     "inputSchema": {
       "properties": {
         "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        },
-        "since": {
-          "description": "the first day to say; today when left out",
-          "type": "string"
-        },
-        "until": {
-          "description": "the last day to say; today when left out",
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
         }
       },
@@ -2570,12 +2202,7 @@
     },
     "description": "List every workspace this device knows, from its device file: its name and the folder holding its board and its notes, the default marked.",
     "inputSchema": {
-      "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        }
-      },
+      "properties": {},
       "required": [],
       "type": "object"
     },
@@ -2839,78 +2466,13 @@
     "description": "Keep under a name the filters task list takes, and a search, so task list --view opens them again in one act. A name is one no view has yet, whatever its case or its accents, and a view holds at least one filter or a search. An objective is held by its number and a label by its name, kept as a label until it is deleted, so a rename follows. No task changes, and no trace is written.",
     "inputSchema": {
       "properties": {
-        "archived": {
-          "description": "keep only the archived tasks, instead of the ones still on the board",
-          "type": "boolean"
-        },
-        "column": {
-          "description": "keep only the tasks sitting in this column",
-          "enum": [
-            "backlog",
-            "todo",
-            "current",
-            "blocked",
-            "watching",
-            "paused",
-            "done"
-          ],
+        "filter": {
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
-        },
-        "deadline-before": {
-          "description": "keep only the tasks whose deadline is on or before this day",
-          "type": "string"
-        },
-        "focus": {
-          "description": "keep only the tasks in focus",
-          "type": "boolean"
-        },
-        "itself": {
-          "description": "keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives",
-          "type": "boolean"
-        },
-        "label": {
-          "description": "keep only the tasks carrying this label; a|b for one or the other, -a for the ones without it; named twice, only those that meet both",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
         },
         "name": {
           "description": "what the view is called",
           "type": "string"
-        },
-        "no-focus": {
-          "description": "keep only the tasks not in focus",
-          "type": "boolean"
-        },
-        "objective": {
-          "description": "keep only the tasks serving this objective or one of its sub-objectives",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "priority": {
-          "description": "keep only the tasks carrying this priority",
-          "enum": [
-            "low",
-            "normal",
-            "high",
-            "critical"
-          ],
-          "type": "string"
-        },
-        "search": {
-          "description": "keep only the tasks carrying every word of it, wherever among their facts, the way task search looks",
-          "type": "string"
-        },
-        "unblocked": {
-          "description": "keep only the tasks nothing stops: no open task in their way, and no reason said",
-          "type": "boolean"
-        },
-        "with-archived": {
-          "description": "keep both the tasks on the board and the ones taken off it",
-          "type": "boolean"
         }
       },
       "required": [
@@ -2954,86 +2516,21 @@
     "description": "Rename a view, change the filters it holds, or move it to another place, the others moving along. A filter named takes the place of the one the view held, and named empty takes it away; what is not named stays. No task changes, and no trace is written.",
     "inputSchema": {
       "properties": {
-        "archived": {
-          "description": "keep only the archived tasks, instead of the ones still on the board",
-          "type": "boolean"
-        },
-        "column": {
-          "description": "keep only the tasks sitting in this column",
-          "enum": [
-            "backlog",
-            "todo",
-            "current",
-            "blocked",
-            "watching",
-            "paused",
-            "done"
-          ],
+        "filter": {
+          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command",
           "type": "string"
-        },
-        "deadline-before": {
-          "description": "keep only the tasks whose deadline is on or before this day",
-          "type": "string"
-        },
-        "focus": {
-          "description": "keep only the tasks in focus",
-          "type": "boolean"
-        },
-        "itself": {
-          "description": "keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives",
-          "type": "boolean"
-        },
-        "label": {
-          "description": "keep only the tasks carrying this label; a|b for one or the other, -a for the ones without it; named twice, only those that meet both",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
         },
         "name": {
           "description": "the name it takes",
           "type": "string"
         },
-        "no-focus": {
-          "description": "keep only the tasks not in focus",
-          "type": "boolean"
-        },
-        "objective": {
-          "description": "keep only the tasks serving this objective or one of its sub-objectives",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
         "place": {
           "description": "the place it moves to, from 1",
           "type": "integer"
         },
-        "priority": {
-          "description": "keep only the tasks carrying this priority",
-          "enum": [
-            "low",
-            "normal",
-            "high",
-            "critical"
-          ],
-          "type": "string"
-        },
-        "search": {
-          "description": "keep only the tasks carrying every word of it, wherever among their facts, the way task search looks",
-          "type": "string"
-        },
-        "unblocked": {
-          "description": "keep only the tasks nothing stops: no open task in their way, and no reason said",
-          "type": "boolean"
-        },
         "view": {
           "description": "the name of the view, to change",
           "type": "string"
-        },
-        "with-archived": {
-          "description": "keep both the tasks on the board and the ones taken off it",
-          "type": "boolean"
         }
       },
       "required": [
@@ -3161,12 +2658,7 @@
     },
     "description": "List the devices that sync this board, and when each was last seen.",
     "inputSchema": {
-      "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        }
-      },
+      "properties": {},
       "required": [],
       "type": "object"
     },
@@ -3500,10 +2992,6 @@
     "description": "List the agent sessions on this machine: the Claude sessions running, and the sessions agent report names. Each says whether it is tied to the workspace in use — it holds one of its tasks, or runs in a folder linked to it — and what it is doing: working, waiting for the person, idle, unknown when a working session says nothing for agents.silent, or done for 5 minutes once it ended. Each says the task it holds, its branch, model and context, and the terminal it runs in. A session run in a terminal and one run in Claude Desktop show alike.",
     "inputSchema": {
       "properties": {
-        "filter": {
-          "description": "keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the keys are the options of this command",
-          "type": "string"
-        },
         "listening": {
           "description": "say a window listens for the permissions sessions ask, for the next 10 seconds",
           "type": "boolean"

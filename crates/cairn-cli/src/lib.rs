@@ -89,7 +89,7 @@ fn leaf(a: &Action, verb: &'static str) -> Command {
             .long_about(words(&format!("{id}-does"))),
         &id,
     );
-    for arg in a.args.iter().filter(|a| a.kind != ArgKind::Secret) {
+    for arg in a.offered().filter(|a| a.kind != ArgKind::Secret) {
         let mut help = words(&format!("{id}--{}", arg.name));
         let mut x = Arg::new(arg.name).required(arg.required);
         let many = arg.repeats || arg.kind == ArgKind::List;
@@ -245,7 +245,7 @@ fn secret(a: &Action, arg: &cairn_core::catalog::Arg) -> Result<String, Refusal>
 fn request(a: &Action, m: &ArgMatches) -> Result<Request, Refusal> {
     let mut r = Request::new(a.name);
     let mut read = false;
-    for arg in a.args {
+    for arg in a.offered() {
         let value = match arg.kind {
             ArgKind::Bool => m.get_flag(arg.name).then_some(Value::Bool(true)),
             ArgKind::Secret => Some(Value::Text(secret(a, arg)?)),

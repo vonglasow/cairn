@@ -79,7 +79,7 @@ A board that already holds tasks is left as it is.
 `cairn <thing> <verb> --help` says each command, with examples.
 
 ```sh
-cairn task list --column current   # a table to read
+cairn task list --filter "column:current"  # a table to read
 cairn task new "Try it" --desc - < notes.md
 cairn completion zsh > ~/.zfunc/_cairn
 cairn task show 3 --json           # the answer as JSON, for a script

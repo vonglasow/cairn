@@ -70,7 +70,7 @@ A label may be put on tasks, on objectives, or on both — both unless said:
 ```sh
 cairn label new area --scope objectives
 cairn label scope chore tasks
-cairn label list --for objectives                 # those that may go on an objective
+cairn label list --filter "for:objectives"  # those that may go on an objective
 ```
 
 Putting a label where its scope does not allow is refused, naming the scope.

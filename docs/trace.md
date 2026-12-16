@@ -22,8 +22,8 @@ could be redone.
 ```sh
 cairn trace show 3               # everything ever done to task 3
 cairn trace list                 # what was done today, across every task
-cairn trace list --since 2026-08-20
-cairn trace list --by sam        # what one author did
+cairn trace list --filter "since:2026-08-20"
+cairn trace list --filter "by:sam"  # what one author did
 ```
 
 Each entry says what changed, from what to what, when, and who did it, and from
@@ -69,7 +69,7 @@ happened after that backup is gone from both.
 
 ```sh
 cairn timesheet show                              # today, task by task
-cairn timesheet show --since 2026-09-29 --until 2026-10-03
+cairn timesheet show --filter "since:2026-09-29 until:2026-10-03"
 cairn timesheet add 3 1h --on 2026-10-03          # a meeting nobody focused
 cairn timesheet add 3 --on 2026-10-03 -- -30m     # too much: take some back
 cairn task edit 3 --spent +30m                    # time added by hand, today

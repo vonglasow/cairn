@@ -60,8 +60,8 @@ application.
 ```sh
 cairn task new "Pods restart" --ref ado:74337
 cairn task edit 12 --ref +jira:ABC-12 --ref -ado:74337
-cairn task list --ref ado:74337          # the task that carries it
-cairn task list --ref ado:               # every task with an ado reference
+cairn task list --filter "ref:ado:74337"  # the task that carries it
+cairn task list --filter "ref:ado:"  # every task with an ado reference
 ```
 
 - One reference names one task only. A second task with it is refused:

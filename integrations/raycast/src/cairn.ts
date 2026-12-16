@@ -30,6 +30,6 @@ export function cairn<T>(args: string[]): Promise<T> {
 /** The tasks of one column, in the board's order. */
 export async function tasks(column: string): Promise<Task[]> {
   const fields = ["number", "title", "column", "priority", "labels"].flatMap((f) => ["--fields", f]);
-  const answer = await cairn<{ tasks: Task[] }>(["task", "list", "--column", column, ...fields]);
+  const answer = await cairn<{ tasks: Task[] }>(["task", "list", "--filter", `column:${column}`, ...fields]);
   return answer.tasks;
 }

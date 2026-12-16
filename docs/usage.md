@@ -37,12 +37,12 @@ cairn task new "Write the spec" --objective 1 --objective 2   # it serves both
 cairn task edit 1 --objective +3   # one more, without naming the others
 cairn task list      # each row says its column, priority, deadline and labels
                      # a task's steps are not listed: task show names them
-cairn task list --column todo --priority high   # only what carries all of it
-cairn task list --label team --label urgent    # both labels, not either
-cairn task list --objective 1                  # only what serves it
+cairn task list --filter "column:todo priority:high"  # only what carries all of it
+cairn task list --filter "label:team label:urgent"  # both labels, not either
+cairn task list --filter "objective:1"  # only what serves it
 cairn task list --view Home                    # what a view keeps
 cairn task search spec    # looks in the title, description, steps, deadline,
-                          # estimate, time spent — not in what --column and friends narrow by
+                          # estimate, time spent — not in the keys of --filter
 cairn task show 1
 cairn task delete 1               # into the trash, for 30 days
 cairn task delete 1 --also 4      # several in one act: all of them, or none
@@ -59,9 +59,9 @@ cairn task focus                 # which ones are those again?
 cairn task unfocus 3             # done with that one
 cairn task unfocus               # done with all of them
 cairn task archive 1             # archived, kept whole
-cairn task archive --column done --yes  # the whole column in one go
-cairn task label sprint-12 --column done  # mark a sprint before sweeping it
-cairn task list --archived       # only what was taken off
+cairn task archive --yes --filter "column:done"  # the whole column in one go
+cairn task label sprint-12 --filter "column:done"  # mark a sprint before sweeping it
+cairn task list --filter "archived"  # only what was taken off
 cairn task unarchive 1           # back on the board
 ```
 
@@ -101,7 +101,7 @@ cairn task undrop 4   # back in the column it left
 
 A dropped task goes to `done`, marked dropped, its steps as they are. It
 leaves the progress of every objective it counts in, blocks nothing, and
-leaves `--unblocked`. Its time spent still counts. A dropped occurrence of a
+leaves the `unblocked` filter. Its time spent still counts. A dropped occurrence of a
 series counts as skipped. A task moved out of `done` is no longer dropped. In
 the window, **Drop…** and **Bring back** are in a card's menu; the card says
 `⊘` and why.

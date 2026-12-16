@@ -483,5 +483,6 @@ A decision added, changed or undone is a line here, in the commit that does it.
 - The Agents tab says idle/all, not the waiting count: 0 read as no agent when ten sessions ran. The red mark still says a session waits.
 - Agents beyond Claude Code show through their hooks and cairn agent report - (the hook JSON on stdin names the session_id): Codex and Gemini CLI give it; cairn reads no session file of theirs (no stable format), and the window answers only the permissions of Claude Code. OpenCode: its plugin events are not documented enough to ship a snippet.
 - A reference (prefix:suffix, free prefix) is a set on the task, unique on the board, so a mirror (work tracker, calendar) finds the task it made and updates it rather than make it twice. The answer gives refs only when a task has some.
-- --filter is expanded by the engine into the options a list already takes, so one parser serves every list and each list knows the keys of its own options; the old options stay, because views, the window and scripts use them.
+- --filter is expanded by the engine into the arguments a list already takes, so one parser serves every list and the window, views and the engine keep those arguments.
 - The Raycast extension calls the cairn command with --json, as an agent would: cairn keeps no local API and no webhook, and the extension holds no logic of its own.
+- A list offers --filter alone: its keys are engine arguments that no surface offers, so one way remains; a list with no key has no --filter.

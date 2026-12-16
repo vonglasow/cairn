@@ -20,7 +20,7 @@ From its Monday `since` to its Sunday `until`:
 
 1. `trace_list` — every act of the week.
 2. `timesheet_show` — the time per task and per day.
-3. `objective_list {"state": "active"}`, then `objective_report` of each with
+3. `objective_list {"filter": "state:active"}`, then `objective_report` of each with
    `since` and `until` — the objectives that moved. One that did not move is
    left out.
 4. The handoffs of the week: in the notes of each task the acts name

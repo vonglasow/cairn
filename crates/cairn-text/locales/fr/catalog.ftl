@@ -31,9 +31,9 @@ task-list-short = Lister les tâches, toutes ou certaines
 task-list-does = Lister toutes les tâches, ou seulement celles qui portent tout ce qui est nommé. Une tâche doit tout porter, pas une seule chose. Avec des numéros, seulement ces tâches, archivées ou non, la réponse disant sous unknown quel numéro n'est pas une tâche. Chaque ligne porte tous les champs, ou seulement ceux nommés. Avec une limite ou un décalage, seulement cette page, dans l'ordre du tableau, la réponse disant sous total combien il y en a en tout. Avec count, aucune ligne : seulement combien sont dans chaque colonne ou portent chaque label.
 task-list-example =
     { -bin } task list
-    { -bin } task list --column todo --priority high
-    { -bin } task list --label team --archived
-    { -bin } task list --number 25 --number 18
+    { -bin } task list --filter "column:todo priority:high"
+    { -bin } task list --filter "label:team archived"
+    { -bin } task list --filter '#25 #18'
     { -bin } task list --limit 50 --offset 100
     { -bin } task list --count state
 task-list--column = garder seulement les tâches de cette colonne
@@ -56,7 +56,7 @@ task-list--count = ne donner aucune ligne, seulement combien des tâches gardée
 task-list--series = garder seulement les occurrences de cette série, par son numéro ; nommé seul, ou 0, les occurrences de toutes les séries
 task-list--limit = donner au plus ce nombre de tâches, dans l'ordre du tableau, la réponse disant alors sous total combien il y en a en tout
 task-list--offset = laisser d'abord de côté ce nombre de tâches, dans l'ordre du tableau, la réponse disant alors sous total combien il y en a en tout ; après la dernière, aucune tâche
-task-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
+task-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 task-list--search = garder seulement les tâches qui portent chacun de ses mots, où que ce soit dans leurs faits
 
 task-show-short = Montrer ce que porte une tâche
@@ -105,7 +105,6 @@ task-delete--also = une autre prise dans le même acte que le numéro — toutes
 trash-list-short = Lister les tâches de la corbeille
 trash-list-does = Lister les tâches de la corbeille, la dernière supprimée d'abord, avec le jour où chacune part pour de bon.
 trash-list-example = { -bin } trash list
-trash-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 
 trash-restore-short = Remettre une tâche de la corbeille
 trash-restore-does = Remettre une tâche de la corbeille, entière : sa colonne, sa place, ses étapes, labels, liens et notes.
@@ -124,13 +123,12 @@ trash-empty-example = { -bin } trash empty --yes
 conflict-list-short = Lister ce que les fusions ont laissé contre une règle
 conflict-list-does = Lister chaque conflit : une règle que deux appareils ont cassée ensemble, comme un cycle de blocage, une tâche qui sert un objectif et un objectif en dessous, une tâche qui attend une tâche supprimée, ou qui sert un objectif supprimé. Chacun nomme ses tâches et les façons d'en sortir ; rien n'est choisi pour vous.
 conflict-list-example = { -bin } conflict list
-conflict-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 
 task-search-short = Chercher une tâche par n'importe quoi qu'elle porte
 task-search-does = Lister toutes les tâches qui portent tout ce qui est nommé, où que ce soit parmi leurs données — ou, avec any, toutes les tâches qui en portent au moins une partie, la réponse disant alors sous matched quelles tâches chaque chose nommée a trouvées. Chaque ligne porte tous les champs, ou seulement ceux nommés. Avec une limite ou un décalage, seulement cette page de ce qui est gardé, dans l'ordre du tableau, la réponse disant sous total combien en tout, et matched ne parlant que des tâches de la page.
 task-search-example =
     { -bin } task search spec
-    { -bin } task search spec team --column todo
+    { -bin } task search spec team --filter "column:todo"
     { -bin } task search T010 T013 --any
     { -bin } task search spec --limit 50 --offset 100
 task-search--named = ce qu'il faut chercher, lu comme il est affiché
@@ -149,12 +147,13 @@ task-search--itself = garder les tâches qui servent l'objectif nommé lui-même
 task-search--fields = les champs que porte la ligne de chaque tâche dans la réponse JSON, parmi number, title, column, archived, priority, labels, blocked_by, linked, reason, deadline, estimate, time_spent, objectives, described, series, blocks, overdue, due_in, age, objective_late, dropped ; tous s'il n'est pas nommé
 task-search--limit = donner au plus ce nombre de tâches, dans l'ordre du tableau, la réponse disant alors sous total combien il y en a en tout
 task-search--offset = laisser d'abord de côté ce nombre de tâches, dans l'ordre du tableau, la réponse disant alors sous total combien il y en a en tout ; après la dernière, aucune tâche
+task-search--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 task-archive-short = Archiver une tâche, en gardant tout ce qu'elle porte
 task-archive-does = Archiver une tâche. Tout ce qu'elle porte est gardé, et elle peut être désarchivée ; supprimer est autre chose.
 task-archive-example =
     { -bin } task archive 1
-    { -bin } task archive --column done
+    { -bin } task archive --filter "column:done"
 task-archive--number = le numéro de la tâche
 task-archive--also = une autre prise dans le même acte que le numéro — toutes, ou aucune
 task-archive--column = garder seulement les tâches de cette colonne
@@ -168,6 +167,7 @@ task-archive--no-focus = garder seulement les tâches hors focus
 task-archive--archived = garder seulement les tâches archivées, au lieu de celles encore sur le tableau
 task-archive--with-archived = garder les tâches du tableau et celles qui en sont retirées
 task-archive--itself = garder les tâches qui servent l'objectif nommé lui-même, sans celles qui servent seulement ses sous-objectifs
+task-archive--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 task-unarchive-short = Désarchiver une tâche, de retour sur le tableau
 task-unarchive-does = Désarchiver une tâche : elle revient sur le tableau, telle qu'elle était.
@@ -176,7 +176,7 @@ task-unarchive--number = le numéro de la tâche
 
 task-label-short = Poser un label sur chaque tâche qu'un filtre atteint
 task-label-does = Poser un label sur chaque tâche que le filtre atteint, en gardant ceux que chacune porte déjà.
-task-label-example = { -bin } task label sprint-12 --column done
+task-label-example = { -bin } task label sprint-12 --filter "column:done"
 task-label--put = le label à poser
 task-label--column = garder seulement les tâches de cette colonne
 task-label--priority = garder seulement les tâches de cette priorité
@@ -189,6 +189,7 @@ task-label--no-focus = garder seulement les tâches hors focus
 task-label--archived = garder seulement les tâches archivées, au lieu de celles encore sur le tableau
 task-label--with-archived = garder les tâches du tableau et celles qui en sont retirées
 task-label--itself = garder les tâches qui servent l'objectif nommé lui-même, sans celles qui servent seulement ses sous-objectifs
+task-label--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 task-move-short = Déplacer une tâche dans l'ordre
 task-move-does = Déplacer une tâche à une autre place parmi ses voisines, ou dans une autre colonne et à une place de celle-ci, en un acte — derrière une tâche d'une autre colonne, elle va dans cette colonne ; les tâches nommées sous also la suivent, l'une derrière l'autre, dans le même acte. Passée à done alors qu'une de ses étapes est encore ouverte, elle est refusée sans confirmation ; confirmée, ses étapes sont cochées avec elle.
@@ -260,7 +261,6 @@ step-list-short = Nommer les étapes d'une tâche
 step-list-does = Nommer les étapes d'une tâche, dans leur ordre, chacune avec sa place et si elle est faite.
 step-list-example = { -bin } step list 3
 step-list--number = le numéro de la tâche
-step-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 
 step-edit-short = Cocher, décocher, renommer ou déplacer une étape
 step-edit-does = Cocher une étape d'une tâche, la décocher, la renommer ou la déplacer, l'étape étant nommée par sa place dans la tâche. Donne les étapes de la tâche.
@@ -298,11 +298,11 @@ objective-list-short = Lister les objectifs, tous ou certains
 objective-list-does = Lister tous les objectifs, ou seulement ceux qui portent tout ce qui est nommé. Un objectif doit tout porter, pas une seule chose.
 objective-list-example =
     { -bin } objective list
-    { -bin } objective list --state reached
+    { -bin } objective list --filter "state:reached"
 objective-list--state = garder seulement les objectifs qui en sont là
 objective-list--priority = garder seulement les objectifs de cette priorité
 objective-list--label = garder seulement les objectifs qui portent ce label ; nommé deux fois, seulement ceux qui portent les deux
-objective-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
+objective-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 objective-show-short = Montrer ce que porte un objectif, et où il en est
 objective-show-does = Montrer ce que porte un objectif, quelles tâches le servent et où il en est.
@@ -373,7 +373,6 @@ backup-new-example = { -bin } backup new
 backup-list-short = Lister toutes les sauvegardes
 backup-list-does = Lister toutes les sauvegardes.
 backup-list-example = { -bin } backup list
-backup-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 backup-place-short = Choisir où vont les sauvegardes, après avoir essayé le lieu
 backup-place-does = Choisir où vont les sauvegardes : rien pour cet ordinateur, un dossier, s3://hôte/seau/chemin, sftp://utilisateur@hôte/chemin ou https:// pour WebDAV. Le lieu est essayé d'abord : un fichier est écrit, relu puis supprimé. La clé et le secret vont dans le trousseau, jamais dans la configuration. Avec --move, les sauvegardes déjà faites y vont aussi.
 backup-place-example = { -bin } backup place s3://s3.eu-central-003.backblazeb2.com/backups/cairn --key 0035e1 --move
@@ -429,9 +428,9 @@ label-list-short = Lister chaque label, avec ce qui le porte
 label-list-does = Lister chaque label que porte une tâche ou un objectif, et chacun créé seul, dans l'ordre alphabétique, avec combien de tâches et combien d'objectifs le portent, tâches archivées comprises, et sur quoi il peut être posé. Si l'on dit à quoi servent les labels, seulement ceux qui peuvent y être posés.
 label-list-example =
     { -bin } label list
-    { -bin } label list --for objectives
+    { -bin } label list --filter "for:objectives"
 label-list--for = garder seulement les labels qui peuvent être posés sur des tâches, ou sur des objectifs
-label-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
+label-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 label-new-short = Créer un label que rien ne porte encore
 label-new-does = Créer un label avant qu'une tâche ou un objectif le porte, écrit de la seule façon dont un label l'est, pour les tâches, les objectifs ou les deux ; il est listé et proposé jusqu'à ce qu'il soit supprimé, porté ou non. Donne les labels existants.
@@ -467,16 +466,15 @@ label-rename--to = le nom qu'il prend
 view-list-short = Lister les vues
 view-list-does = Lister chaque vue à sa place, avec ce qu'elle tient, ce qui en a disparu, et combien de tâches elle garde aujourd'hui.
 view-list-example = { -bin } view list
-view-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 
 series-list-short = Lister les séries
 series-list-does = Lister chaque série, active ou arrêtée, avec sa règle, son prochain jour et ce qu'elle a fait jusqu'ici, ou seulement celles dans un état, ou qui portent chaque mot d'une recherche dans leur titre ou leur règle.
 series-list-example =
     { -bin } series list
-    { -bin } series list --state stopped --search expense
+    { -bin } series list --filter "state:stopped expense"
 series-list--state = garder seulement les séries dans cet état
 series-list--search = garder seulement les séries qui en portent chaque mot dans leur titre ou leur règle
-series-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
+series-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 series-show-short = Montrer une série, ses occurrences et ce qui lui est arrivé
 series-show-does = Montrer une série : sa règle en mots et ses prochains jours, ce dont est faite sa prochaine occurrence, ce qu'elle a fait jusqu'ici, chaque jour pour lequel elle a créé une tâche ou qu'elle a manqué, tâches archivées comprises, et tout ce qui lui est arrivé, sa trace.
@@ -522,7 +520,6 @@ trace-show-short = Montrer ce qui a été fait à une tâche
 trace-show-does = Montrer tout ce qui a été fait à une tâche, du plus ancien au plus récent, avec ce dont chaque changement est parti et où il est arrivé.
 trace-show-example = { -bin } trace show 1
 trace-show--number = le numéro de la tâche
-trace-show--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 
 trace-undo-short = Défaire le dernier acte fait par cette surface
 trace-undo-does = Défaire le dernier acte que vous avez fait sur cet appareil par cette surface, tant que le nœud tourne, puis ceux d'avant, un à un. C'est refusé quand ce qu'il a changé a été changé depuis, ici ou sur un autre appareil.
@@ -540,21 +537,22 @@ trace-list-short = Lister ce qui a été fait sur une période
 trace-list-does = Lister ce qui a été fait à partir d'un jour, aujourd'hui si aucun n'est donné, jusqu'à un dernier jour s'il l'est, sur toutes les tâches, chaque acte disant qui l'a fait et par quoi — ou seulement ce qu'a fait un auteur.
 trace-list-example =
     { -bin } trace list
-    { -bin } trace list --since 2026-09-01
-    { -bin } trace list --since 2026-09-29 --until 2026-09-29
-    { -bin } trace list --by sam
+    { -bin } trace list --filter "since:2026-09-01"
+    { -bin } trace list --filter "since:2026-09-29 until:2026-09-29"
+    { -bin } trace list --filter "by:sam"
 trace-list--since = le premier jour à regarder ; aujourd'hui s'il n'est pas dit
 trace-list--until = le dernier jour à regarder, en entier ; aucune fin s'il n'est pas dit
 trace-list--by = garder seulement ce qu'a fait cet auteur : un nom, un identifiant, un agent, une session Claude
+trace-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 timesheet-show-short = Dire combien de temps le travail a pris, jour par jour
 timesheet-show-does = Dire combien de temps le travail a pris, jour par jour et tâche par tâche : le temps où chaque tâche était en focus, les minutes que plusieurs ont partagées réparties entre elles, et ce qui a été ajouté à la main — chacun à la minute commencée, le jour étant leur somme, sans plafond.
 timesheet-show-example =
     { -bin } timesheet show
-    { -bin } timesheet show --since 2026-09-01 --until 2026-09-07
+    { -bin } timesheet show --filter "since:2026-09-01 until:2026-09-07"
 timesheet-show--since = le premier jour à dire ; aujourd'hui s'il n'est pas dit
 timesheet-show--until = le dernier jour à dire ; aujourd'hui s'il n'est pas dit
-timesheet-show--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
+timesheet-show--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 timesheet-add-short = Ajouter du temps passé sur une tâche sans qu'elle soit en focus
 timesheet-add-does = Ajouter du temps passé sur une tâche sans qu'elle soit en focus — une réunion, un après-midi sans focus — au jour où il a été passé. Moins que rien en retire. Donne la feuille de temps de ce jour.
@@ -577,7 +575,6 @@ debug-report--to = le dossier où écrire l'archive ; le dossier courant s'il n'
 workspace-list-short = Lister les workspaces, celui par défaut marqué
 workspace-list-does = Lister chaque workspace que connaît cet appareil, d'après son fichier d'appareil : son nom et le dossier qui tient son tableau et ses notes, celui par défaut marqué.
 workspace-list-example = { -bin } workspace list
-workspace-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 
 workspace-show-short = Dire quel workspace répond, et pourquoi
 workspace-show-does = Dire quel workspace répond à cette commande et pourquoi — une option, l'environnement, un projet, un fichier de projet, le workspace par défaut ou home — avec le dossier et les notes qu'il utilise.
@@ -636,8 +633,8 @@ notes-move--leave = laisser les notes où elles sont, et ne plus dire qu'elles y
 view-new-short = Garder des filtres sous un nom
 view-new-does = Garder sous un nom les filtres que prend task list, et une recherche, pour que task list --view les ouvre de nouveau en un acte. Un nom est un nom qu'aucune vue n'a encore, quels que soient sa casse ou ses accents, et une vue tient au moins un filtre ou une recherche. Un objectif est tenu par son numéro et un label par son nom, gardé comme label jusqu'à sa suppression, pour qu'un renommage suive. Aucune tâche ne change, et aucune trace n'est écrite.
 view-new-example =
-    { -bin } view new "Home automation" --objective 4
-    { -bin } view new Shopping --label shopping --column todo
+    { -bin } view new 'Home automation' --filter "objective:4"
+    { -bin } view new Shopping --filter "label:shopping column:todo"
 view-new--name = le nom de la vue
 view-new--column = garder seulement les tâches de cette colonne
 view-new--priority = garder seulement les tâches de cette priorité
@@ -651,6 +648,7 @@ view-new--archived = garder seulement les tâches archivées, au lieu de celles 
 view-new--with-archived = garder les tâches du tableau et celles qui en sont retirées
 view-new--itself = garder les tâches qui servent l'objectif nommé lui-même, sans celles qui servent seulement ses sous-objectifs
 view-new--search = garder seulement les tâches qui en portent chaque mot, où que ce soit parmi leurs données, comme cherche task search
+view-new--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 view-show-short = Montrer ce qu'une vue tient et garde
 view-show-does = Montrer ce qu'une vue tient, ce qui en a disparu, combien de tâches elle garde sur combien, et les tâches hors d'elle qui bloquent, attendent ou sont liées à une tâche qu'elle garde, chacune une fois.
@@ -660,7 +658,7 @@ view-show--view = le nom de la vue, à montrer
 view-edit-short = Renommer une vue, changer ses filtres ou la déplacer
 view-edit-does = Renommer une vue, changer les filtres qu'elle tient, ou la déplacer à une autre place, les autres suivant. Un filtre nommé prend la place de celui que tenait la vue, et nommé vide le retire ; ce qui n'est pas nommé reste. Aucune tâche ne change, et aucune trace n'est écrite.
 view-edit-example =
-    { -bin } view edit Shopping --name Groceries --label shopping --label garden
+    { -bin } view edit Shopping --name Groceries --filter "label:shopping label:garden"
     { -bin } view edit Groceries --place 1
 view-edit--view = le nom de la vue, à changer
 view-edit--name = le nom qu'il prend
@@ -677,6 +675,7 @@ view-edit--archived = garder seulement les tâches archivées, au lieu de celles
 view-edit--with-archived = garder les tâches du tableau et celles qui en sont retirées
 view-edit--itself = garder les tâches qui servent l'objectif nommé lui-même, sans celles qui servent seulement ses sous-objectifs
 view-edit--search = garder seulement les tâches qui en portent chaque mot, où que ce soit parmi leurs données, comme cherche task search
+view-edit--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 view-delete-short = Supprimer une vue
 view-delete-does = Supprimer une vue, les vues après elle remontant d'une place. Aucune tâche, aucun objectif ni label ne change, et aucune trace n'est écrite.
@@ -705,7 +704,6 @@ upgrade-example =
 device-list-short = Lister les appareils de ce tableau
 device-list-does = Lister les appareils qui synchronisent ce tableau, et quand chacun a été vu pour la dernière fois.
 device-list-example = { -bin } device list
-device-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 
 device-pair-short = Créer un ticket pour ajouter un appareil
 device-pair-does = Créer un ticket d'appairage, montré comme un QR code et comme un lien. Il marche 10 minutes, une fois.
@@ -827,7 +825,6 @@ agent-list-short = Lister les sessions Claude en cours dans ce workspace
 agent-list-does = Lister les sessions d'agent de cette machine : les sessions Claude en cours, et les sessions que nomme agent report. Chacune dit si elle est liée au workspace utilisé — elle tient une de ses tâches, ou tourne dans un dossier lié à lui — et ce qu'elle fait : elle travaille, elle attend la personne, elle est inactive, inconnue quand une session qui travaille ne dit rien pendant agents.silent, ou terminée pendant 5 minutes après sa fin. Chacune dit la tâche qu'elle tient, sa branche, son modèle et son contexte, et le terminal où elle tourne. Une session lancée dans un terminal et une session lancée dans Claude Desktop s'affichent de la même façon.
 agent-list-example = { -bin } agent list
 agent-list--listening = dire qu'une fenêtre écoute les permissions que demandent les sessions, pendant les 10 secondes qui suivent
-agent-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; les clés sont les options de cette commande
 
 agent-report-short = Dire l'état d'une session d'agent
 agent-report-does = Dire ce que fait une session d'agent : working, waiting, idle ou done. Un hook ou l'agent lui-même la lance ; la page Agents et agent list la montrent. Un rapport dont le seq est inférieur ou égal au dernier n'est pas gardé. Une session working qui ne dit rien pendant agents.silent est montrée unknown ; une session done quitte la page 5 minutes après. L'état reste sur cette machine : il n'est pas synchronisé.

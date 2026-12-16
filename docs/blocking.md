@@ -78,7 +78,7 @@ Deleting a task that was in the way says so once: `task delete` answers
 
 Read from the other side, a task says how many open tasks wait on it: `⊳2` on
 a card of either board and on a listing's row. `task show` names them —
-`blocks  ⊳2  #2, #3` — and `task list --blocker 1` lists them. A task done or
+`blocks  ⊳2  #2, #3` — and `task list --filter blocked-by:1` lists them. A task done or
 archived is not counted as waiting.
 
 ## A task you are watching
@@ -89,7 +89,7 @@ red in the window once it has passed.
 
 ```sh
 cairn task edit 7 --column watching --reason "Bob, for the review" --deadline 2026-10-28
-cairn task list --column watching --deadline-before 2026-10-29   # due a look
+cairn task list --filter "column:watching due:2026-10-29"       # due a look
 ```
 
 ## Not there

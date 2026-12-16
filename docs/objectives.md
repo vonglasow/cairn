@@ -6,7 +6,7 @@ they are, how long they took, and what is left.
 ```sh
 cairn objective new "Ship cairn 1.0" --priority high --deadline 2026-12-31
 cairn objective list                     # the tree, each with how far along it is
-cairn objective list --state on-hold --label urgent
+cairn objective list --filter "state:on-hold label:urgent"
 cairn objective show 1                   # what it carries, what is under it, how far along
 cairn objective edit 1 --state reached --label +done
 cairn objective delete 1 --yes
@@ -92,8 +92,8 @@ cairn objective move 5 --first                  # its place among its siblings
   sub-objectives with their counts, then the tasks on it directly.
 - `objective report` on a parent splits each month's time by sub-objective,
   each with what is under it.
-- `task list --objective 4` includes the tasks of every objective under it; `--itself`
-  keeps to the parent alone.
+- `task list --filter objective:4` includes the tasks of every objective under it;
+  `objective:=4` keeps to the parent alone.
 - A task attached both to an objective and to one under it is refused,
   and nothing changes. Two sub-objectives of one parent are fine.
 - An objective cannot move under itself, under one of its own, or under an

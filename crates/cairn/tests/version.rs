@@ -185,7 +185,7 @@ mod node {
         );
         assert!(run(&["task", "new", "Try cairn", "--desc", "-"]).contains("Try cairn"));
         assert!(run(&["task", "show", "73"]).contains("read from standard input"));
-        assert!(run(&["task", "list", "--column", "current"]).starts_with("#   title"));
+        assert!(run(&["task", "list", "--filter", "column:current"]).starts_with("#   title"));
         assert!(run(&["task", "new", "Stand-up", "--every", "every day"]).contains("Stand-up"));
         assert!(
             run(&["task", "delete", "74"]).starts_with("deleted  74\n\nday         series  task\n")

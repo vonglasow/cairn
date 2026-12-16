@@ -1,6 +1,7 @@
 //! `cargo xtask site`: the site a person reads, made from `docs/`, the catalog and the settings.
 
-use cairn_core::catalog::{ACTIONS, Action, ArgKind};
+use cairn_core::catalog::{self, ACTIONS, Action, ArgKind};
+use cairn_core::input::filter;
 use cairn_core::model::settings::KEYS;
 use cairn_text::{Lang, message_in};
 use pulldown_cmark::{CowStr, Event, Options, Parser, Tag, html};
@@ -162,7 +163,7 @@ fn command(s: &mut String, a: &Action) {
     );
     if !a.args.is_empty() {
         s.push_str("<ul class=\"cmd-args\">");
-        for arg in a.args {
+        for arg in a.offered() {
             let name = match (arg.positional, arg.kind) {
                 (true, _) | (_, ArgKind::Secret) => format!("&lt;{}&gt;", arg.name),
                 (false, ArgKind::Bool) => format!("--{}", arg.name),
@@ -174,6 +175,18 @@ fn command(s: &mut String, a: &Action) {
             }
             if arg.required {
                 said.push_str(" <em>required</em>");
+            }
+            if arg.name == "filter" {
+                said.push_str("<ul>");
+                for k in catalog::filter_keys(a.name) {
+                    let _ = write!(
+                        said,
+                        "<li><code>{}</code> {}</li>",
+                        filter::said(k),
+                        words(&format!("{id}--{k}"))
+                    );
+                }
+                said.push_str("</ul>");
             }
             let _ = write!(s, "<li><code>{name}</code> {said}</li>");
         }

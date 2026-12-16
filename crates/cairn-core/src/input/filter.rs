@@ -4,11 +4,16 @@ use crate::catalog::{self, ArgKind};
 use crate::engine::{Request, Value};
 use crate::refusal::{Reason, Refusal};
 
-/// Arguments a filter never names: they shape the answer, not what it keeps.
-const SHAPES: [&str; 6] = ["filter", "fields", "count", "limit", "offset", "view"];
-
 /// Keys a filter says in place of the argument names.
 const ALIASES: [(&str, &str); 2] = [("due", "deadline-before"), ("blocked-by", "blocker")];
+
+/// The key a person says for an argument a filter reads.
+pub fn said(arg: &str) -> &str {
+    ALIASES
+        .iter()
+        .find(|(_, n)| *n == arg)
+        .map_or(arg, |(k, _)| *k)
+}
 
 /// The keys a filter of this action takes, as a person says them, each with whether it is a flag.
 pub fn keys(action: &str) -> Vec<(&'static str, bool)> {
@@ -17,16 +22,13 @@ pub fn keys(action: &str) -> Vec<(&'static str, bool)> {
     };
     a.args
         .iter()
-        .filter(|a| !SHAPES.contains(&a.name) && !a.positional)
+        .filter(|a| catalog::filter_keys(action).contains(&a.name))
         .filter(|a| {
             !a.name.starts_with("no-")
                 && !matches!(a.name, "with-archived" | "itself" | "search" | "number")
         })
         .map(|a| {
-            let said = ALIASES
-                .iter()
-                .find(|(_, n)| *n == a.name)
-                .map_or(a.name, |(k, _)| *k);
+            let said = said(a.name);
             (said, a.kind == ArgKind::Bool)
         })
         .collect()
@@ -62,7 +64,7 @@ pub fn expand(r: &Request) -> Result<Request, Refusal> {
     let known: Vec<&catalog::Arg> = action
         .args
         .iter()
-        .filter(|a| !SHAPES.contains(&a.name) && !a.positional)
+        .filter(|a| catalog::filter_keys(&r.action).contains(&a.name))
         .collect();
     let keys = keys(&r.action)
         .iter()

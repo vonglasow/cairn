@@ -95,10 +95,10 @@ asked, and nothing you propose is written without the person's yes.
 
 1. List each column on its own, `todo` then `current` — a listing takes one
    column, and `todo,current` is refused — asking only for what you weigh:
-   - `task_list {"column": "todo", "fields": ["number", "title", "priority", "blocked_by", "blocks", "deadline", "overdue", "due_in", "age", "objective_late", "estimate", "time_spent"]}`
-   - the same with `"column": "current"`.
+   - `task_list {"filter": "column:todo", "fields": ["number", "title", "priority", "blocked_by", "blocks", "deadline", "overdue", "due_in", "age", "objective_late", "estimate", "time_spent"]}`
+   - the same with `"filter": "column:current"`.
    `blocks` is how many open tasks it is in the way of (`task_list
-   {"blocker": N}` names them), `overdue`/`due_in` how far from its deadline,
+   {"filter": "blocked-by:N"}` names them), `overdue`/`due_in` how far from its deadline,
    `age` the days in its column, `objective_late` an objective it serves past
    its deadline unreached.
 2. Ask the day's preference, in one question: the time there is, what is
@@ -172,7 +172,7 @@ batch of them.
   focuses the task before sending it.
 - Close each task (see below) before moving to the next.
 - Working through a column — "do the todo" — read it again before each new
-  task: `task_list {"column": "todo", "fields": ["number", "title"]}`, and
+  task: `task_list {"filter": "column:todo", "fields": ["number", "title"]}`, and
   take the first one, in the board's order. Never take the next one of a list
   read earlier: the person adds and moves tasks while you work.
 - At the end, close or detach from every task still in focus.

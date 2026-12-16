@@ -18,7 +18,7 @@ written `YYYY-MM-DD`; `until` takes the whole of its day.
 
 ## The facts
 
-1. `trace_list {"since": "<day>", "until": "<day>"}` — every act: columns
+1. `trace_list {"filter": "since:<day> until:<day>"}` — every act: columns
    changed, steps ticked, tasks added and deleted. `by` says who;
    `claude session <id>` is a Claude Code session.
 2. `timesheet_show` with the same `since` and `until` — the time per task.

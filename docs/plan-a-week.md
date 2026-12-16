@@ -9,7 +9,7 @@ Your week is the tasks in `todo`. Look at what waits in the backlog and move in
 what you will do.
 
 ```sh
-cairn task list --column backlog          # what waits
+cairn task list --filter "column:backlog"  # what waits
 cairn task move 4 --column todo           # chosen for the week
 ```
 
@@ -33,7 +33,7 @@ take. The card shows both, and the time spent beside the estimate.
 
 ```sh
 cairn task edit 7 --deadline 2026-11-20 --estimate 3h
-cairn task list --deadline-before 2026-11-20   # what is wanted by Friday
+cairn task list --filter "due:2026-11-20"     # what is wanted by Friday
 ```
 
 ## Work, and let the time run
@@ -51,7 +51,7 @@ cairn task edit 7 --column done           # and stops
 The Time tab shows the week, day by day. At the command line:
 
 ```sh
-cairn timesheet show --since 2026-11-16 --until 2026-11-20
+cairn timesheet show --filter "since:2026-11-16 until:2026-11-20"
 ```
 
 > **Every Monday the same task?** Make it a [series](series.md). It comes back

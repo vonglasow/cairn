@@ -9,17 +9,17 @@ all use the same search.
 
 ```sh
 cairn task list                                # the board, column by column
-cairn task list --column todo --priority high   # only what carries all of it
-cairn task list --label team --label urgent    # both labels, not either
-cairn task list --label 'core|sync' --label -wip # core or sync, and not wip
-cairn task list --objective 1                  # what serves 1 or a sub-objective of it
-cairn task list --objective 1 --itself         # 1 alone
-cairn task list --deadline-before 2026-10-01   # due on or before that day
-cairn task list --blocker 3                    # what task 3 is in the way of
-cairn task list --unblocked                    # what nothing stops: no open blocker, no reason
-cairn task list --focus                        # in focus; --no-focus, the others
-cairn task list --number 25 --number 18        # those tasks, archived or not
-cairn task list --series 0                     # occurrences of a series; --series 3 for one
+cairn task list --filter "column:todo priority:high"  # only what carries all of it
+cairn task list --filter "label:team label:urgent"  # both labels, not either
+cairn task list --filter 'label:core|sync -label:wip'  # core or sync, and not wip
+cairn task list --filter "objective:1"  # what serves 1 or a sub-objective of it
+cairn task list --filter "objective:=1"  # 1 alone
+cairn task list --filter "due:2026-10-01"     # due on or before that day
+cairn task list --filter "blocked-by:3"  # what task 3 is in the way of
+cairn task list --filter "unblocked"  # what nothing stops: no open blocker, no reason
+cairn task list --filter "focus"  # in focus; -focus, the others
+cairn task list --filter '#25 #18'       # those tasks, archived or not
+cairn task list --filter "series:0"  # occurrences of a series; series:3 for one
 ```
 
 Everything named has to hold. A listing is flat and in the board's order:
@@ -33,7 +33,7 @@ column first, then the place you set.
 ## One filter expression
 
 Every list command takes `--filter` with one expression. The syntax is the
-same for each list. The keys are the options of the command.
+same for each list. The [reference](commands.html) lists the keys of each command.
 
 ```sh
 cairn task list --filter "column:todo label:core -label:wip"
@@ -56,7 +56,8 @@ cairn objective list --filter "state:open priority:high"
 - `due` is the last day of a deadline. `blocked-by` is the blocker.
 - A key the list does not know is refused: `filter-not-understood`. The
   refusal names the keys the list knows.
-- `--filter` and the options combine: all must hold.
+- `--filter` and `--view` combine: all must hold.
+- `task search`, `task archive` and `task label` take `--filter` too.
 - Over MCP, `filter` is one argument with the same expression.
 - In the window, the search takes the same expression. While you type, the
   search proposes the keys, and the values of `column`, `priority` and
@@ -69,10 +70,10 @@ its trace and everything it carries.
 
 ```sh
 cairn task archive 1
-cairn task archive --column done --yes    # a whole column at once
-cairn task label sprint-12 --column done  # mark a set before sweeping it
-cairn task list --archived               # only what was archived
-cairn task list --with-archived          # both
+cairn task archive --yes --filter "column:done"  # a whole column at once
+cairn task label sprint-12 --filter "column:done"  # mark a set before sweeping it
+cairn task list --filter "archived"  # only what was archived
+cairn task list --filter "with-archived"  # both
 cairn task unarchive 1
 ```
 
@@ -84,7 +85,7 @@ under the cursor, and <kbd>⇧A</kbd> shows what was archived, written faintly.
 
 ```sh
 cairn task search spec                    # every word has to be found
-cairn task search spec --column todo       # narrowed like a listing
+cairn task search spec --filter "column:todo"  # narrowed like a listing
 cairn task search T010 T013 --any         # any of the words
 ```
 
@@ -142,13 +143,13 @@ A view keeps the filters of a listing under a name — the flags `task list`
 takes, and a search — and opens them again in one act:
 
 ```sh
-cairn view new Home --objective 1                 # in place 1, the window's ⌘1
-cairn view new Shopping --label shopping --column todo
-cairn view new Spec --search spec
+cairn view new Home --filter "objective:1"  # in place 1, the window's ⌘1
+cairn view new Shopping --filter "label:shopping column:todo"
+cairn view new Spec --filter "spec"
 cairn view list                                   # in their places, with what each keeps
 cairn view show Home                              # and the tasks outside it touching one it keeps
-cairn task list --view Home --column current       # a flag beside it narrows further
-cairn view edit Shopping --name Groceries --place 1 --column ""
+cairn task list --view Home --filter "column:current"  # a filter beside it narrows further
+cairn view edit Shopping --name Groceries --place 1 --filter "column:"
 cairn view delete Groceries                       # the view alone; nothing else changes
 ```
 

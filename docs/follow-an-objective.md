@@ -6,7 +6,7 @@ cairn objective new "Write the docs" --parent 1                 # a part of it
 cairn task new "Write the install guide" --objective 2          # work serving it
 cairn task edit 3 --objective +1                                # serving one more
 cairn objective show 1                                          # how far along it is
-cairn task list --objective 1                                   # its work, sub-objectives included
+cairn task list --filter "objective:1"  # its work, sub-objectives included
 cairn objective report 1 --since 2026-11-01                     # what moved, and the time it took
 cairn objective edit 1 --state reached                          # done with it
 ```

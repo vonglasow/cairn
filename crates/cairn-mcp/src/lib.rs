@@ -40,7 +40,7 @@ fn offered(s: &Server, a: &Action) -> bool {
 pub fn tool(a: &Action) -> J {
     let id = a.name.replace('.', "-");
     let mut properties = serde_json::Map::new();
-    for arg in a.args {
+    for arg in a.offered() {
         let kind = match (arg.kind, arg.repeats) {
             (ArgKind::List, _) | (_, true) => json!({"type": "array", "items": {"type": "string"}}),
             (ArgKind::Bool, _) => json!({"type": "boolean"}),
@@ -59,12 +59,7 @@ pub fn tool(a: &Action) -> J {
         }
         properties.insert(arg.name.into(), p);
     }
-    let required: Vec<&str> = a
-        .args
-        .iter()
-        .filter(|x| x.required)
-        .map(|x| x.name)
-        .collect();
+    let required: Vec<&str> = a.offered().filter(|x| x.required).map(|x| x.name).collect();
     json!({
         "name": a.tool(),
         "title": words(&format!("{id}-short")),

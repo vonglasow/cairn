@@ -13,7 +13,7 @@ person's yes, line by line.
 1. Read the spec, the PRD or the ticket the person gives: a file, a link they
    paste, or text.
 2. Read what the board has already:
-   - `objective_list {"state": "active"}` — the objectives a task may serve;
+   - `objective_list {"filter": "state:active"}` — the objectives a task may serve;
    - `label_list {}` — the labels in use; prefer them to new ones;
    - `task_search` with the main words of the spec — the tasks that already
      cover a part of it.
