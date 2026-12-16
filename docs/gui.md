@@ -159,6 +159,8 @@ its task, its context and its tokens. See
   its tasks — shows under the groups, in **Not in this workspace**, with a
   thin border. **Link this folder…** links its folder to the workspace, as
   `cairn workspace link` does.
+- The groups: Waiting for you, Working, Idle, Unknown (silent for a long
+  time), Done (it leaves 5 minutes after the end).
 - Amber means silent for a long time, or a context above 70 %.
 - A count on the tab, and a notification, tell you when a session waits.
 - With `agents.permissions = true`, a session asks on its card: **Allow** or

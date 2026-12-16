@@ -97,6 +97,7 @@ for an agent and on these pages.
 |---|---|
 | **cairn** | the command line; it asks the node and prints what the node answers |
 | **node** | the process of cairn that holds the boards of a device and answers the command line, the window and the agents: `cairn node status` |
+| **agent state** | what an agent session does: working, waiting, idle, unknown or done: `cairn agent report` |
 | **MCP server** | what lets an agent work on the board: `cairn mcp serve` |
 | **plugin** | the Claude Code plugin that ties a session to a task |
 | **device file** | `device.toml`, the workspaces this device knows and the default one |

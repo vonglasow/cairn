@@ -283,7 +283,8 @@ pub fn terminal(m: &dyn Machine, s: &a::Session) -> J {
     json!({"program": program, "tty": tty, "pid": s.pid, "reachable": reachable})
 }
 
-fn stamp(ms: i64) -> String {
+/// A time in ms as an RFC 3339 instant.
+pub fn stamp(ms: i64) -> String {
     jiff::Timestamp::from_millisecond(ms).map_or_else(|_| String::new(), |t| t.to_string())
 }
 
@@ -309,6 +310,32 @@ pub fn shown(p: &Places, m: &dyn Machine, s: &a::Session, silent_ms: u64) -> J {
         o.insert("asks".into(), a::ask_of(&p));
     }
     j
+}
+
+/// What an agent last said of its session, kept in the node\'s memory.
+pub struct Report {
+    /// The agent that runs it.
+    pub agent: String,
+    /// What it does: working, waiting, idle or done.
+    pub state: String,
+    /// The seq of the report kept, when it gave one.
+    pub seq: Option<u64>,
+    /// What it does, in a few words.
+    pub message: String,
+    /// When it was said, in ms.
+    pub at: u64,
+    /// The folder it was said from.
+    pub folder: String,
+}
+
+/// A session an agent reported, as its card shows it.
+pub fn reported(id: &str, r: &Report, state: &str, tied: bool) -> J {
+    json!({
+        "id": id, "short": a::short_of(id), "name": r.agent, "agent": r.agent,
+        "state": state, "since": stamp(r.at as i64), "doing": {"is": r.message, "on": ""},
+        "folder": r.folder, "project": a::project_of(&r.folder), "tied": tied,
+        "terminal": {"reachable": false},
+    })
 }
 
 /// What the transcripts read so far spent, and where each reading stopped, kept while the node runs.

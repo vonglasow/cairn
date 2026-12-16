@@ -16,6 +16,7 @@ use cairn_core::catalog::{self, Access};
 use cairn_core::doc::{Board, Device, Person, format};
 use cairn_core::engine::{Context, Request};
 use cairn_core::input::day::moment;
+use cairn_core::model::agent as a;
 use cairn_core::model::colour;
 use cairn_core::model::words::Surface;
 use cairn_core::refusal::{Reason, Refusal};
@@ -39,6 +40,8 @@ pub struct Node {
     run: String,
     machine: Arc<dyn Machine>,
     spending: agent::Spending,
+    reports: HashMap<String, agent::Report>,
+    ended: HashMap<String, (J, u64, PathBuf)>,
 }
 
 /// A device met this long ago, or less, is here: two rounds.
@@ -75,6 +78,8 @@ impl Node {
             run: format!("{}-{}", local("%Y%m%d-%H%M%S"), std::process::id()),
             machine: Arc::new(agent::System::default()),
             spending: agent::Spending::default(),
+            reports: HashMap::new(),
+            ended: HashMap::new(),
         }
     }
 
@@ -1260,6 +1265,14 @@ impl Node {
                 let reg = registry(&env)?;
                 let mut listed = vec![];
                 let mut held_by = vec![];
+                let here_of = |cwd: &str| {
+                    Path::new(cwd).starts_with(&ws.folder)
+                        || reg
+                            .resolve(None, &env, Path::new(cwd), &|p: &Path| p.exists())
+                            .is_ok_and(|w| {
+                                w.folder == ws.folder && !matches!(w.why, Why::Default | Why::Home)
+                            })
+                };
                 let running = p.running(&*m);
                 let ids: Vec<&str> = running.iter().map(|s| s.session_id.as_str()).collect();
                 let holders = agent::holders(&ws.notes.join("tasks"), &ids);
@@ -1269,15 +1282,14 @@ impl Node {
                         .copied()
                         .and_then(|n| self.board(msg, number(n)).ok())
                         .map(|(_, b)| holding(&b));
-                    let here = Path::new(&s.cwd).starts_with(&ws.folder)
-                        || reg
-                            .resolve(None, &env, Path::new(&s.cwd), &|p: &Path| p.exists())
-                            .is_ok_and(|w| {
-                                w.folder == ws.folder && !matches!(w.why, Why::Default | Why::Home)
-                            });
+                    let here = here_of(&s.cwd);
                     let mut j = agent::shown(&p, &*m, s, silent);
                     if let Some(o) = j.as_object_mut() {
                         o.insert("tied".into(), json!(task.is_some() || here));
+                        let state = o["state"].as_str().unwrap_or("").to_string();
+                        let quiet = o.contains_key("silent");
+                        let shown = a::state_shown(&state, quiet, None).unwrap_or("done");
+                        o.insert("state".into(), json!(shown));
                     }
                     let spent = p.spent(&mut self.spending, &s.session_id);
                     if let Some(o) = j.as_object_mut() {
@@ -1292,6 +1304,62 @@ impl Node {
                     }
                     listed.push(j);
                 }
+                let now = m.now_ms();
+                let live: Vec<String> = listed
+                    .iter()
+                    .filter_map(|j| j["id"].as_str().map(String::from))
+                    .collect();
+                for j in &listed {
+                    if let Some(id) = j["id"].as_str() {
+                        self.ended
+                            .insert(id.into(), (j.clone(), 0, ws.folder.clone()));
+                    }
+                }
+                for (id, r) in &self.reports {
+                    if live.contains(id) {
+                        continue;
+                    }
+                    let quiet = now.saturating_sub(r.at) >= silent;
+                    let gone = (r.state == "done").then(|| now.saturating_sub(r.at));
+                    let Some(state) = a::state_shown(&r.state, quiet, gone) else {
+                        continue;
+                    };
+                    let mut j = agent::reported(id, r, state, here_of(&r.folder));
+                    if let (Some(ago), Some(o)) = (gone, j.as_object_mut()) {
+                        o.insert("leaves_in".into(), json!(a::DONE_MS - ago));
+                    }
+                    listed.push(j);
+                }
+                self.reports
+                    .retain(|_, r| r.state != "done" || now.saturating_sub(r.at) < a::DONE_MS);
+                self.ended.retain(|id, (j, at, seen_in)| {
+                    if live.contains(id) {
+                        return true;
+                    }
+                    if *at == 0 {
+                        *at = now;
+                    }
+                    let ago = now.saturating_sub(*at);
+                    match a::state_shown("done", false, Some(ago)) {
+                        Some(state) => {
+                            let tied = (*seen_in == ws.folder && j.get("task").is_some())
+                                || here_of(j["folder"].as_str().unwrap_or(""));
+                            if let Some(o) = j.as_object_mut() {
+                                o.insert("tied".into(), json!(tied));
+                                o.insert("state".into(), json!(state));
+                                o.insert("leaves_in".into(), json!(a::DONE_MS - ago));
+                            }
+                            true
+                        }
+                        None => false,
+                    }
+                });
+                listed.extend(
+                    self.ended
+                        .iter()
+                        .filter(|(id, _)| !live.contains(id))
+                        .map(|(_, (j, _, _))| j.clone()),
+                );
                 let free: Vec<u64> = open.into_iter().filter(|n| !held_by.contains(n)).collect();
                 for j in listed.iter_mut() {
                     let Some(n) = j
@@ -1361,7 +1429,8 @@ impl Node {
                 if let Some(n) = task {
                     self.board(msg, number(n))?;
                 }
-                let command = cairn_core::model::agent::command_for(task);
+                let socket = self.env.vars.get("CAIRN_SOCKET").map(String::as_str);
+                let command = cairn_core::model::agent::command_for(task, socket);
                 let folder = folder.display().to_string();
                 m.start(program, &folder, &command)
                     .map_err(|e| Refusal::new(Reason::OutOfReach, e))?;
@@ -1371,6 +1440,23 @@ impl Node {
                 ))
             }
             "agent.terminals" => Ok(("Terminals", json!({"terminals": m.terminals()}))),
+            "agent.report" => {
+                let seq = req_text(req, "seq").parse::<u64>().ok();
+                let kept = self.reports.get(id).map(|r| r.seq);
+                let fresh = seq.is_none_or(|n| a::newer(kept.flatten(), n));
+                if fresh {
+                    let r = agent::Report {
+                        agent: req_text(req, "agent").to_string(),
+                        state: req_text(req, "state").to_string(),
+                        seq: seq.or(kept.flatten()),
+                        message: req_text(req, "message").to_string(),
+                        at: m.now_ms(),
+                        folder: cwd.display().to_string(),
+                    };
+                    self.reports.insert(id.to_string(), r);
+                }
+                Ok(("Reported", json!({"session": id, "kept": fresh})))
+            }
             "agent.tie" => {
                 let s = p.named(&*m, id)?;
                 let (task, title) = (req_text(req, "task"), req_text(req, "title"));
@@ -2837,7 +2923,7 @@ mod tests {
         );
     }
 
-    struct Fake(std::sync::Mutex<Vec<String>>);
+    struct Fake(std::sync::Mutex<Vec<String>>, std::sync::atomic::AtomicU64);
 
     impl Machine for Fake {
         fn alive(&self, pid: u32) -> bool {
@@ -2867,7 +2953,7 @@ mod tests {
             vec!["Terminal".into()]
         }
         fn now_ms(&self) -> u64 {
-            now_ms()
+            now_ms() + self.1.load(std::sync::atomic::Ordering::Relaxed)
         }
     }
 
@@ -2913,7 +2999,7 @@ mod tests {
             vars: HashMap::from([("HOME".to_string(), home)]),
             data: data.clone(),
         };
-        let fake = Arc::new(Fake(std::sync::Mutex::new(vec![])));
+        let fake = Arc::new(Fake(std::sync::Mutex::new(vec![]), Default::default()));
         let mut node = Node::new(env, "s").with_machine(fake.clone());
         let mut ask = |action: &str, args: J, again: bool| {
             let msg = json!({"ask": {"action": action, "args": args, "confirmed": true}, "cwd": w, "again": again});
@@ -3134,5 +3220,71 @@ mod tests {
             .map(|a| a["short"].clone())
             .collect();
         assert_eq!(shorts, [json!("d1e2f3")]);
+        let mut said = |action: &str, args: J| {
+            let msg = json!({"ask": {"action": action, "args": args}, "cwd": w});
+            node.answer(&msg).0["answer"]["body"].clone()
+        };
+        let report = json!({"session": "c0d3x9-codex", "state": "working", "agent": "codex",
+            "seq": "2", "message": "Runs the tests"});
+        assert_eq!(said("agent.report", report)["kept"], true);
+        let late = json!({"session": "c0d3x9-codex", "state": "idle", "seq": "1"});
+        assert_eq!(said("agent.report", late)["kept"], false);
+        let states = |listed: J| -> Vec<(String, String)> {
+            listed["agents"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|a| {
+                    (
+                        a["short"].as_str().unwrap().into(),
+                        a["state"].as_str().unwrap().into(),
+                    )
+                })
+                .collect()
+        };
+        let pair = |s: &str, t: &str| (s.to_string(), t.to_string());
+        let listed = said("agent.list", json!({}));
+        assert!(states(listed.clone()).contains(&pair("c0d3x9", "working")));
+        let codex = listed["agents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["short"] == "c0d3x9")
+            .unwrap()
+            .clone();
+        assert_eq!(
+            (codex["name"].as_str(), codex["doing"]["is"].as_str()),
+            (Some("codex"), Some("Runs the tests"))
+        );
+        fs::remove_file(claude.join("sessions").join("2.json")).unwrap();
+        fake.1
+            .store(11 * 60 * 1000, std::sync::atomic::Ordering::Relaxed);
+        let listed = states(said("agent.list", json!({})));
+        assert!(listed.contains(&pair("c0d3x9", "unknown")), "{listed:?}");
+        assert!(listed.contains(&pair("d1e2f3", "done")), "{listed:?}");
+        let ended = said("agent.list", json!({}))["agents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["short"] == "d1e2f3")
+            .unwrap()
+            .clone();
+        let leaves = ended["leaves_in"].as_u64().unwrap();
+        assert!(
+            leaves <= a::DONE_MS && leaves > a::DONE_MS - 60_000,
+            "{leaves}"
+        );
+        said(
+            "agent.report",
+            json!({"session": "c0d3x9-codex", "state": "done", "seq": "3"}),
+        );
+        assert!(states(said("agent.list", json!({}))).contains(&pair("c0d3x9", "done")));
+        fake.1
+            .store(17 * 60 * 1000, std::sync::atomic::Ordering::Relaxed);
+        let listed = states(said("agent.list", json!({})));
+        assert!(
+            listed.iter().all(|(s, _)| s != "c0d3x9" && s != "d1e2f3"),
+            "{listed:?}"
+        );
     }
 }

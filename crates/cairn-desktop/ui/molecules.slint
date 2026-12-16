@@ -677,11 +677,11 @@ export component AgentCard inherits Rectangle {
                 width: pill.preferred-width + 16px;
                 height: 18px;
                 border-radius: 9px;
-                background: data.state == "waiting" ? Theme.late.with-alpha(0.18) : data.state == "working" ? Theme.done.with-alpha(0.18) : Theme.raised;
+                background: data.state == "waiting" || data.state == "unknown" ? Theme.late.with-alpha(0.18) : data.state == "working" ? Theme.done.with-alpha(0.18) : data.state == "done" ? Theme.accent.with-alpha(0.18) : Theme.raised;
                 pill := Text {
                     text: data.pill;
                     font-size: 11px;
-                    color: data.state == "waiting" ? Theme.late : data.state == "working" ? Theme.done : Theme.faint;
+                    color: data.state == "waiting" || data.state == "unknown" ? Theme.late : data.state == "working" ? Theme.done : data.state == "done" ? Theme.accent : Theme.faint;
                     vertical-alignment: center;
                     horizontal-alignment: center;
                 }

@@ -807,9 +807,18 @@ mcp-serve-example =
 mcp-serve--access = jusqu'où l'agent peut aller : read, write ou full
 
 agent-list-short = Lister les sessions Claude en cours dans ce workspace
-agent-list-does = Lister les sessions Claude en cours sur cette machine qui appartiennent au workspace utilisé : celles qui tiennent une de ses tâches, et celles qui n'en tiennent aucune dont le dossier répond depuis lui. Une session lancée dans un terminal et une session lancée dans Claude Desktop s'affichent de la même façon. Chacune dit ce qu'elle fait — elle travaille, elle attend la personne, ou elle est inactive — la tâche qu'elle tient, sa branche, son modèle et son contexte, et le terminal où elle tourne. Lu dans ce que Claude Code garde dans son propre dossier.
+agent-list-does = Lister les sessions d'agent de cette machine : les sessions Claude en cours, et les sessions que nomme agent report. Chacune dit si elle est liée au workspace utilisé — elle tient une de ses tâches, ou tourne dans un dossier lié à lui — et ce qu'elle fait : elle travaille, elle attend la personne, elle est inactive, inconnue quand une session qui travaille ne dit rien pendant agents.silent, ou terminée pendant 5 minutes après sa fin. Chacune dit la tâche qu'elle tient, sa branche, son modèle et son contexte, et le terminal où elle tourne. Une session lancée dans un terminal et une session lancée dans Claude Desktop s'affichent de la même façon.
 agent-list-example = { -bin } agent list
 agent-list--listening = dire qu'une fenêtre écoute les permissions que demandent les sessions, pendant les 10 secondes qui suivent
+
+agent-report-short = Dire l'état d'une session d'agent
+agent-report-does = Dire ce que fait une session d'agent : working, waiting, idle ou done. Un hook ou l'agent lui-même la lance ; la page Agents et agent list la montrent. Un rapport dont le seq est inférieur ou égal au dernier n'est pas gardé. Une session working qui ne dit rien pendant agents.silent est montrée unknown ; une session done quitte la page 5 minutes après. L'état reste sur cette machine : il n'est pas synchronisé.
+agent-report-example = { -bin } agent report 7f3a2c working --agent codex --seq 12 --message "Lance les tests"
+agent-report--session = la session, par l'id que lui donne son agent
+agent-report--state = ce qu’elle fait : working, waiting, idle ou done
+agent-report--agent = l'agent qui la fait tourner : claude, codex…
+agent-report--seq = un nombre qui croît à chaque rapport ; un plus ancien n'est pas gardé
+agent-report--message = ce qu’elle fait, en quelques mots
 
 agent-go-short = Mettre au premier plan le terminal d'une session Claude
 agent-go-does = Mettre au premier plan le terminal où tourne une session Claude : iTerm2, Terminal et Ghostty sur macOS, kitty sur Linux. Un autre terminal, un éditeur ou Claude Desktop est refusé, avec la commande qui reprend la session dans un terminal à soi.

@@ -103,12 +103,12 @@ pub fn agent(j: &J, now_ms: u64, since_ms: u64, silent_ms: u64, lang: Lang) -> A
         pill = format!("{pill} · {}", s("waiting"));
     }
     let silent = silent_ms > 0;
-    let since = match (silent, since_ms) {
-        (true, _) => say(
-            "silent",
-            &[("for", &lasted(now_ms.saturating_sub(silent_ms)))],
-        ),
-        (_, 0) => String::new(),
+    let quiet = lasted(now_ms.saturating_sub(silent_ms));
+    let leaves = j["leaves_in"].as_u64();
+    let since = match (leaves, silent, since_ms) {
+        (Some(ms), _, _) => say("leaves", &[("in", &lasted(ms))]),
+        (_, true, _) => say("silent", &[("for", &quiet)]),
+        (_, _, 0) => String::new(),
         _ => say("for", &[("for", &lasted(now_ms.saturating_sub(since_ms)))]),
     };
     let title = match held {
@@ -137,13 +137,17 @@ pub fn agent(j: &J, now_ms: u64, since_ms: u64, silent_ms: u64, lang: Lang) -> A
         }
         (true, n) => (say("questions", &[("n", &n.to_string())]), vec!["answer"]),
     };
-    let doing = match j["doing"]["is"].as_str().unwrap_or("") {
-        "" => String::new(),
-        "said" | "tool" => j["doing"]["on"].as_str().unwrap_or("").to_string(),
-        is => say(
-            &format!("doing-{is}"),
-            &[("on", j["doing"]["on"].as_str().unwrap_or(""))],
-        ),
+    let doing = match (state.as_str(), j["doing"]["is"].as_str().unwrap_or("")) {
+        ("done", _) => say("ended", &[]),
+        ("unknown", _) => say("doing-silent", &[("for", &quiet)]),
+        (_, is) => match is {
+            "" => String::new(),
+            "said" | "tool" => j["doing"]["on"].as_str().unwrap_or("").to_string(),
+            is => say(
+                &format!("doing-{is}"),
+                &[("on", j["doing"]["on"].as_str().unwrap_or(""))],
+            ),
+        },
     };
     let shared = match j["shared"].as_u64().unwrap_or(0) {
         0 => String::new(),
@@ -180,6 +184,7 @@ pub fn agent(j: &J, now_ms: u64, since_ms: u64, silent_ms: u64, lang: Lang) -> A
     }];
     let apart = j["tied"] == false;
     match (apart, held) {
+        _ if state == "done" => buttons = held.map(|_| "open").into_iter().collect(),
         (true, _) => buttons.push("link"),
         (_, Some(_)) => buttons.push("open"),
         (_, None) => buttons.extend(["new", "tie"]),
@@ -261,10 +266,10 @@ pub fn grouped(agents: Vec<Agent>, by: &str, lang: Lang) -> Vec<(String, Vec<Age
             },
             "project" => (0, a.project.clone()),
             _ => {
-                let at = ["waiting", "working", "idle"]
+                let at = ["waiting", "working", "idle", "unknown", "done"]
                     .iter()
                     .position(|s| *s == a.state)
-                    .unwrap_or(3);
+                    .unwrap_or(5);
                 (at as u64, say(&format!("head-{}", a.state)))
             }
         };
@@ -422,6 +427,38 @@ mod tests {
                 "{by}"
             );
         }
+    }
+
+    #[test]
+    fn a_session_silent_or_ended_says_so_and_groups_after_the_others() {
+        let silent = json!({"id": "b2", "state": "unknown", "terminal": {"reachable": true},
+            "task": {"number": 447, "title": "Notes folder watcher"}});
+        let u = agent(&silent, 720_001, 0, 1, Lang::En);
+        assert_eq!(
+            (u.pill.as_str(), u.doing.as_str()),
+            ("Unknown", "Said nothing for 12m")
+        );
+        let ended = json!({"id": "f6", "state": "done", "leaves_in": 240_000, "terminal": {"reachable": true},
+            "task": {"number": 616, "title": "Keep the notes"}});
+        let d = agent(&ended, 0, 0, 0, Lang::En);
+        assert_eq!(
+            (
+                d.pill.as_str(),
+                d.since.as_str(),
+                d.doing.as_str(),
+                d.buttons.clone()
+            ),
+            ("Done", "leaves in 4m", "Session ended", vec!["open"])
+        );
+        let heads: Vec<String> = grouped(
+            vec![d, u, agent(&waiting(), 0, 0, 0, Lang::En)],
+            "state",
+            Lang::En,
+        )
+        .into_iter()
+        .map(|(h, _)| h)
+        .collect();
+        assert_eq!(heads, ["Waiting for you", "Unknown", "Done"]);
     }
 
     #[test]

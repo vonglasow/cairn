@@ -3413,7 +3413,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List the Claude sessions running on this machine that belong to the workspace in use: the ones holding one of its tasks, and the ones holding none whose folder answers from it. A session run in a terminal and one run in Claude Desktop show alike. Each says what it is doing — working, waiting for the person, or idle — the task it holds, its branch, model and context, and the terminal it runs in. Read from what Claude Code keeps in its own folder.",
+    "description": "List the agent sessions on this machine: the Claude sessions running, and the sessions agent report names. Each says whether it is tied to the workspace in use — it holds one of its tasks, or runs in a folder linked to it — and what it is doing: working, waiting for the person, idle, unknown when a working session says nothing for agents.silent, or done for 5 minutes once it ended. Each says the task it holds, its branch, model and context, and the terminal it runs in. A session run in a terminal and one run in Claude Desktop show alike.",
     "inputSchema": {
       "properties": {
         "listening": {
@@ -3426,6 +3426,52 @@
     },
     "name": "agent_list",
     "title": "List the Claude sessions running in this workspace"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "description": "Say what an agent session is doing: working, waiting, idle or done. A hook or the agent itself runs it; the Agents page and agent list show it. A report with a seq lower than or equal to the last one is not kept. A working session that says nothing for agents.silent shows unknown; a session done leaves the page 5 minutes later. The state stays on this machine: it is not synced.",
+    "inputSchema": {
+      "properties": {
+        "agent": {
+          "description": "the agent that runs it: claude, codex…",
+          "type": "string"
+        },
+        "message": {
+          "description": "what it does, in a few words",
+          "type": "string"
+        },
+        "seq": {
+          "description": "a number that grows at each report; an older one is not kept",
+          "type": "integer"
+        },
+        "session": {
+          "description": "the session, by the id its agent gives it",
+          "type": "string"
+        },
+        "state": {
+          "description": "what it is doing: working, waiting, idle or done",
+          "enum": [
+            "working",
+            "waiting",
+            "idle",
+            "done"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "session",
+        "state"
+      ],
+      "type": "object"
+    },
+    "name": "agent_report",
+    "title": "Say the state of an agent session"
   },
   {
     "annotations": {

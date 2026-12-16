@@ -807,9 +807,18 @@ mcp-serve-example =
 mcp-serve--access = how far the agent may reach: read, write or full
 
 agent-list-short = List the Claude sessions running in this workspace
-agent-list-does = List the Claude sessions running on this machine that belong to the workspace in use: the ones holding one of its tasks, and the ones holding none whose folder answers from it. A session run in a terminal and one run in Claude Desktop show alike. Each says what it is doing — working, waiting for the person, or idle — the task it holds, its branch, model and context, and the terminal it runs in. Read from what Claude Code keeps in its own folder.
+agent-list-does = List the agent sessions on this machine: the Claude sessions running, and the sessions agent report names. Each says whether it is tied to the workspace in use — it holds one of its tasks, or runs in a folder linked to it — and what it is doing: working, waiting for the person, idle, unknown when a working session says nothing for agents.silent, or done for 5 minutes once it ended. Each says the task it holds, its branch, model and context, and the terminal it runs in. A session run in a terminal and one run in Claude Desktop show alike.
 agent-list-example = { -bin } agent list
 agent-list--listening = say a window listens for the permissions sessions ask, for the next 10 seconds
+
+agent-report-short = Say the state of an agent session
+agent-report-does = Say what an agent session is doing: working, waiting, idle or done. A hook or the agent itself runs it; the Agents page and agent list show it. A report with a seq lower than or equal to the last one is not kept. A working session that says nothing for agents.silent shows unknown; a session done leaves the page 5 minutes later. The state stays on this machine: it is not synced.
+agent-report-example = { -bin } agent report 7f3a2c working --agent codex --seq 12 --message "Runs the tests"
+agent-report--session = the session, by the id its agent gives it
+agent-report--state = what it is doing: working, waiting, idle or done
+agent-report--agent = the agent that runs it: claude, codex…
+agent-report--seq = a number that grows at each report; an older one is not kept
+agent-report--message = what it does, in a few words
 
 agent-go-short = Bring the terminal of a Claude session to the front
 agent-go-does = Bring the terminal a running Claude session runs in to the front: iTerm2, Terminal and Ghostty on macOS, kitty on Linux. Any other terminal, an editor or Claude Desktop is refused with the command that resumes the session in a terminal of one's own.

@@ -120,13 +120,31 @@ claude --resume <session-id>
 Desktop with those of a terminal, and the window's Agents tab shows them.
 `tied` says whether a session is in the workspace: it holds one of its tasks,
 or runs in a folder `cairn workspace link` linked to it. The default
-workspace does not take a session that is in no linked folder. From there:
+workspace does not take a session that is in no linked folder.
+
+Each session has a state:
+
+| State | When |
+|---|---|
+| working | It works. |
+| waiting | It waits for you: a permission or a question. |
+| idle | It waits for your next message. |
+| unknown | It works, but says nothing for `agents.silent` (10 minutes). |
+| done | It ended. It leaves the list 5 minutes later. |
+
+Claude Code says its state itself. Another agent, or its hook, says it with
+`cairn agent report <session> <state> --agent <name> --seq <n> --message
+"<text>"`. A report with a `--seq` lower than or equal to the last one is not
+kept. The state stays on this machine: it does not sync.
+
+From there:
 
 - `cairn agent go <session>` brings its terminal to the front: iTerm2,
   Terminal and Ghostty on macOS, kitty on Linux. Any other terminal, an
   editor or Claude Desktop says the command that resumes it instead.
 - `cairn agent start --folder <dir> --terminal <terminal> [--task <n>]`
-  starts claude in a new tab, asked to work on the task when one is named;
+  starts claude in a new tab, asked to work on the task when one is named,
+  with `CAIRN_SOCKET` when the node runs on a socket of its own;
   `cairn agent terminals` names the terminals it starts in.
 - `cairn agent tie <session> --task <n>` ties a session to a task, and
   `--title "<text>"` to a task made for it, put in current; the task goes in

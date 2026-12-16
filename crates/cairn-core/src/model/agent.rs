@@ -149,6 +149,27 @@ pub fn state_of(status: &str, waiting_for: &str) -> &'static str {
     }
 }
 
+/// How long a session done stays on the page, in ms.
+pub const DONE_MS: u64 = 5 * 60 * 1000;
+
+/// The states an agent reports.
+pub const STATES: [&str; 4] = ["working", "waiting", "idle", "done"];
+
+/// The state a card shows: done once ended, unknown while working in silence; none once done long enough.
+pub fn state_shown(state: &str, silent: bool, ended_ms_ago: Option<u64>) -> Option<&str> {
+    match (ended_ms_ago, state) {
+        (Some(ago), _) if ago >= DONE_MS => None,
+        (Some(_), _) | (None, "done") => Some("done"),
+        (None, "working") if silent => Some("unknown"),
+        (None, s) => Some(s),
+    }
+}
+
+/// Whether a report with this seq replaces the one kept: only a later one does.
+pub fn newer(kept: Option<u64>, seq: u64) -> bool {
+    kept.is_none_or(|k| seq > k)
+}
+
 /// A session's id cut to its first 6 characters.
 pub fn short_of(id: &str) -> &str {
     id.get(..6).unwrap_or(id)
@@ -206,11 +227,15 @@ pub fn resume_of(windows: bool, folder: &str, id: &str) -> String {
     }
 }
 
-/// The command that starts a session, asked to work on a task when one is named.
-pub fn command_for(task: Option<u64>) -> String {
-    match task {
+/// The command that starts a session, asked to work on a task when one is named, given the socket of a node that is not the default one.
+pub fn command_for(task: Option<u64>, socket: Option<&str>) -> String {
+    let claude = match task {
         Some(n) => format!("claude {}", quoted(&format!("let's work on cairn#{n}"))),
         None => "claude".into(),
+    };
+    match socket {
+        Some(s) => format!("CAIRN_SOCKET={} {claude}", quoted(s)),
+        None => claude,
     }
 }
 
@@ -490,8 +515,15 @@ mod tests {
                 resume_of(true, r"C:\w", "it's"),
                 r"cd 'C:\w'; claude --resume 'it''s'",
             ),
-            (command_for(Some(12)), r"claude 'let'\''s work on cairn#12'"),
-            (command_for(None), "claude"),
+            (
+                command_for(Some(12), None),
+                r"claude 'let'\''s work on cairn#12'",
+            ),
+            (command_for(None, None), "claude"),
+            (
+                command_for(None, Some("ex.sock")),
+                "CAIRN_SOCKET='ex.sock' claude",
+            ),
         ];
         for (got, want) in cases {
             assert_eq!(got, want);
@@ -707,6 +739,35 @@ mod tests {
         for (free, branch, want) in cases {
             assert_eq!(suggested(free, branch), want, "{free:?} {branch}");
         }
+    }
+
+    #[test]
+    fn a_report_keeps_the_last_word_and_a_session_ends_in_done() {
+        let cases = [
+            ("working", false, None, "working"),
+            ("working", true, None, "unknown"),
+            ("idle", true, None, "idle"),
+            ("waiting", true, None, "waiting"),
+            ("working", false, Some(0), "done"),
+            ("idle", true, Some(DONE_MS - 1), "done"),
+        ];
+        for (state, silent, ended, shown) in cases {
+            assert_eq!(
+                state_shown(state, silent, ended),
+                Some(shown),
+                "{state} {silent} {ended:?}"
+            );
+        }
+        assert_eq!(state_shown("working", false, Some(DONE_MS)), None);
+        assert_eq!(
+            [
+                newer(None, 1),
+                newer(Some(4), 5),
+                newer(Some(4), 4),
+                newer(Some(4), 3)
+            ],
+            [true, true, false, false]
+        );
     }
 
     #[test]
