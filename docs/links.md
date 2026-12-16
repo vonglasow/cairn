@@ -50,3 +50,22 @@ any other field.
 Deleting a task takes its links away from the other tasks. A link is written in
 the trace of both tasks. An export carries the links on both sides, and an
 import links the tasks again at their new numbers.
+
+## References outside cairn
+
+A task can carry references to things outside cairn: a work item, a ticket, a
+meeting. A reference is `prefix:suffix`. You choose the prefix: it names the
+application.
+
+```sh
+cairn task new "Pods restart" --ref ado:74337
+cairn task edit 12 --ref +jira:ABC-12 --ref -ado:74337
+cairn task list --ref ado:74337          # the task that carries it
+cairn task list --ref ado:               # every task with an ado reference
+```
+
+- One reference names one task only. A second task with it is refused:
+  `ref-taken`.
+- The search finds a task by its reference too.
+- In the window: the card shows its first reference. The form shows them all
+  beside the title: **×** removes one, **+ ref** adds one.

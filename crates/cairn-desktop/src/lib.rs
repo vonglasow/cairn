@@ -302,6 +302,7 @@ fn card(c: &Card, b: &Board, colours: &Colours, taken: &[u64]) -> CardData {
         steps: steps.into(),
         progress,
         labels: ModelRc::new(VecModel::from(shown.iter().map(pill).collect::<Vec<_>>())),
+        reference: c.refs.first().cloned().unwrap_or_default().into(),
         more: match more {
             0 => SharedString::new(),
             n => format!("+{n}").into(),

@@ -5082,6 +5082,69 @@ export component App inherits Window {
                                     font-weight: 600;
                                     overflow: elide;
                                     vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                }
+                                for r in Form.refs: Rectangle {
+                                    y: (parent.height - 22px) / 2;
+                                    height: 22px;
+                                    border-radius: 11px;
+                                    background: Theme.control;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 6px;
+                                        spacing: 5px;
+                                        Text {
+                                            text: r;
+                                            font-size: 12px;
+                                            color: Theme.text;
+                                            vertical-alignment: center;
+                                        }
+                                        Text {
+                                            text: "×";
+                                            color: Theme.low;
+                                            vertical-alignment: center;
+                                            accessible-role: button;
+                                            accessible-label: Words.say(Words.lang, "desktop-form-ref-drop") + " " + r;
+                                            TouchArea {
+                                                clicked => {
+                                                    Form.unlinked("ref", r);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if Form.reffing: Field {
+                                    y: (parent.height - 30px) / 2;
+                                    width: 160px;
+                                    label: Words.say(Words.lang, "desktop-form-ref-add");
+                                    hint: Words.say(Words.lang, "desktop-form-ref-hint");
+                                    text <=> Form.reffed;
+                                    init => {
+                                        self.focus();
+                                    }
+                                    accepted => {
+                                        if Form.reffed != "" {
+                                            Form.unlinked("ref", Form.reffed);
+                                        }
+                                        Form.reffed = "";
+                                        Form.reffing = false;
+                                    }
+                                    left => {
+                                        Form.reffing = false;
+                                    }
+                                }
+                                if !Form.reffing: Text {
+                                    text: "+ " + Words.say(Words.lang, "desktop-form-ref");
+                                    font-size: 12px;
+                                    color: Theme.low;
+                                    vertical-alignment: center;
+                                    accessible-role: button;
+                                    accessible-label: Words.say(Words.lang, "desktop-form-ref-add");
+                                    TouchArea {
+                                        clicked => {
+                                            Form.reffing = true;
+                                        }
+                                    }
                                 }
                             }
                             TouchArea { }

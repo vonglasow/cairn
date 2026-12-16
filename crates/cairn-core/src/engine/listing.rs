@@ -21,6 +21,7 @@ pub(super) struct Narrowing {
     pub(super) column: Option<Column>,
     pub(super) priority: Option<Priority>,
     pub(super) labels: Vec<Pill>,
+    refs: Option<String>,
     pub(super) objectives: Vec<u64>,
     serving: Vec<Vec<u64>>,
     pub(super) due_before: Option<Day>,
@@ -64,6 +65,7 @@ impl Narrowing {
                     .push(Pill::read(&said).map_err(|r| no(r, format!("{said:?}")))?);
             }
         }
+        n.refs = input.text("ref").map(String::from);
         if let Some(given) = input.list("objective") {
             let all = Objectives::of(e);
             for said in change::listed(&given) {
@@ -104,6 +106,7 @@ impl Narrowing {
             || n.priority.is_some()
             || n.due_before.is_some()
             || !n.labels.is_empty()
+            || n.refs.is_some()
             || !n.serving.is_empty()
             || n.focus.is_some()
             || n.unblocked
@@ -118,6 +121,7 @@ impl Narrowing {
             column: Column::from_word(&v.column),
             priority: Priority::from_word(&v.priority),
             labels: labels.to_vec(),
+            refs: None,
             objectives: objectives.to_vec(),
             serving: objectives
                 .iter()
@@ -149,6 +153,11 @@ impl Narrowing {
             && self.column.is_none_or(|c| t.column == c)
             && self.priority.is_none_or(|p| t.priority == p)
             && self.labels.iter().all(|p| p.keeps(&t.labels))
+            && self.refs.as_ref().is_none_or(|r| {
+                t.refs
+                    .iter()
+                    .any(|x| x == r || (r.ends_with(':') && x.starts_with(r.as_str())))
+            })
             && self
                 .serving
                 .iter()
@@ -172,6 +181,7 @@ fn said(t: &Task) -> Vec<String> {
         t.description.clone(),
     ];
     out.extend(t.labels.iter().cloned());
+    out.extend(t.refs.iter().cloned());
     out.extend(t.steps.iter().map(|s| s.title.clone()));
     out.push(t.reason.clone());
     out.extend(t.deadline.map(|d| d.to_string()));

@@ -97,6 +97,13 @@
           "description": "what is in its way and is not a task cairn holds",
           "type": "string"
         },
+        "ref": {
+          "description": "a reference to a thing outside cairn, prefix:suffix (ado:74337); one task only carries it; when changing, x or +x adds one, -x takes one off, =x replaces them all",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "remind": {
           "description": "a reminder before the deadline: 1d, 1h, 0 for at it",
           "items": {
@@ -177,6 +184,7 @@
             "archived",
             "priority",
             "labels",
+            "refs",
             "blocked_by",
             "linked",
             "reason",
@@ -247,6 +255,10 @@
             "high",
             "critical"
           ],
+          "type": "string"
+        },
+        "ref": {
+          "description": "keep only the task carrying this reference; ado: keeps every reference with this prefix",
           "type": "string"
         },
         "series": {
@@ -410,6 +422,13 @@
         "reason": {
           "description": "what is in its way and is not a task cairn holds",
           "type": "string"
+        },
+        "ref": {
+          "description": "a reference to a thing outside cairn, prefix:suffix (ado:74337); one task only carries it; when changing, x or +x adds one, -x takes one off, =x replaces them all",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "remind": {
           "description": "a reminder before the deadline: 1d, 1h, 0 for at it",

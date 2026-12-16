@@ -50,6 +50,14 @@ pub static ACTIONS: &[Action] = &[
                 one_of: &[],
             },
             Arg {
+                name: "ref",
+                kind: ArgKind::List,
+                positional: false,
+                required: false,
+                repeats: false,
+                one_of: &[],
+            },
+            Arg {
                 name: "blocker",
                 kind: ArgKind::List,
                 positional: false,
@@ -186,6 +194,14 @@ pub static ACTIONS: &[Action] = &[
                 one_of: &[],
             },
             Arg {
+                name: "ref",
+                kind: ArgKind::Text,
+                positional: false,
+                required: false,
+                repeats: false,
+                one_of: &[],
+            },
+            Arg {
                 name: "objective",
                 kind: ArgKind::List,
                 positional: false,
@@ -286,6 +302,7 @@ pub static ACTIONS: &[Action] = &[
                     "archived",
                     "priority",
                     "labels",
+                    "refs",
                     "blocked_by",
                     "linked",
                     "reason",
@@ -413,6 +430,14 @@ pub static ACTIONS: &[Action] = &[
             },
             Arg {
                 name: "label",
+                kind: ArgKind::List,
+                positional: false,
+                required: false,
+                repeats: false,
+                one_of: &[],
+            },
+            Arg {
+                name: "ref",
                 kind: ArgKind::List,
                 positional: false,
                 required: false,

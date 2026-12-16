@@ -33,6 +33,8 @@ pub struct Task {
     pub priority: Priority,
     /// Its labels, sorted.
     pub labels: Vec<String>,
+    /// Its references to things outside cairn, prefix:suffix, sorted.
+    pub refs: Vec<String>,
     /// The ids of the tasks in its way, sorted.
     pub blockers: Vec<String>,
     /// The ids of the tasks it is linked to, sorted.
@@ -102,6 +104,7 @@ impl Task {
             rank: Board::str(&m, "rank").unwrap_or_default(),
             priority: word(&m, "priority", Priority::from_word),
             labels: Board::members(&m, "labels"),
+            refs: Board::members(&m, "refs"),
             blockers: Board::members(&m, "blockers"),
             links: board.links_of(id),
             objectives: Board::members(&m, "objectives")
@@ -212,6 +215,7 @@ impl Task {
         let objectives = |v: &[u64]| v.iter().map(u64::to_string).collect::<Vec<_>>();
         let sets = [
             ("labels", self.labels.clone(), was.labels.clone()),
+            ("refs", self.refs.clone(), was.refs.clone()),
             ("blockers", self.blockers.clone(), was.blockers.clone()),
             (
                 "reminders",
@@ -279,6 +283,7 @@ mod tests {
             rank: "m".into(),
             priority: Priority::High,
             labels: vec!["docs".into(), "spec".into()],
+            refs: vec!["ado:74337".into()],
             blockers: vec!["01B".into()],
             links: vec!["01C".into()],
             objectives: vec![2, 10],

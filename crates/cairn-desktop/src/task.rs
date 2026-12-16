@@ -274,6 +274,12 @@ impl Opened {
         s.set_spent(first(f, "spent").into());
         s.set_reason(first(f, "reason").into());
         s.set_description(first(f, "desc").into());
+        s.set_refs(model(
+            field(f, "ref")
+                .iter()
+                .map(slint::SharedString::from)
+                .collect(),
+        ));
         s.set_labelled(field(f, "label").join(" ").into());
         s.set_labels(model(
             field(f, "label")

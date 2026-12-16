@@ -13,6 +13,7 @@ task-new--desc = ce qu'est la tâche ; ce qui a été fait ou décidé va dans s
 task-new--column = la colonne où elle est
 task-new--priority = la priorité qu'elle porte
 task-new--label = un label qu'elle porte ; pour changer, x ou +x en ajoute un, -x en retire un, =x les remplace tous
+task-new--ref = une référence à une chose hors de cairn, préfixe:suffixe (ado:74337) ; une seule tâche la porte ; pour changer, x ou +x en ajoute une, -x en retire une, =x les remplace toutes
 task-new--blocker = le numéro d'une tâche qui la bloque ; pour changer, 3 ou +3 en ajoute un, -3 en retire un, =3 les remplace tous
 task-new--link = le numéro d'une tâche liée ; pour changer, 3 ou +3 en ajoute un, -3 en retire un, =3 les remplace tous
 task-new--reason = ce qui la bloque et n'est pas une tâche de cairn
@@ -38,6 +39,7 @@ task-list-example =
 task-list--column = garder seulement les tâches de cette colonne
 task-list--priority = garder seulement les tâches de cette priorité
 task-list--label = garder seulement les tâches qui portent ce label ; a|b pour l'un ou l'autre, -a pour celles qui ne l'ont pas ; nommé deux fois, seulement celles qui remplissent les deux
+task-list--ref = garder seulement la tâche qui porte cette référence ; ado: garde toutes les références de ce préfixe
 task-list--objective = garder seulement les tâches qui servent cet objectif ou l'un de ses sous-objectifs
 task-list--deadline-before = garder seulement les tâches dont l'échéance tombe ce jour ou avant
 task-list--unblocked = garder seulement les tâches que rien n'arrête : aucune tâche ouverte qui les bloque, et aucune raison donnée
@@ -72,6 +74,7 @@ task-edit--desc = ce qu'est la tâche ; ce qui a été fait ou décidé va dans 
 task-edit--column = la colonne où elle est
 task-edit--priority = la priorité qu'elle porte
 task-edit--label = un label qu'elle porte ; pour changer, x ou +x en ajoute un, -x en retire un, =x les remplace tous
+task-edit--ref = une référence à une chose hors de cairn, préfixe:suffixe (ado:74337) ; une seule tâche la porte ; pour changer, x ou +x en ajoute une, -x en retire une, =x les remplace toutes
 task-edit--blocker = le numéro d'une tâche qui la bloque ; pour changer, 3 ou +3 en ajoute un, -3 en retire un, =3 les remplace tous
 task-edit--link = le numéro d'une tâche liée ; pour changer, 3 ou +3 en ajoute un, -3 en retire un, =3 les remplace tous
 task-edit--reason = ce qui la bloque et n'est pas une tâche de cairn

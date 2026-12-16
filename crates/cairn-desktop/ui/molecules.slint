@@ -298,6 +298,10 @@ export component Card inherits Rectangle {
                         vertical-alignment: center;
                     }
                 }
+                if data.reference != "": Tag {
+                    y: (parent.height - 18px) / 2;
+                    pill: { text: data.reference, back: Theme.control, ink: Theme.text };
+                }
                 for l in data.labels: Tag {
                     y: (parent.height - 18px) / 2;
                     pill: l;

@@ -48,6 +48,7 @@ export struct CardData {
     steps: string,
     progress: float,
     labels: [Pill],
+    reference: string,
     more: string,
     facts: [Fact],
     every-label: [Pill],
@@ -177,6 +178,9 @@ export global Form {
     in-out property <string> description;
     in property <bool> focused;
     in property <[Pill]> labels;
+    in property <[string]> refs;
+    in-out property <bool> reffing;
+    in-out property <string> reffed;
     in property <string> labelled;
     in property <string> serves;
     in property <[StepData]> steps;

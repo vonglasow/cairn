@@ -52,10 +52,11 @@ pub struct Form {
     pub fields: Vec<Field>,
 }
 
-const KEYS: [(&str, &str); 7] = [
+const KEYS: [(&str, &str); 8] = [
     ("remind", "reminders"),
     ("desc", "description"),
     ("label", "labels"),
+    ("ref", "refs"),
     ("blocker", "blocked_by"),
     ("objective", "objectives"),
     ("link", "linked"),
@@ -354,13 +355,17 @@ mod tests {
         let a = catalog::find("task.edit").unwrap();
         let task = json!({"number": 4, "title": "Write", "description": "Some", "column": "todo",
             "priority": "high", "labels": ["docs"], "blocked_by": [2], "objectives": [1], "deadline": "",
-            "time_spent": "1h30m", "reason": "the client"});
+            "time_spent": "1h30m", "reason": "the client", "refs": ["ado:74337"]});
         let f = Form::filled(a, Lang::Fr, &task);
         let r = f.request();
         assert_eq!(r.args.get("title"), Some(&Value::Text("Write".into())));
         assert_eq!(r.args.get("desc"), Some(&Value::Text("Some".into())));
         assert_eq!(r.args.get("number"), Some(&Value::Text("4".into())));
         assert_eq!(r.args.get("label"), Some(&Value::List(vec!["docs".into()])));
+        assert_eq!(
+            r.args.get("ref"),
+            Some(&Value::List(vec!["ado:74337".into()]))
+        );
         assert_eq!(r.args.get("blocker"), Some(&Value::List(vec!["2".into()])));
         assert_eq!(r.args.get("deadline"), None);
         assert_eq!(r.args.get("spent"), Some(&Value::Text("1h30m".into())));

@@ -26,6 +26,8 @@ pub struct Card {
     pub priority: String,
     /// Its labels.
     pub labels: Vec<String>,
+    /// Its references to things outside cairn.
+    pub refs: Vec<String>,
     /// The tasks in its way.
     pub blocked_by: Vec<u64>,
     /// Why it is blocked, when no task is.
@@ -82,6 +84,12 @@ impl Card {
             archived: j["archived"] == true,
             priority: text(j, "priority"),
             labels: j["labels"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|l| l.as_str().map(String::from))
+                .collect(),
+            refs: j["refs"]
                 .as_array()
                 .into_iter()
                 .flatten()

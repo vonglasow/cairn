@@ -13,6 +13,7 @@ task-new--desc = what the task is; what was done or decided goes in its notes
 task-new--column = the column it sits in
 task-new--priority = the priority it carries
 task-new--label = a label it carries; when changing, x or +x adds one, -x takes one off, =x replaces them all
+task-new--ref = a reference to a thing outside cairn, prefix:suffix (ado:74337); one task only carries it; when changing, x or +x adds one, -x takes one off, =x replaces them all
 task-new--blocker = the number of a task in its way; when changing, 3 or +3 adds one, -3 takes one away, =3 replaces them all
 task-new--link = the number of a task it is linked to; when changing, 3 or +3 adds one, -3 takes one away, =3 replaces them all
 task-new--reason = what is in its way and is not a task cairn holds
@@ -38,6 +39,7 @@ task-list-example =
 task-list--column = keep only the tasks sitting in this column
 task-list--priority = keep only the tasks carrying this priority
 task-list--label = keep only the tasks carrying this label; a|b for one or the other, -a for the ones without it; named twice, only those that meet both
+task-list--ref = keep only the task carrying this reference; ado: keeps every reference with this prefix
 task-list--objective = keep only the tasks serving this objective or one of its sub-objectives
 task-list--deadline-before = keep only the tasks whose deadline is on or before this day
 task-list--unblocked = keep only the tasks nothing stops: no open task in their way, and no reason said
@@ -72,6 +74,7 @@ task-edit--desc = what the task is; what was done or decided goes in its notes
 task-edit--column = the column it sits in
 task-edit--priority = the priority it carries
 task-edit--label = a label it carries; when changing, x or +x adds one, -x takes one off, =x replaces them all
+task-edit--ref = a reference to a thing outside cairn, prefix:suffix (ado:74337); one task only carries it; when changing, x or +x adds one, -x takes one off, =x replaces them all
 task-edit--blocker = the number of a task in its way; when changing, 3 or +3 adds one, -3 takes one away, =3 replaces them all
 task-edit--link = the number of a task it is linked to; when changing, 3 or +3 adds one, -3 takes one away, =3 replaces them all
 task-edit--reason = what is in its way and is not a task cairn holds

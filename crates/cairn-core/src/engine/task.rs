@@ -43,6 +43,17 @@ pub(super) fn duration(said: &str) -> Result<u64> {
     })
 }
 
+/// A reference as given: prefix:suffix, both there, one word.
+fn reference(v: &str) -> std::result::Result<String, Reason> {
+    let v = v.trim();
+    match v.split_once(':') {
+        Some((p, s)) if !p.is_empty() && !s.is_empty() && !v.contains(char::is_whitespace) => {
+            Ok(v.to_string())
+        }
+        _ => Err(Reason::RefNotValid),
+    }
+}
+
 fn spent(said: &str, current: u64) -> Result<u64> {
     let (sign, rest) = match said.chars().next() {
         Some(s @ ('+' | '-')) => (s, said[1..].trim()),
@@ -171,7 +182,7 @@ impl Tasks {
     }
 }
 
-const FIELDS: [&str; 16] = [
+const FIELDS: [&str; 17] = [
     "steps",
     "title",
     "desc",
@@ -180,6 +191,7 @@ const FIELDS: [&str; 16] = [
     "column",
     "priority",
     "label",
+    "ref",
     "blocker",
     "link",
     "reason",
@@ -327,6 +339,21 @@ pub(super) fn apply(
         }
         let set: BTreeSet<String> = c.apply(&t.labels).into_iter().collect();
         t.labels = set.into_iter().collect();
+    }
+    if let Some(given) = input.list("ref") {
+        let c = SetChange::parse(&given, |_, v| reference(v), Reason::RefsBothWays)
+            .map_err(|r| no(r, ""))?;
+        if at_creation && c.signed() {
+            return Err(no(Reason::RefSignAtCreation, ""));
+        }
+        let set: BTreeSet<String> = c.apply(&t.refs).into_iter().collect();
+        for r in set.iter().filter(|r| !t.refs.contains(r)) {
+            if let Some(other) = tasks.0.iter().find(|o| o.id != t.id && o.refs.contains(r)) {
+                let n = other.number.map(|n| format!("#{n}")).unwrap_or_default();
+                return Err(no(Reason::RefTaken, format!("{r} {n}")));
+            }
+        }
+        t.refs = set.into_iter().collect();
     }
     if let Some(given) = input.list("blocker") {
         let w = Words {
@@ -500,6 +527,9 @@ pub(super) fn shape(tasks: &Tasks, t: &Task) -> J {
         "steps": t.steps.iter().map(|s| json!({"title": s.title, "done": s.done})).collect::<Vec<_>>(),
         "progress": progress,
     });
+    if let (false, Some(o)) = (t.refs.is_empty(), body.as_object_mut()) {
+        o.insert("refs".into(), json!(t.refs));
+    }
     if let (Some(h), Some(o)) = (t.hour, body.as_object_mut()) {
         o.insert("hour".into(), json!(day::write_hour(h)));
     }
@@ -574,6 +604,10 @@ fn sets_of(tasks: &Tasks, from: &Task, to: &Task) -> J {
         .collect();
     if !labels.is_empty() {
         o.insert("labels".into(), json!(labels));
+    }
+    let refs: Vec<&String> = to.refs.iter().filter(|x| !from.refs.contains(x)).collect();
+    if !refs.is_empty() {
+        o.insert("refs".into(), json!(refs));
     }
     if !blockers.is_empty() {
         o.insert("blockers".into(), json!(blockers));

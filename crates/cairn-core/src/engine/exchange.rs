@@ -343,6 +343,7 @@ fn tasks_in(
             r = said(r, "spent", text(t, "time_spent"));
         }
         r = many(r, "label", &words(t, "labels"));
+        r = many(r, "ref", &words(t, "refs"));
         r = many(r, "objective", &mapped(objectives, nums(t, "objectives")));
         let got = run(e, cx, &what, r)?;
         let n = got["number"].as_u64().unwrap_or(0);

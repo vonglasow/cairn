@@ -3386,3 +3386,33 @@ fn a_deadline_carries_an_hour_and_reminders_before_it() {
         (&J::Null, &J::Null)
     );
 }
+
+#[test]
+fn a_task_carries_references_one_task_each() {
+    let mut f = Fixture::new();
+    let made = f.ok(new("Pods restart").list("ref", &["ado:74337", "calharvest:9f2c"]));
+    assert_eq!(made["refs"], json!(["ado:74337", "calharvest:9f2c"]));
+    let edited = f.ok(edit("1").list("ref", &["-calharvest:9f2c", "+jira:ABC-12"]));
+    assert_eq!(edited["refs"], json!(["ado:74337", "jira:ABC-12"]));
+    let cases = [
+        (new("b").list("ref", &["ado:74337"]), Reason::RefTaken),
+        (new("b").list("ref", &["74337"]), Reason::RefNotValid),
+        (new("b").list("ref", &["ado:"]), Reason::RefNotValid),
+        (new("b").list("ref", &["+ado:1"]), Reason::RefSignAtCreation),
+    ];
+    for (r, why) in cases {
+        assert_eq!(f.ask(r), Err(why));
+    }
+    f.ok(new("Other").list("ref", &["ado:5"]));
+    let found = |f: &mut Fixture, r: &str| -> Vec<u64> {
+        f.ok(Request::new("task.list").text("ref", r))["tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|t| t["number"].as_u64())
+            .collect()
+    };
+    assert_eq!(found(&mut f, "ado:74337"), [1]);
+    assert_eq!(found(&mut f, "ado:"), [1, 2]);
+    assert_eq!(found(&mut f, "jira:ABC"), Vec::<u64>::new());
+}
