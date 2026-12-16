@@ -209,13 +209,23 @@ pub fn request_line(r: &Request) -> J {
     json!({"action": r.action, "args": args, "confirmed": r.confirmed})
 }
 
+static DEBUG: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Puts this run in debug mode, as CAIRN_DEBUG=1 would, or takes it out.
+pub fn debug(on: bool) {
+    DEBUG.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// What a surface sends: the request, the workspace it names, and where it asks from.
 pub fn ask_line(r: &Request, workspace: Option<&str>, surface: &str) -> J {
     let cwd = std::env::current_dir().unwrap_or_default();
-    let vars: serde_json::Map<String, J> = ["CAIRN_WORKSPACE", "CAIRN_NOTES", "CAIRN_DEBUG"]
+    let mut vars: serde_json::Map<String, J> = ["CAIRN_WORKSPACE", "CAIRN_NOTES", "CAIRN_DEBUG"]
         .iter()
         .filter_map(|k| Some((k.to_string(), json!(std::env::var(k).ok()?))))
         .collect();
+    if DEBUG.load(std::sync::atomic::Ordering::Relaxed) {
+        vars.insert("CAIRN_DEBUG".into(), json!("1"));
+    }
     json!({
         "ask": request_line(r), "workspace": workspace, "surface": surface,
         "cwd": cwd.display().to_string(), "vars": vars,
@@ -308,6 +318,22 @@ mod tests {
         assert_eq!(
             answer_of(&odd).map_err(|r| r.reason),
             Err(Reason::NodeUnreachable)
+        );
+    }
+
+    #[test]
+    fn a_run_in_debug_mode_says_so_to_the_node() {
+        let r = Request::new("task.list");
+        let off = ask_line(&r, None, "command-line")["vars"]["CAIRN_DEBUG"].clone();
+        debug(true);
+        assert_eq!(
+            ask_line(&r, None, "command-line")["vars"]["CAIRN_DEBUG"],
+            "1"
+        );
+        debug(false);
+        assert_eq!(
+            ask_line(&r, None, "command-line")["vars"]["CAIRN_DEBUG"],
+            off
         );
     }
 

@@ -140,6 +140,7 @@ refusal-config-not-a-workspace = The configuration names no such workspace. cair
 refusal-config-not-a-workspace-store = No workspace folder holds this board file. Name its folder in the configuration by hand.
 refusal-notes-not-moved = The new folder already holds files, so the notes did not move. Empty it, or give another folder.
 refusal-not-there = This is not there. Give a file or folder that is there.
+refusal-no-debug = There is no debug log yet. Run the command again with --debug, then cairn debug report.
 refusal-store-unusable = cairn cannot use the board. cairn backup restore puts back the last backup.
 refusal-already-an-occurrence = The task is already an occurrence of a series. cairn series edit changes the rule of that series.
 refusal-config-nothing-to-fill = No key of the configuration is in this file. Name a file that holds a configuration.

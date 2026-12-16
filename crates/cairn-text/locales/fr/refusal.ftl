@@ -140,6 +140,7 @@ refusal-config-not-a-workspace = La configuration ne nomme pas cet espace de tra
 refusal-config-not-a-workspace-store = Aucun dossier d'espace de travail ne contient ce fichier de tableau. Nommez son dossier dans la configuration à la main.
 refusal-notes-not-moved = Le nouveau dossier contient déjà des fichiers, donc les notes n'ont pas bougé. Videz-le, ou donnez un autre dossier.
 refusal-not-there = Ce n'est pas là. Donnez un fichier ou un dossier qui est là.
+refusal-no-debug = Il n'y a pas encore de journal de débogage. Relancez la commande avec --debug, puis cairn debug report.
 refusal-store-unusable = cairn ne peut pas utiliser le tableau. cairn backup restore remet la dernière sauvegarde.
 refusal-already-an-occurrence = La tâche est déjà une occurrence d'une série. cairn series edit change la règle de cette série.
 refusal-config-nothing-to-fill = Aucune clé de la configuration n'est dans ce fichier. Donnez un fichier qui contient une configuration.

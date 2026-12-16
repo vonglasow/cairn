@@ -72,7 +72,7 @@ pub fn write(dir: &Path, run: &str, text: &str) -> Result<(), Refusal> {
 /// Packs every log kept and a header into one archive in a folder.
 pub fn report(dir: &Path, to: &Path, at: &str, header: &str) -> Result<PathBuf, Refusal> {
     if !dir.is_dir() {
-        return Err(Refusal::new(Reason::NotThere, dir.display().to_string()));
+        return Err(Refusal::new(Reason::NoDebug, dir.display().to_string()));
     }
     let made = to.join(format!("cairn-debug-{at}.tar.gz"));
     let file = fs::File::create(&made).map_err(failed(&made))?;
@@ -158,7 +158,7 @@ mod tests {
         assert!(names.contains(&"header.txt".to_string()));
         assert_eq!(
             report(&dir.join("none"), &dir, "x", "").unwrap_err().reason,
-            Reason::NotThere
+            Reason::NoDebug
         );
     }
 }

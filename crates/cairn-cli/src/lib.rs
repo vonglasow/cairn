@@ -144,6 +144,13 @@ fn command() -> Command {
                 .long("workspace")
                 .global(true)
                 .help(words("cairn--workspace")),
+        )
+        .arg(
+            Arg::new("debug")
+                .long("debug")
+                .global(true)
+                .action(ArgAction::SetTrue)
+                .help(words("cairn--debug")),
         );
     let mut groups: Vec<&str> = ACTIONS
         .iter()
@@ -558,6 +565,7 @@ pub fn run(parts: &Parts) -> ExitCode {
         Err(e) => e.exit(),
     };
     let as_json = m.get_flag("json");
+    cairn_ipc::debug(m.get_flag("debug"));
     let workspace = m.get_one::<String>("workspace").map(String::as_str);
     let Some((group, gm)) = m.subcommand() else {
         return ExitCode::from(2);

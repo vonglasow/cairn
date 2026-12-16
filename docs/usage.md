@@ -135,12 +135,15 @@ refused  no-such-task: 99
 
 ## Reporting a bug
 
-Run cairn again with `CAIRN_DEBUG=1` in front of the command, do the one thing
-that goes wrong, then `cairn debug report`, and attach the archive it writes
-to an [issue](https://github.com/vonglasow/cairn/issues). None of the text you
-typed is in it.
+1. Run the command that goes wrong again with `--debug`:
+   `cairn --debug task edit 4 --done`. For the window: `cairn --debug gui`.
+2. Run `cairn debug report`.
+3. Attach the archive it writes to an
+   [issue](https://github.com/vonglasow/cairn/issues). None of the text you
+   typed is in it.
 
-`CAIRN_DEBUG=1` writes one line for each command: the action, each argument
+`--debug`, or `CAIRN_DEBUG=1` for every run of a shell, writes one line for
+each command: the action, each argument
 a text only by its length, and what was answered. `cairn debug report` packs
 these lines, the last twenty runs of the node, into a `.tar.gz` in the current
 folder.

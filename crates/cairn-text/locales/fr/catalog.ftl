@@ -795,6 +795,7 @@ completion-example =
     cairn completion zsh > ~/.zfunc/_cairn
 completion--shell = le shell
 cairn--json = répondre en JSON, sur la sortie standard, refus compris
+cairn--debug = écrire ce que demande cette exécution dans le journal de débogage, pour cairn debug report
 mcp-instructions = La description d'une tâche dit ce qu'est la tâche ; ce qui a été fait ou décidé dessus va dans ses notes, jamais dans sa description. Ses notes sont le dossier que task_show nomme comme son contexte : une entrée datée, YYYY-MM-DD-<subject>.md, pour chaque travail, et summary.md, réécrit en entier, pour où en est la tâche.
 group-mcp = Répondre à un agent par MCP
 group-agent = Lister les sessions Claude en cours, leur répondre, les lier à une tâche et en lancer une

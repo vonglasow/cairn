@@ -83,6 +83,25 @@ mod node {
         let status: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
         assert_eq!(status["socket"], socket);
         assert!(holds(home.path(), &format!("{socket}.lock")));
+        let to = home.path().display().to_string();
+        let report = |node: &std::path::Path| {
+            let out = cairn(
+                &["--json", "debug", "report", "--to", &to],
+                &socket,
+                node,
+                home.path(),
+            );
+            serde_json::from_slice::<serde_json::Value>(&out.stdout).unwrap()
+        };
+        assert_eq!(report(&node)["reason"], "no-debug");
+        let out = cairn(&["--debug", "task", "list"], &socket, &node, home.path());
+        assert!(out.status.success());
+        assert!(
+            report(&node)["report"]
+                .as_str()
+                .unwrap()
+                .ends_with(".tar.gz")
+        );
         let out = cairn(&["node", "stop"], &socket, &node, home.path());
         assert_eq!(String::from_utf8(out.stdout).unwrap(), "stopped  yes\n");
     }

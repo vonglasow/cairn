@@ -100,4 +100,4 @@ for an agent and on these pages.
 | **MCP server** | what lets an agent work on the board: `cairn mcp serve` |
 | **plugin** | the Claude Code plugin that ties a session to a task |
 | **device file** | `device.toml`, the workspaces this device knows and the default one |
-| **debug mode** | `CAIRN_DEBUG=1`: cairn writes one line for each command, which `cairn debug report` packs |
+| **debug mode** | `--debug` or `CAIRN_DEBUG=1`: cairn writes one line for each command, which `cairn debug report` packs |

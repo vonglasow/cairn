@@ -212,6 +212,7 @@ reasons! {
     ConfigNotAWorkspaceStore = "config-not-a-workspace-store" => Refused,
     NotesNotMoved = "notes-not-moved" => Refused,
     NotThere = "not-there" => Refused,
+    NoDebug = "no-debug" => Refused,
     StoreUnusable = "store-unusable" => Unreachable,
     AlreadyAnOccurrence = "already-an-occurrence" => Refused,
     ConfigNothingToFill = "config-nothing-to-fill" => Refused,
@@ -352,7 +353,7 @@ mod tests {
 
     #[test]
     fn every_reason_is_counted() {
-        assert_eq!(Reason::ALL.len(), 197);
+        assert_eq!(Reason::ALL.len(), 198);
         assert_eq!(Reason::NotThere.to_string(), "not-there");
     }
 }
