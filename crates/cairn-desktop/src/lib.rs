@@ -73,6 +73,7 @@ struct Node {
     socket: String,
     bin: Option<std::path::PathBuf>,
     workspace: Option<String>,
+    shown: Vec<String>,
 }
 
 impl Node {
@@ -95,7 +96,11 @@ impl Node {
         let Some(line) = self.line.as_mut() else {
             return Err(Refusal::new(Reason::NodeUnreachable, ""));
         };
-        let said = line.ask(&ask_line(r, self.workspace.as_deref(), "desktop"));
+        let mut msg = ask_line(r, self.workspace.as_deref(), "desktop");
+        if !self.shown.is_empty() {
+            msg["shown"] = std::mem::take(&mut self.shown).into();
+        }
+        let said = line.ask(&msg);
         if said.is_err() {
             self.line = None;
         }
@@ -901,6 +906,7 @@ impl Windows {
             socket: self.socket.clone(),
             bin: self.bin.clone(),
             workspace,
+            shown: vec![],
         }
     }
 
@@ -1403,11 +1409,28 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
             }
         }
     });
+    let turning = Rc::new(RefCell::new(None));
     ui.on_turned({
-        let (held, refresh) = (held.clone(), refresh.clone());
+        let (held, refresh, turning) = (held.clone(), refresh.clone(), turning.clone());
         move |p| {
+            let start = std::time::Instant::now();
             held.borrow_mut().screen.turn(&p);
             refresh();
+            *turning.borrow_mut() = Some((p.to_string(), start, start.elapsed()));
+        }
+    });
+    let _ = ui.window().set_rendering_notifier({
+        let node = node.clone();
+        move |state, _| {
+            if !matches!(state, slint::RenderingState::AfterRendering) {
+                return;
+            }
+            let Some((page, start, loaded)) = turning.borrow_mut().take() else {
+                return;
+            };
+            if let Ok(mut n) = node.try_borrow_mut() {
+                n.shown.push(turned(&page, loaded, start.elapsed()));
+            }
         }
     });
     ui.on_overlaid({
@@ -1509,6 +1532,15 @@ fn windowed(workspace: Option<String>) -> Result<(), slint::PlatformError> {
     slint::run_event_loop()
 }
 
+/// The debug line of a page turn: how long it took to load from the node and to be drawn.
+fn turned(page: &str, loaded: Duration, drawn: Duration) -> String {
+    format!(
+        "turn {page} loaded {}ms drawn {}ms",
+        loaded.as_millis(),
+        drawn.as_millis()
+    )
+}
+
 /// What a git line says: the commits ahead, the changes, and its state, `changed`, `clean` or `gone`; the texts under the prefix.
 pub(crate) fn git_words(g: &cairn_view::card::Git, prefix: &str) -> (String, String, String) {
     let n = |k: u64| k.to_string();
@@ -1583,6 +1615,15 @@ mod tests {
     };
     use slint::platform::{Platform, WindowAdapter, WindowEvent};
     use slint::{PhysicalSize, PlatformError};
+
+    #[test]
+    fn a_page_turn_says_how_long_it_took_to_load_and_to_draw() {
+        let ms = Duration::from_millis;
+        assert_eq!(
+            turned("time", ms(40), ms(55)),
+            "turn time loaded 40ms drawn 55ms"
+        );
+    }
 
     #[test]
     fn the_window_wears_the_logo() {
@@ -2448,6 +2489,7 @@ mod tests {
                 socket: "cairn-none.sock".into(),
                 bin: Some("/nonexistent".into()),
                 workspace: None,
+                shown: vec![],
             })),
             &colours,
         );

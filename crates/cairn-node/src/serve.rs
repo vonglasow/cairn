@@ -98,6 +98,7 @@ impl Node {
 
     /// Answers one message; true when the node is to stop.
     pub fn answer(&mut self, msg: &J) -> (J, bool) {
+        let started = std::time::Instant::now();
         let asked = request_of(&msg["ask"]);
         let (req, wrong) = match cairn_core::input::filter::expand(&asked) {
             Ok(r) => (r, None),
@@ -129,10 +130,19 @@ impl Node {
             .is_some_and(|d| !d.is_empty() && d != "0");
         if on {
             let surface = msg["surface"].as_str().unwrap_or("command-line");
-            let said = debug::line(
-                &local("%Y%m%d-%H%M%S"),
+            let at = local("%Y%m%d-%H%M%S%.3f");
+            let mut said: String = msg["shown"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|s| s.as_str())
+                .map(|s| debug::shown(&at, surface, s))
+                .collect();
+            said += &debug::line(
+                &at,
                 &req,
                 surface,
+                started.elapsed().as_millis(),
                 got.as_ref().map(|(s, _)| *s),
             );
             let _ = debug::write(&self.debug_dir(), &self.run, &said);
@@ -2685,6 +2695,31 @@ mod tests {
         assert_ne!(group(&laptop), group(&phone));
         slate.net.as_ref().unwrap().sync_now();
         assert_eq!(group(&laptop), group(&slate));
+    }
+
+    #[test]
+    fn debug_mode_writes_what_a_surface_measured_before_its_request() {
+        let data_kept = tempfile::tempdir().unwrap();
+        let data = data_kept.path().to_path_buf();
+        let env = Env {
+            vars: HashMap::from([("HOME".to_string(), data.display().to_string())]),
+            data: data.clone(),
+        };
+        let mut node = Node::new(env, "s");
+        let msg = json!({"ask": {"action": "task.list", "args": {}}, "cwd": "/",
+            "workspace": data.join("w").display().to_string(), "surface": "desktop",
+            "vars": {"CAIRN_DEBUG": "1"}, "shown": ["turn time loaded 4ms drawn 9ms"]});
+        node.answer(&msg);
+        let dir = data.join("cairn").join("debug");
+        let log = fs::read_dir(&dir).unwrap().next().unwrap().unwrap().path();
+        let lines: Vec<String> = fs::read_to_string(log)
+            .unwrap()
+            .lines()
+            .map(|l| l.split_once(' ').unwrap().1.to_string())
+            .collect();
+        assert_eq!(lines[0], "desktop turn time loaded 4ms drawn 9ms");
+        assert!(lines[1].starts_with("desktop task.list → "), "{}", lines[1]);
+        assert!(lines[1].ends_with("ms"), "{}", lines[1]);
     }
 
     #[test]

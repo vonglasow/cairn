@@ -143,7 +143,9 @@ refused  no-such-task: 99
    typed is in it.
 
 `--debug`, or `CAIRN_DEBUG=1` for every run of a shell, writes one line for
-each command: the action, each argument
-a text only by its length, and what was answered. `cairn debug report` packs
+each command: the time to the millisecond, the action, each argument
+a text only by its length, what was answered and how long the node took.
+In the window, each page turn also writes a line: the page, the time to
+load it and the time until it shows. `cairn debug report` packs
 these lines, the last twenty runs of the node, into a `.tar.gz` in the current
 folder.

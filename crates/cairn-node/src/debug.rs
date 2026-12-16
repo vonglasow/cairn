@@ -18,8 +18,8 @@ fn kept(arg: &str, action: &str, v: &str) -> bool {
 }
 
 /// The line written for a request: its action and arguments, a typed text
-/// said only by its length, and what was answered.
-pub fn line(at: &str, r: &Request, surface: &str, got: Result<&str, &Refusal>) -> String {
+/// said only by its length, what was answered and in how many milliseconds.
+pub fn line(at: &str, r: &Request, surface: &str, ms: u128, got: Result<&str, &Refusal>) -> String {
     let mut out = format!("{at} {surface} {}", r.action);
     for (k, v) in &r.args {
         let said = match v {
@@ -31,9 +31,14 @@ pub fn line(at: &str, r: &Request, surface: &str, got: Result<&str, &Refusal>) -
         out += &format!(" {k}={said}");
     }
     match got {
-        Ok(shape) => out + &format!(" → {shape}\n"),
-        Err(r) => out + &format!(" → refused {}\n", r.reason.as_str()),
+        Ok(shape) => out + &format!(" → {shape} {ms}ms\n"),
+        Err(r) => out + &format!(" → refused {} {ms}ms\n", r.reason.as_str()),
     }
+}
+
+/// The line written for what a surface measured, on one line.
+pub fn shown(at: &str, surface: &str, said: &str) -> String {
+    format!("{at} {surface} {}\n", said.replace('\n', " "))
 }
 
 fn failed(at: &Path) -> impl Fn(std::io::Error) -> Refusal + '_ {
@@ -113,21 +118,26 @@ mod tests {
             .text("priority", "high")
             .list("label", &["private-label"])
             .text("number", "12");
-        let line = line("20261118-101500", &r, "command-line", Ok("Task"));
+        let line = line("20261118-101500.250", &r, "command-line", 12, Ok("Task"));
         assert_eq!(
             line,
-            "20261118-101500 command-line task.new label=‹1› number=12 priority=high title=‹11› → Task\n"
+            "20261118-101500.250 command-line task.new label=‹1› number=12 priority=high title=‹11› → Task 12ms\n"
         );
         let refused = Refusal::new(Reason::NoSuchTask, "Secret plan");
         let line = super::line(
             "20261118-101501",
             &Request::new("task.show"),
             "agent",
+            0,
             Err(&refused),
         );
         assert_eq!(
             line,
-            "20261118-101501 agent task.show → refused no-such-task\n"
+            "20261118-101501 agent task.show → refused no-such-task 0ms\n"
+        );
+        assert_eq!(
+            shown("20261118-101502.004", "desktop", "turn time\nloaded 40ms"),
+            "20261118-101502.004 desktop turn time loaded 40ms\n"
         );
     }
 
