@@ -1441,6 +1441,8 @@ impl Node {
             }
             "agent.terminals" => Ok(("Terminals", json!({"terminals": m.terminals()}))),
             "agent.report" => {
+                let named = a::session_named(id);
+                let id = named.as_str();
                 let seq = req_text(req, "seq").parse::<u64>().ok();
                 let kept = self.reports.get(id).map(|r| r.seq);
                 let fresh = seq.is_none_or(|n| a::newer(kept.flatten(), n));

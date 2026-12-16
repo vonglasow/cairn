@@ -165,6 +165,14 @@ pub fn state_shown(state: &str, silent: bool, ended_ms_ago: Option<u64>) -> Opti
     }
 }
 
+/// The session a report names: its id, or the session_id of the JSON a hook of Codex, Gemini CLI or Claude Code reads.
+pub fn session_named(given: &str) -> String {
+    serde_json::from_str::<J>(given)
+        .ok()
+        .and_then(|j| j["session_id"].as_str().map(String::from))
+        .unwrap_or_else(|| given.to_string())
+}
+
 /// Whether a report with this seq replaces the one kept: only a later one does.
 pub fn newer(kept: Option<u64>, seq: u64) -> bool {
     kept.is_none_or(|k| seq > k)
@@ -768,6 +776,14 @@ mod tests {
             ],
             [true, true, false, false]
         );
+    }
+
+    #[test]
+    fn a_hook_s_input_names_its_session() {
+        let hook = r#"{"session_id": "019a-codex", "cwd": "/w", "hook_event_name": "Stop"}"#;
+        assert_eq!(session_named(hook), "019a-codex");
+        assert_eq!(session_named("a3f9c1"), "a3f9c1");
+        assert_eq!(session_named("{not json"), "{not json");
     }
 
     #[test]

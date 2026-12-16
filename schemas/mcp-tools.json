@@ -3450,7 +3450,7 @@
           "type": "integer"
         },
         "session": {
-          "description": "the session, by the id its agent gives it",
+          "description": "the session, by the id its agent gives it; - reads the session_id of the JSON a hook gets on standard input",
           "type": "string"
         },
         "state": {
