@@ -221,7 +221,7 @@ export component Card inherits Rectangle {
             spacing: 5px;
             HorizontalLayout {
                 spacing: 8px;
-                height: stalled || data.rule != "" ? 18px : 36px;
+                height: stalled || data.rule != "" || data.when != "" ? 18px : 36px;
                 Text {
                     text: posed.typed ? posed.title : data.title;
                     color: Theme.text;
@@ -242,6 +242,27 @@ export component Card inherits Rectangle {
                     background: Theme.accent;
                     drop-shadow-blur: 6px;
                     drop-shadow-color: Theme.glow;
+                }
+            }
+            if data.when != "": HorizontalLayout {
+                spacing: 6px;
+                height: 18px;
+                Path {
+                    y: 3px;
+                    width: 12px;
+                    height: 12px;
+                    viewbox-width: 12;
+                    viewbox-height: 12;
+                    stroke: Theme.low;
+                    stroke-width: 1.3px;
+                    commands: "M11 6A5 5 0 1 1 1 6A5 5 0 1 1 11 6Z M6 3.2V6l1.8 1.2";
+                }
+                Text {
+                    text: data.when;
+                    font-size: 12px;
+                    color: Theme.low;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
                 }
             }
             if data.rule != "": Text {

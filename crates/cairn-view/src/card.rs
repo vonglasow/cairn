@@ -1,5 +1,6 @@
 //! A task as a card shows it, and the columns of the board it is dealt into.
 
+use cairn_core::input::day::Day;
 pub use cairn_text::Lang;
 use serde_json::Value as J;
 
@@ -28,6 +29,8 @@ pub struct Card {
     pub labels: Vec<String>,
     /// Its references to things outside cairn.
     pub refs: Vec<String>,
+    /// The day and hour of an occurrence with an hour: `Fri 18 Dec · 10:30`.
+    pub when: String,
     /// The tasks in its way.
     pub blocked_by: Vec<u64>,
     /// Why it is blocked, when no task is.
@@ -74,6 +77,19 @@ fn numbers(j: &J, k: &str) -> Vec<u64> {
         .collect()
 }
 
+/// The day and hour of an occurrence with an hour, the year left out; nothing otherwise.
+fn when(j: &J) -> String {
+    let day = j["deadline"].as_str().and_then(Day::parse);
+    match (j["series"].as_u64().unwrap_or(0), day, j["hour"].as_str()) {
+        (1.., Some(d), Some(h)) => {
+            let long = d.long();
+            let day = long.rsplit_once(' ').map_or(long.as_str(), |(d, _)| d);
+            format!("{day} · {h}")
+        }
+        _ => String::new(),
+    }
+}
+
 impl Card {
     /// A card from a task as the node answers it, in a listing or shown.
     pub fn of(j: &J) -> Card {
@@ -89,6 +105,7 @@ impl Card {
                 .flatten()
                 .filter_map(|l| l.as_str().map(String::from))
                 .collect(),
+            when: when(j),
             refs: j["refs"]
                 .as_array()
                 .into_iter()
@@ -463,6 +480,22 @@ mod tests {
                 ("age", "in blocked for 0 d".to_string()),
             ]
         );
+    }
+
+    #[test]
+    fn an_occurrence_with_an_hour_says_its_day_and_hour() {
+        let cases = [
+            (
+                json!({"series": 2, "deadline": "2026-12-18", "hour": "10:30"}),
+                "Fri 18 Dec · 10:30",
+            ),
+            (json!({"series": 2, "deadline": "2026-12-18"}), ""),
+            (json!({"deadline": "2026-12-18", "hour": "10:30"}), ""),
+            (json!({"series": 2, "hour": "10:30"}), ""),
+        ];
+        for (j, said) in cases {
+            assert_eq!(Card::of(&j).when, said, "{j}");
+        }
     }
 
     #[test]

@@ -18,7 +18,8 @@ line or from an agent show by themselves.
   band holds three lanes: blocked, watching, paused.
 - **Card**: number, title, priority stripe, deadline, time against estimate,
   steps, labels, objective. `≡` means a description. `⊳2` means two tasks
-  wait on it. `↻n` opens its series.
+  wait on it. `↻n` opens its series. An occurrence with an hour shows its
+  day and hour under the title: `Fri 18 Dec · 10:30`.
 - **Tip**: keep the pointer on a card, or push <kbd>i</kbd>, to see all its
   facts.
 - **Focus**: tasks in focus come first in current, with a glowing dot.

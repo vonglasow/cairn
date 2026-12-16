@@ -46,6 +46,9 @@ day      Mon 9 Nov 10:30
 then     Tue 10 Nov · Wed 11 Nov · Thu 12 Nov
 ```
 
+A rule with an hour gives the hour to each occurrence. Its card in the
+window shows the day and the hour under the title.
+
 ## The rule, in plain words
 
 | written | read |

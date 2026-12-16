@@ -671,6 +671,9 @@ pub(super) fn new(e: &mut Engine, input: &In, cx: &mut Context) -> Result<Answer
         if !input.named("deadline") {
             t.deadline = Some(b.day);
         }
+        if !input.named("hour") {
+            t.hour = day::hour(b.rule.at()).or(t.hour);
+        }
         if !input.named("column") {
             enter(&tasks, &mut t, Column::Todo, false, cx.now_ms)?;
         }
@@ -744,6 +747,9 @@ pub(super) fn edit(e: &mut Engine, input: &In, cx: &mut Context) -> Result<Answe
         apply(e, &tasks, &mut t, input, cx, false)?;
         if let (Some(b), None) = (&begun, t.deadline) {
             t.deadline = Some(b.day);
+        }
+        if let (Some(b), None) = (&begun, t.hour) {
+            t.hour = day::hour(b.rule.at());
         }
         tasks.put(&t);
         changed.push((was, t, begun));

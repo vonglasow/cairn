@@ -3416,3 +3416,14 @@ fn a_task_carries_references_one_task_each() {
     assert_eq!(found(&mut f, "ado:"), [1, 2]);
     assert_eq!(found(&mut f, "jira:ABC"), Vec::<u64>::new());
 }
+
+#[test]
+fn an_occurrence_takes_the_hour_of_its_rule() {
+    let mut f = series_on();
+    f.ok(every("Stand-up", "every day 10:30"));
+    assert_eq!(show(&mut f, "1")["hour"], "10:30");
+    f.ok(done("1"));
+    assert_eq!(show(&mut f, "2")["hour"], "10:30");
+    f.ok(every("Review", "every day"));
+    assert_eq!(show(&mut f, "3")["hour"], J::Null);
+}

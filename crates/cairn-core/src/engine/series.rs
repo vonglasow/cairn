@@ -447,6 +447,7 @@ fn occur(e: &mut Engine, cx: &Context, one: &One, on: Day, through: &str) -> Res
             .cloned()
             .collect(),
         deadline: Some(on),
+        hour: crate::input::day::hour(one.rule.at()),
         estimate: s.estimate,
         objectives: s.objectives.clone(),
         steps: s
@@ -647,7 +648,7 @@ fn from_of(input: &In, cx: &Context) -> Result<Day> {
 
 /// A series about to begin: its rule, the day it counts from, and its first day.
 pub(super) struct Begun {
-    rule: Rule,
+    pub(super) rule: Rule,
     from: Day,
     /// Its first day.
     pub(super) day: Day,
