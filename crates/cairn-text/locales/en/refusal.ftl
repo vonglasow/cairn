@@ -145,6 +145,7 @@ refusal-ref-not-valid = A reference is prefix:suffix, in one word: ado:74337. Gi
 refusal-ref-taken = Another task carries this reference. A reference names one task only: take it off the other task first.
 refusal-ref-sign-at-creation = A reference is added or removed only when a task changes. Give the references without a sign.
 refusal-refs-both-ways = The references are replaced or changed, not both. Do one of the two.
+refusal-filter-not-understood = The filter names a key this list does not know, or a key that cannot be said so. Use the keys this list names, as key:value, -key:value or a key alone.
 refusal-store-unusable = cairn cannot use the board. cairn backup restore puts back the last backup.
 refusal-already-an-occurrence = The task is already an occurrence of a series. cairn series edit changes the rule of that series.
 refusal-config-nothing-to-fill = No key of the configuration is in this file. Name a file that holds a configuration.

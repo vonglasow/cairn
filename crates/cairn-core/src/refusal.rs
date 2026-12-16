@@ -217,6 +217,7 @@ reasons! {
     RefTaken = "ref-taken" => Refused,
     RefSignAtCreation = "ref-sign-at-creation" => Refused,
     RefsBothWays = "refs-both-ways" => Refused,
+    FilterNotUnderstood = "filter-not-understood" => Usage,
     StoreUnusable = "store-unusable" => Unreachable,
     AlreadyAnOccurrence = "already-an-occurrence" => Refused,
     ConfigNothingToFill = "config-nothing-to-fill" => Refused,
@@ -357,7 +358,7 @@ mod tests {
 
     #[test]
     fn every_reason_is_counted() {
-        assert_eq!(Reason::ALL.len(), 202);
+        assert_eq!(Reason::ALL.len(), 203);
         assert_eq!(Reason::NotThere.to_string(), "not-there");
     }
 }

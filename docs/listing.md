@@ -30,6 +30,38 @@ column first, then the place you set.
 - A task with no deadline is not "due before" anything.
 - A number no task carries is said under `unknown` in JSON.
 
+## One filter expression
+
+Every list command takes `--filter` with one expression. The syntax is the
+same for each list. The keys are the options of the command.
+
+```sh
+cairn task list --filter "column:todo label:core -label:wip"
+cairn task list --filter "label:core|sync due:2026-12-18 unblocked"
+cairn task list --filter 'objective:=9 "sync tests" #12'
+cairn objective list --filter "state:open priority:high"
+```
+
+| You write | It keeps |
+|---|---|
+| `key:value` | what has this value |
+| `-key:value` | what has not this value |
+| `key:a\|b` | what has a or b |
+| `key` alone | a flag: `focus`, `unblocked`, `archived` |
+| `-focus` | the tasks not in focus |
+| `objective:=9` | objective 9 itself, not its sub-objectives |
+| `#12` | task 12 |
+| a word, `"two words"` | the tasks that say it |
+
+- `due` is the last day of a deadline. `blocked-by` is the blocker.
+- A key the list does not know is refused: `filter-not-understood`. The
+  refusal names the keys the list knows.
+- `--filter` and the options combine: all must hold.
+- Over MCP, `filter` is one argument with the same expression.
+- In the window, the search takes the same expression. While you type, the
+  search proposes the keys, and the values of `column`, `priority` and
+  `label`. Choose one with **↑↓** and **⏎**, or click it.
+
 ## What was archived
 
 Archiving takes a task off the board without deleting it: it keeps its column,

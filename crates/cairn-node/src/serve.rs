@@ -98,23 +98,31 @@ impl Node {
 
     /// Answers one message; true when the node is to stop.
     pub fn answer(&mut self, msg: &J) -> (J, bool) {
-        let req = request_of(&msg["ask"]);
+        let asked = request_of(&msg["ask"]);
+        let (req, wrong) = match cairn_core::input::filter::expand(&asked) {
+            Ok(r) => (r, None),
+            Err(no) => (asked, Some(no)),
+        };
         let mut stop = req.action == "node.stop";
-        let got = match req.action.as_str() {
-            "upgrade" => self.upgrade(),
-            "node.status" => Ok(("NodeStatus", self.status())),
-            "node.stop" => Ok(("NodeStopped", json!({"stopped": true}))),
-            "sync.show" => self.sync_state(),
-            a if a.starts_with("recovery.") => self.recovery(&req),
-            "plugin.show" | "plugin.write" => self.plugin(&req),
-            "debug.report" => self.report(msg, &req),
-            "workspace.settle" => self.settle(msg, &req),
-            "workspace.rename" => self.rename(&req),
-            "workspace.check" => self.board(msg, req.clone()),
-            a if a.starts_with("workspace.") => self.workspace(msg, &req),
-            a if a.starts_with("agent.") => self.agent(msg, &req),
-            a if a.starts_with("device.") => self.device(&req),
-            _ => self.board(msg, req.clone()),
+        let got = if let Some(no) = wrong {
+            Err(no)
+        } else {
+            match req.action.as_str() {
+                "upgrade" => self.upgrade(),
+                "node.status" => Ok(("NodeStatus", self.status())),
+                "node.stop" => Ok(("NodeStopped", json!({"stopped": true}))),
+                "sync.show" => self.sync_state(),
+                a if a.starts_with("recovery.") => self.recovery(&req),
+                "plugin.show" | "plugin.write" => self.plugin(&req),
+                "debug.report" => self.report(msg, &req),
+                "workspace.settle" => self.settle(msg, &req),
+                "workspace.rename" => self.rename(&req),
+                "workspace.check" => self.board(msg, req.clone()),
+                a if a.starts_with("workspace.") => self.workspace(msg, &req),
+                a if a.starts_with("agent.") => self.agent(msg, &req),
+                a if a.starts_with("device.") => self.device(&req),
+                _ => self.board(msg, req.clone()),
+            }
         };
         let on = msg["vars"]["CAIRN_DEBUG"]
             .as_str()

@@ -145,6 +145,7 @@ refusal-ref-not-valid = Une référence est préfixe:suffixe, en un mot : ado:74
 refusal-ref-taken = Une autre tâche porte cette référence. Une référence nomme une seule tâche : retirez-la d'abord de l'autre tâche.
 refusal-ref-sign-at-creation = Une référence est ajoutée ou retirée seulement quand une tâche change. Donnez les références sans signe.
 refusal-refs-both-ways = Les références sont remplacées ou modifiées, pas les deux. Faites l'un des deux.
+refusal-filter-not-understood = Le filtre nomme une clé que cette liste ne connaît pas, ou une clé qui ne se dit pas ainsi. Utilisez les clés que cette liste nomme, en clé:valeur, -clé:valeur ou une clé seule.
 refusal-store-unusable = cairn ne peut pas utiliser le tableau. cairn backup restore remet la dernière sauvegarde.
 refusal-already-an-occurrence = La tâche est déjà une occurrence d'une série. cairn series edit change la règle de cette série.
 refusal-config-nothing-to-fill = Aucune clé de la configuration n'est dans ce fichier. Donnez un fichier qui contient une configuration.

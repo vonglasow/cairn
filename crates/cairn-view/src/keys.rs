@@ -2,6 +2,7 @@
 
 use crate::card::{COLUMNS, Card, STALLED};
 use crate::screen::Screen;
+use cairn_core::input::filter;
 pub use cairn_text::Lang;
 
 /// One key of the map: the chords that press it, what it does, and where it is listed.
@@ -290,6 +291,59 @@ fn every_column() -> Vec<&'static str> {
     [&COLUMNS[..3], STALLED.as_slice(), &COLUMNS[3..]].concat()
 }
 
+/// The filter keys, or a key's values, that complete the last word of a search.
+fn completions(typed: &str, cards: &[Card]) -> Vec<Row> {
+    let (before, last) = typed.rsplit_once(' ').unwrap_or(("", typed));
+    let before = if before.is_empty() {
+        String::new()
+    } else {
+        format!("{before} ")
+    };
+    let row = |done: String| Row {
+        group: "search",
+        said: done.trim_end().to_string(),
+        caps: "",
+        does: format!("complete:{before}{done}"),
+    };
+    let Some((key, part)) = last.split_once(':') else {
+        if last.len() < 2 {
+            return vec![];
+        }
+        return filter::keys("task.list")
+            .into_iter()
+            .filter(|(k, _)| k.starts_with(last) && *k != last)
+            .map(|(k, flag)| {
+                row(if flag {
+                    format!("{k} ")
+                } else {
+                    format!("{k}:")
+                })
+            })
+            .collect();
+    };
+    let labels: Vec<&str> = cards
+        .iter()
+        .flat_map(|c| c.labels.iter().map(String::as_str))
+        .collect();
+    let values: Vec<&str> = match key {
+        "column" => every_column(),
+        "priority" => vec!["low", "normal", "high", "critical"],
+        "label" => labels,
+        _ => vec![],
+    };
+    let mut seen = vec![];
+    values
+        .into_iter()
+        .filter(|v| v.starts_with(part) && *v != part)
+        .filter(|v| {
+            let new = !seen.contains(v);
+            seen.push(v);
+            new
+        })
+        .map(|v| row(format!("{key}:{v} ")))
+        .collect()
+}
+
 /// The value a waiting action takes at once: the one row whose words start with what is typed.
 pub fn at_once(waiting: Waiting, typed: &str, rows: &[Row]) -> Option<String> {
     let typed = typed.trim().to_lowercase();
@@ -396,6 +450,9 @@ pub fn palette(
             caps: "",
             does: format!("open:{}", c.number),
         });
+    }
+    if waiting == Waiting::Search && !typed.ends_with(' ') {
+        rows.extend(completions(typed, cards));
     }
     if waiting == Waiting::Search && !words.is_empty() {
         rows.push(Row {
@@ -764,6 +821,16 @@ mod tests {
         assert_eq!(does("87", Waiting::Search, None), ["open:87", "search:87"]);
         assert_eq!(does("#87", Waiting::Search, None)[0], "open:87");
         assert!(does("", Waiting::Search, None).is_empty());
+        assert_eq!(does("col", Waiting::Search, None)[0], "complete:column:");
+        assert_eq!(
+            does("pack du", Waiting::Search, None)[0],
+            "complete:pack due:"
+        );
+        assert_eq!(does("foc", Waiting::Search, None)[0], "complete:focus ");
+        assert_eq!(
+            does("column:pa", Waiting::Search, None)[0],
+            "complete:column:paused "
+        );
         assert_eq!(does("pa", Waiting::Column, Some(32)), ["move:paused"]);
         assert_eq!(does("hi", Waiting::Priority, Some(32)), ["priority:high"]);
         assert_eq!(

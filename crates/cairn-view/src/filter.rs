@@ -57,10 +57,9 @@ impl Filters {
 
     /// The request that lists what they keep.
     pub fn request(&self) -> Request {
-        let words: Vec<&str> = self.search.split_whitespace().collect();
-        let r = match words.is_empty() {
-            true => Request::new("task.list"),
-            false => Request::new("task.search").list("named", &words),
+        let r = match self.search.trim() {
+            "" => Request::new("task.list"),
+            s => Request::new("task.list").text("filter", s),
         };
         self.narrow(r)
     }
@@ -476,17 +475,17 @@ mod tests {
     fn words_search_and_filters_narrow_the_listing() {
         let mut f = Filters::default();
         assert_eq!(f.request().action, "task.list");
-        f.search = "  pack  spec ".into();
+        f.search = "  pack  spec column:todo ".into();
         f.toggle("label", "core");
         f.toggle("priority", "high");
         f.toggle("unblocked", "");
         let r = f.request();
-        assert_eq!(r.action, "task.search");
+        assert_eq!(r.action, "task.list");
         assert_eq!(
             args(&r),
             pairs(&[
+                ("filter", "pack  spec column:todo"),
                 ("label", "core"),
-                ("named", "pack,spec"),
                 ("priority", "high"),
                 ("unblocked", "true")
             ])

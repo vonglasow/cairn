@@ -66,6 +66,9 @@ impl Narrowing {
             }
         }
         n.refs = input.text("ref").map(String::from);
+        if let Some(words) = input.list("search") {
+            n.words = words.into_iter().filter(|w| !w.trim().is_empty()).collect();
+        }
         if let Some(given) = input.list("objective") {
             let all = Objectives::of(e);
             for said in change::listed(&given) {
@@ -107,6 +110,7 @@ impl Narrowing {
             || n.due_before.is_some()
             || !n.labels.is_empty()
             || n.refs.is_some()
+            || !n.words.is_empty()
             || !n.serving.is_empty()
             || n.focus.is_some()
             || n.unblocked

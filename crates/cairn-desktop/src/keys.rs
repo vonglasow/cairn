@@ -471,8 +471,15 @@ pub fn wire(
         let (ui, held, run) = (ui.as_weak(), held.clone(), run.clone());
         move |does| {
             let Some(ui) = ui.upgrade() else { return };
-            ui.set_overlay("".into());
             let (verb, value) = does.split_once(':').unwrap_or((&does, ""));
+            if verb == "complete" {
+                ui.set_palette_typed(value.into());
+                ui.set_search(value.into());
+                ui.invoke_searched(value.into());
+                listed(&ui, &held.borrow());
+                return;
+            }
+            ui.set_overlay("".into());
             let sought = held.borrow_mut().sought.take();
             let kept = match (verb, sought) {
                 ("search", _) => Some(value.to_string()),
