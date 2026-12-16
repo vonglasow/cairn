@@ -305,6 +305,30 @@ fn card(c: &Card, b: &Board, colours: &Colours, taken: &[u64]) -> CardData {
         labels: ModelRc::new(VecModel::from(shown.iter().map(pill).collect::<Vec<_>>())),
         reference: c.refs.first().cloned().unwrap_or_default().into(),
         when: c.when.clone().into(),
+        branch: c
+            .git
+            .as_ref()
+            .map(|g| g.branch.clone())
+            .unwrap_or_default()
+            .into(),
+        ahead: c
+            .git
+            .as_ref()
+            .map(|g| git_words(g, "desktop-git").0)
+            .unwrap_or_default()
+            .into(),
+        changes: c
+            .git
+            .as_ref()
+            .map(|g| git_words(g, "desktop-git").1)
+            .unwrap_or_default()
+            .into(),
+        git_state: c
+            .git
+            .as_ref()
+            .map(|g| git_words(g, "desktop-git").2)
+            .unwrap_or_default()
+            .into(),
         more: match more {
             0 => SharedString::new(),
             n => format!("+{n}").into(),
@@ -1483,6 +1507,26 @@ fn windowed(workspace: Option<String>) -> Result<(), slint::PlatformError> {
         settling(&w.ui, &data.display().to_string(), &starts);
     }
     slint::run_event_loop()
+}
+
+/// What a git line says: the commits ahead, the changes, and its state, `changed`, `clean` or `gone`; the texts under the prefix.
+pub(crate) fn git_words(g: &cairn_view::card::Git, prefix: &str) -> (String, String, String) {
+    let n = |k: u64| k.to_string();
+    let ahead = match g.ahead {
+        0 => String::new(),
+        k => cairn_text::message(&format!("{prefix}-ahead"), &[("n", &n(k))]).unwrap_or_default(),
+    };
+    let state = match (g.there, g.changes) {
+        (false, _) => "gone",
+        (true, 0) => "clean",
+        _ => "changed",
+    };
+    let changes = match state {
+        "changed" => cairn_text::message(&format!("{prefix}-changes"), &[("n", &n(g.changes))]),
+        s => cairn_text::message(&format!("{prefix}-{s}"), &[]),
+    }
+    .unwrap_or_default();
+    (ahead, changes, state.to_string())
 }
 
 /// Whether the system asks for less motion, as macOS and GNOME say it.

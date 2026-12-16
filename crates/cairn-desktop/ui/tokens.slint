@@ -50,6 +50,10 @@ export struct CardData {
     labels: [Pill],
     reference: string,
     when: string,
+    branch: string,
+    ahead: string,
+    changes: string,
+    git-state: string,
     more: string,
     facts: [Fact],
     every-label: [Pill],
@@ -180,6 +184,11 @@ export global Form {
     in property <bool> focused;
     in property <[Pill]> labels;
     in property <[string]> refs;
+    in property <string> branch;
+    in property <string> ahead;
+    in property <string> changes;
+    in property <string> git-state;
+    in property <string> worktree;
     in-out property <bool> reffing;
     in-out property <string> reffed;
     in property <string> labelled;

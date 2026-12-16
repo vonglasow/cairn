@@ -96,6 +96,20 @@ desktop-form-blockers = Blocked by
 desktop-form-blocker-hint = + Blocked by a task
 desktop-form-links = Linked
 desktop-form-link-hint = + Link a task
+desktop-git-ahead = ↑{ $n }
+desktop-git-changes = ±{ $n }
+desktop-git-clean = clean
+desktop-git-gone = no worktree
+desktop-form-git-ahead = { $n ->
+    [one] 1 commit not merged
+   *[other] { $n } commits not merged
+}
+desktop-form-git-changes = { $n ->
+    [one] 1 file changed
+   *[other] { $n } files changed
+}
+desktop-form-git-clean = no change
+desktop-form-git-gone = the worktree is no longer there
 desktop-form-description = Description
 desktop-form-open-notes = Open the folder
 desktop-form-notes-says = The notes of a task are the files in its folder: a dated entry for each piece of work, and summary.md for where it stands.

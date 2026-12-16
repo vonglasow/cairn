@@ -31,6 +31,8 @@ pub struct Card {
     pub refs: Vec<String>,
     /// The day and hour of an occurrence with an hour: `Fri 18 Dec · 10:30`.
     pub when: String,
+    /// The state of its worktree, when it has one and git support is on.
+    pub git: Option<Git>,
     /// The tasks in its way.
     pub blocked_by: Vec<u64>,
     /// Why it is blocked, when no task is.
@@ -90,6 +92,21 @@ fn when(j: &J) -> String {
     }
 }
 
+/// The state of a task's worktree.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Git {
+    /// Its branch.
+    pub branch: String,
+    /// The commits on it not on the repository's own branch.
+    pub ahead: u64,
+    /// The files changed and not committed.
+    pub changes: u64,
+    /// Whether the worktree is still there.
+    pub there: bool,
+    /// Where it is.
+    pub path: String,
+}
+
 impl Card {
     /// A card from a task as the node answers it, in a listing or shown.
     pub fn of(j: &J) -> Card {
@@ -106,6 +123,17 @@ impl Card {
                 .filter_map(|l| l.as_str().map(String::from))
                 .collect(),
             when: when(j),
+            git: j["git"].as_object().map(|g| Git {
+                branch: g
+                    .get("branch")
+                    .and_then(J::as_str)
+                    .unwrap_or_default()
+                    .into(),
+                ahead: g.get("ahead").and_then(J::as_u64).unwrap_or_default(),
+                changes: g.get("changes").and_then(J::as_u64).unwrap_or_default(),
+                there: g.get("there") == Some(&J::Bool(true)),
+                path: g.get("path").and_then(J::as_str).unwrap_or_default().into(),
+            }),
             refs: j["refs"]
                 .as_array()
                 .into_iter()
@@ -480,6 +508,22 @@ mod tests {
                 ("age", "in blocked for 0 d".to_string()),
             ]
         );
+    }
+
+    #[test]
+    fn a_card_carries_the_git_state_of_its_worktree() {
+        let j = json!({"number": 42, "git": {"branch": "write-the-sync-protocol", "ahead": 3, "changes": 2, "there": true, "path": "/r/.worktrees/write-the-sync-protocol"}});
+        assert_eq!(
+            Card::of(&j).git,
+            Some(Git {
+                branch: "write-the-sync-protocol".into(),
+                ahead: 3,
+                changes: 2,
+                there: true,
+                path: "/r/.worktrees/write-the-sync-protocol".into(),
+            })
+        );
+        assert_eq!(Card::of(&json!({"number": 1})).git, None);
     }
 
     #[test]

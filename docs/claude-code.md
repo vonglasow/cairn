@@ -178,7 +178,21 @@ cairn then:
 - starts the session in the worktree.
 
 A session that opens in that worktree puts the task in focus, and lets it go
-when it ends. A task done or dropped keeps its worktree: remove it with
+when it ends.
+
+While `git.on` is true, `cairn task show` and `cairn task list` give the
+`git` of a task with a worktree:
+
+| Field | Says |
+|---|---|
+| `branch` | The branch of the worktree. |
+| `ahead` | The commits on it that the repository's own branch does not have. |
+| `changes` | The files changed and not committed. |
+| `there` | Whether the worktree is still there. |
+| `path` | Where it is. |
+
+In the window, the card shows a line: `⎇ branch ↑3 ±2`, or `clean`. The
+form shows the same under **Linked**, with the path. A task done or dropped keeps its worktree: remove it with
 `git worktree remove`.
 
 | Refusal | When |

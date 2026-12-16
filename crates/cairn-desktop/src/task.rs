@@ -280,6 +280,26 @@ impl Opened {
                 .map(slint::SharedString::from)
                 .collect(),
         ));
+        let git = self
+            .number()
+            .parse::<u64>()
+            .ok()
+            .and_then(|n| b.cards.iter().find(|c| c.number == n))
+            .and_then(|c| c.git.clone());
+        let words = git
+            .as_ref()
+            .map(|g| crate::git_words(g, "desktop-form-git"));
+        let (ahead, changes, state) = words.unwrap_or_default();
+        s.set_branch(
+            git.as_ref()
+                .map(|g| g.branch.clone())
+                .unwrap_or_default()
+                .into(),
+        );
+        s.set_ahead(ahead.into());
+        s.set_changes(changes.into());
+        s.set_git_state(state.into());
+        s.set_worktree(git.map(|g| g.path).unwrap_or_default().into());
         s.set_labelled(field(f, "label").join(" ").into());
         s.set_labels(model(
             field(f, "label")

@@ -5653,6 +5653,42 @@ export component App inherits Window {
                                             kind: "link";
                                             hint: Words.say(Words.lang, "desktop-form-link-hint");
                                         }
+                                        if Form.branch != "": Rectangle {
+                                            height: 30px;
+                                            border-radius: 6px;
+                                            background: Theme.back;
+                                            HorizontalLayout {
+                                                padding-left: 10px;
+                                                padding-right: 10px;
+                                                spacing: 8px;
+                                                Text {
+                                                    text: "⎇ " + Form.branch;
+                                                    font-size: 12px;
+                                                    color: Theme.text;
+                                                    overflow: elide;
+                                                    vertical-alignment: center;
+                                                }
+                                                if Form.ahead != "": Text {
+                                                    text: Form.ahead;
+                                                    font-size: 12px;
+                                                    color: Theme.low;
+                                                    vertical-alignment: center;
+                                                }
+                                                Text {
+                                                    text: Form.changes;
+                                                    font-size: 12px;
+                                                    color: Form.git-state == "changed" ? Theme.late : Form.git-state == "clean" ? Theme.done : Theme.low;
+                                                    vertical-alignment: center;
+                                                    horizontal-stretch: 1;
+                                                }
+                                            }
+                                        }
+                                        if Form.branch != "": Text {
+                                            text: Form.worktree;
+                                            font-size: 11px;
+                                            color: Theme.faint;
+                                            overflow: elide;
+                                        }
                                     }
                                 }
                                 VerticalLayout {

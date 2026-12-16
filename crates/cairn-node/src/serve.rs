@@ -1154,6 +1154,21 @@ impl Node {
         };
         let answer = store.engine.ask(&req, &mut cx)?;
         let mut body = answer.body;
+        if matches!(req.action.as_str(), "task.show" | "task.list")
+            && store.engine.setting("git.on") == "true"
+        {
+            let tasks = ws.notes.join("tasks");
+            let mut shown: Vec<&mut J> = match body.get_mut("tasks").and_then(J::as_array_mut) {
+                Some(listed) => listed.iter_mut().collect(),
+                None => vec![&mut body],
+            };
+            for t in shown.iter_mut() {
+                let tie = tasks.join(t["number"].to_string()).join("worktree.md");
+                if let (Some(state), Some(o)) = (crate::agent::state(&tie), t.as_object_mut()) {
+                    o.insert("git".into(), state);
+                }
+            }
+        }
         if body["level"] == "device" {
             let key = body["key"].as_str().unwrap_or("");
             let to = (body["set"] == true).then(|| body["value"].as_str().unwrap_or(""));
@@ -3072,6 +3087,23 @@ mod tests {
         let tie =
             fs::read_to_string(Path::new(notes.as_str().unwrap()).join("worktree.md")).unwrap();
         assert!(tie.contains(&format!("path: {}", tree.display())), "{tie}");
+        let wt = ".worktrees/write-the-sync-protocol";
+        git(&["-C", wt, "commit", "-q", "--allow-empty", "-m", "one"]);
+        fs::write(tree.join("a.txt"), "a").unwrap();
+        let shown = ask("task.show", json!({"number": "1"}))["answer"]["body"]["git"].clone();
+        assert_eq!(
+            shown,
+            json!({"branch": "write-the-sync-protocol", "ahead": 1, "changes": 1, "there": true, "path": tree.display().to_string()})
+        );
+        let listed =
+            ask("task.list", json!({}))["answer"]["body"]["tasks"][0]["git"]["ahead"].clone();
+        assert_eq!(listed, 1);
+        ask("config.set", json!({"key": "git.on", "value": "false"}));
+        assert_eq!(
+            ask("task.show", json!({"number": "1"}))["answer"]["body"]["git"],
+            J::Null
+        );
+        ask("config.set", json!({"key": "git.on", "value": "true"}));
         let alone = json!({"folder": "~/repo", "terminal": "Terminal", "worktree": true});
         assert_eq!(
             ask("agent.start", alone)["refused"]["reason"],

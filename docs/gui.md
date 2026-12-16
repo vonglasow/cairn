@@ -183,6 +183,13 @@ its task, its context and its tokens. See
 - **Theme…**: nine schemes, or your own base16 `.yaml`. See
   [configuration](config.md#every-key).
 
+## Git
+
+With `git.on` true, a task with a worktree shows its git state: on the card,
+`⎇ branch`, the commits not merged (`↑3`) and the files changed (`±2`, or
+`clean`); in the form, the same under **Linked**, and the path. See
+[a worktree per task](claude-code.md#a-worktree-per-task).
+
 ## The menu bar
 
 The cairn item in the menu bar (macOS) or the tray (Windows, Linux) shows the

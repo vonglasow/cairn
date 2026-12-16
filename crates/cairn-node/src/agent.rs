@@ -528,6 +528,51 @@ const START_TERMINAL: &str = r#"on run argv
 	end tell
 end run"#;
 
+/// Git, kept off any repository the process environment names.
+fn git_in(folder: &Path, args: &[&str]) -> Option<String> {
+    Command::new("git")
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_INDEX_FILE")
+        .arg("-C")
+        .arg(folder)
+        .args(args)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+}
+
+/// The state of the worktree a task's `worktree.md` names: branch, commits ahead, changes, whether it is there.
+pub fn state(tie: &Path) -> Option<J> {
+    let said = fs::read_to_string(tie).ok()?;
+    let line = |k: &str| {
+        said.lines()
+            .find_map(|l| l.strip_prefix(k))
+            .map(|v| v.trim().to_string())
+            .unwrap_or_default()
+    };
+    let (path, branch) = (PathBuf::from(line("path:")), line("branch:"));
+    let there = path.is_dir();
+    let base = git_in(&path, &["worktree", "list", "--porcelain"]).and_then(|l| {
+        l.lines()
+            .find_map(|l| l.strip_prefix("branch ").map(str::to_string))
+    });
+    let ahead = match (there, base) {
+        (true, Some(b)) => git_in(&path, &["rev-list", "--count", "HEAD", "--not", &b])
+            .and_then(|n| n.trim().parse::<u64>().ok())
+            .unwrap_or(0),
+        _ => 0,
+    };
+    let changes = match there {
+        true => git_in(&path, &["status", "--porcelain"]).map_or(0, |s| s.lines().count()),
+        false => 0,
+    };
+    Some(
+        json!({"branch": branch, "ahead": ahead, "changes": changes, "there": there, "path": path.display().to_string()}),
+    )
+}
+
 /// The worktree of a branch inside the repository holding the folder, made when missing, the branch with it.
 pub fn worktree(folder: &Path, branch: &str) -> Result<PathBuf, Refusal> {
     let git = |args: &[&str]| {
