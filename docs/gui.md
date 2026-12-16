@@ -162,7 +162,8 @@ its task, its context and its tokens. See
 - The groups: Waiting for you, Working, Idle, Unknown (silent for a long
   time), Done (it leaves 5 minutes after the end).
 - Amber means silent for a long time, or a context above 70 %.
-- A count on the tab, and a notification, tell you when a session waits.
+- The tab says the sessions idle out of all: `2/6`. It is red, and a
+  notification comes, when a session waits for you.
 - With `agents.permissions = true`, a session asks on its card: **Allow** or
   **Deny**, and **Answer…** for its questions.
 

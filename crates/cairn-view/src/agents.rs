@@ -252,6 +252,17 @@ fn spent(j: &J, lang: Lang) -> String {
     }
 }
 
+/// What the Agents tab says: the sessions idle out of all, nothing with none.
+pub fn tab(agents: &[J]) -> String {
+    match agents.len() {
+        0 => String::new(),
+        n => format!(
+            "{}/{n}",
+            agents.iter().filter(|a| a["state"] == "idle").count()
+        ),
+    }
+}
+
 /// The cards in groups, by state, task or project, each under its head.
 pub fn grouped(agents: Vec<Agent>, by: &str, lang: Lang) -> Vec<(String, Vec<Agent>)> {
     let say = |id: &str| message_in(lang, &format!("desktop-agent-{id}"), &[]).unwrap_or_default();
@@ -459,6 +470,18 @@ mod tests {
         .map(|(h, _)| h)
         .collect();
         assert_eq!(heads, ["Waiting for you", "Unknown", "Done"]);
+    }
+
+    #[test]
+    fn the_tab_says_the_sessions_idle_out_of_all() {
+        let of =
+            |states: &[&str]| -> Vec<J> { states.iter().map(|s| json!({"state": s})).collect() };
+        assert_eq!(tab(&of(&[])), "");
+        assert_eq!(tab(&of(&["working", "waiting"])), "0/2");
+        assert_eq!(
+            tab(&of(&["idle", "working", "idle", "unknown", "done", "idle"])),
+            "3/6"
+        );
     }
 
     #[test]

@@ -33,6 +33,11 @@ impl Look {
     pub fn waiting(&self) -> usize {
         self.list.iter().filter(|a| a["state"] == "waiting").count()
     }
+
+    /// What the Agents tab says.
+    pub fn tab(&self) -> String {
+        cairn_view::agents::tab(&self.list)
+    }
 }
 
 fn say(id: &str, args: &[(&str, &str)]) -> String {

@@ -165,7 +165,7 @@ pub fn counts(ui: &App, node: &mut Node, held: &Held, today: Day) -> Result<(), 
                     count(n, n)
                 }
                 "agents" => match held.agents.count {
-                    true => held.agents.waiting().to_string(),
+                    true => held.agents.tab(),
                     false => String::new(),
                 },
                 _ => {
