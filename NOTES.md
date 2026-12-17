@@ -1,21 +1,20 @@
-cairn 0.16 is written again from the start, and takes the place of the
-`cairn` of 0.15. It does not change the boards of 0.15.
+cairn 0.17 adds to 0.16. It does not change the boards of 0.16.
 
-**The board in the terminal ends.** cairn has no `tui`. Its surfaces are the
-command line, the MCP server and the window. cairn 0.15 stays in Homebrew as
-`cairn@0.15`, and its `cairn tui` keeps working on its boards.
+**Installing.** On macOS: `brew upgrade --cask cairn`. On Linux:
+`brew upgrade cairn`. On Windows, take the installer from the release.
 
-`cairn migration apply --from v1:<workspace>` copies a 0.15 workspace into a
-board of 0.16. The 0.15 board does not change.
+**Notifications on macOS.** cairn sends its notifications itself now. A
+click on one opens the task or the agent session. macOS asks once to let
+cairn send notifications: allow it. If you said no, change it in System
+Settings › Notifications › cairn.
 
-**Installing.** On macOS, cairn is now a cask: the window as `cairn.app`, and
-`cairn` on the `PATH`. A Mac with the formula of 0.15 moves once:
+**Backups on Windows.** A backup failed with "Access is denied". It works
+now, and so does `cairn migration apply --from v1`.
 
-```sh
-brew uninstall cairn
-brew install --cask vonglasow/tap/cairn
-```
+**Workspaces and devices.** You can choose where a workspace syncs:
 
-On Linux, `brew upgrade cairn` takes 0.16. `cairn upgrade` of 0.15 takes it
-too, on macOS and Linux; on Windows it says the release has no binary for
-the system: take the installer from the release.
+- `cairn workspace sync <name> --here` stops the sync of a workspace on
+  every device; `--everywhere` starts it again.
+- `cairn workspace leave <name> --yes` keeps a workspace off this device
+  only. Add `--delete` to delete its files on this device.
+  `cairn workspace take <name>` takes it back.
