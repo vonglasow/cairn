@@ -1054,6 +1054,11 @@ fn swatches(ui: &App, colours: &Colours) {
 
 fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
     dress(&ui.global::<Theme>(), colours);
+    ui.set_version(cairn_core::VERSION.into());
+    ui.set_repository(env!("CARGO_PKG_REPOSITORY").into());
+    ui.on_copy_repository(|| {
+        agents::copy(env!("CARGO_PKG_REPOSITORY"));
+    });
     ui.global::<Words>()
         .on_say(|_, id| cairn_text::message(&id, &[]).unwrap_or_default().into());
     ui.global::<Words>().on_with(|_, id, args| {
@@ -2493,6 +2498,8 @@ mod tests {
             })),
             &colours,
         );
+        assert_eq!(ui.get_version(), cairn_core::VERSION);
+        assert_eq!(ui.get_repository(), "https://github.com/vonglasow/cairn");
         show(&ui, &board(), &colours, &Screen::default());
         let (w, h) = (1280u32, 800u32);
         window.set_size(PhysicalSize::new(w, h));

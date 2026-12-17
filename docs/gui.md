@@ -205,7 +205,14 @@ focus, it shows **No focus**. Click it:
 The item shows while the node runs, also with the window closed. It reads
 the board again every 20 seconds. Run it by hand with `cairn tray`.
 
-## Workspaces
+## About
+
+The menu **Options > About cairn** shows the version of cairn and the link to
+its GitHub repository.
+
+- Click the link to open it in the browser.
+- Click the two-squares button to copy the link.
+
 
 The pill at the top names the workspace. Click it, or push <kbd>⌘⇧O</kbd>:
 

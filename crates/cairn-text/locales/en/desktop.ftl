@@ -2,6 +2,7 @@ desktop-cairn = cairn
 desktop-menu-bar = Options
 desktop-about = About cairn
 desktop-about-says = The markers that show the path you are on.
+desktop-about-copy = Copy the link
 desktop-search = Search  /
 desktop-page-tasks = Tasks
 desktop-page-objectives = Objectives

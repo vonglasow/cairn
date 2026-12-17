@@ -22,6 +22,9 @@ export component App inherits Window {
     out property <image> logo: @image-url("../../../assets/logo/cairn-1024.png");
     icon: logo;
     in property <string> workspace: "";
+    in property <string> version;
+    in property <string> repository;
+    callback copy-repository();
     in property <string> today;
     in property <bool> less-motion;
     in-out property <string> told;
@@ -4794,16 +4797,59 @@ export component App inherits Window {
                 VerticalLayout {
                     padding: 20px;
                     spacing: 12px;
-                    Text {
-                        text: Words.say(Words.lang, "desktop-cairn");
-                        font-size: 18px;
-                        font-weight: 600;
-                        color: Theme.text;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Text {
+                            text: Words.say(Words.lang, "desktop-cairn");
+                            font-size: 18px;
+                            font-weight: 600;
+                            color: Theme.text;
+                        }
+                        Text {
+                            text: root.version;
+                            font-size: 12px;
+                            color: Theme.low;
+                            vertical-alignment: bottom;
+                        }
                     }
                     Small {
                         text: Words.say(Words.lang, "desktop-about-says");
                     }
-                    AboutSlint { }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Text {
+                            text: root.repository;
+                            color: Theme.accent;
+                            font-size: 13px;
+                            vertical-alignment: center;
+                            accessible-role: button;
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    Platform.open-url(root.repository);
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            border-radius: 4px;
+                            background: copy.has-hover ? Theme.selected : Theme.tint;
+                            accessible-role: button;
+                            accessible-label: Words.say(Words.lang, "desktop-about-copy");
+                            Rectangle { x: 5px; y: 5px; width: 9px; height: 9px; border-width: 1.5px; border-color: Theme.low; border-radius: 2px; }
+                            Rectangle { x: 8px; y: 8px; width: 9px; height: 9px; border-width: 1.5px; border-color: Theme.low; border-radius: 2px; background: parent.background; }
+                            copy := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.copy-repository();
+                                }
+                            }
+                        }
+                    }
+                    AboutSlint { height: self.min-height; }
                 }
             }
 

@@ -2,6 +2,7 @@ desktop-cairn = cairn
 desktop-menu-bar = Options
 desktop-about = À propos de cairn
 desktop-about-says = Les repères qui montrent le chemin où vous êtes.
+desktop-about-copy = Copier le lien
 desktop-search = Chercher  /
 desktop-page-tasks = Tâches
 desktop-page-objectives = Objectifs
