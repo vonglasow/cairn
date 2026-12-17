@@ -121,6 +121,7 @@ struct Board {
     workspaces: Vec<(String, String, bool, bool)>,
     recent: Vec<(String, u64, bool)>,
     clashes: Vec<String>,
+    left: Vec<String>,
     sync: J,
     total: u64,
     views: Vec<(String, u64, Vec<String>)>,
@@ -227,6 +228,10 @@ fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
         clashes: list(&known, "clashes")
             .iter()
             .flat_map(|c| ["name", "there"].map(|k| c[k].as_str().unwrap_or("").to_string()))
+            .collect(),
+        left: list(&known, "left")
+            .iter()
+            .filter_map(|l| l["left"].as_str().map(String::from))
             .collect(),
         recent: list(&known, "recent")
             .iter()
@@ -559,6 +564,8 @@ fn show(ui: &App, b: &Board, colours: &Colours, screen: &Screen) -> Runs {
         known.insert(0, row(&b.workspace, &b.colour, &here(ui)));
     }
     ui.set_workspaces(ModelRc::new(VecModel::from(known)));
+    let left: Vec<SharedString> = b.left.iter().map(SharedString::from).collect();
+    ui.set_left_out(ModelRc::new(VecModel::from(left)));
     switched(ui);
     ui.set_workspace(b.workspace.clone().into());
     ui.set_workspace_label(worn(&b.workspace, &b.colour));
@@ -1875,6 +1882,7 @@ mod tests {
             ],
             recent: vec![],
             clashes: vec![],
+            left: vec![],
             sync: J::Null,
         }
     }
@@ -2247,6 +2255,17 @@ mod tests {
             m.get_rename_refused()
         );
         m.invoke_sync_workspace("yard".into(), false);
+        assert_eq!(
+            here(&mut n),
+            Some(json!(false)),
+            "{}",
+            m.get_rename_refused()
+        );
+        m.invoke_leave_workspace("yard".into(), false);
+        assert_eq!(here(&mut n), None, "{}", m.get_rename_refused());
+        let left = n.ask(&Request::new("workspace.list")).unwrap()["left"].clone();
+        assert_eq!(left, json!([{"left": "yard"}]));
+        m.invoke_take_workspace("yard".into());
         assert_eq!(
             here(&mut n),
             Some(json!(false)),

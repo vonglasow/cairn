@@ -34,6 +34,7 @@ export component App inherits Window {
     in property <[ColumnData]> band;
     in property <string> refused: "";
     in property <[WorkspaceData]> workspaces;
+    in property <[string]> left-out;
     in property <[Swatch]> swatches;
     in property <string> add-refused: "";
     callback open-workspace(string);
@@ -1650,6 +1651,14 @@ export component App inherits Window {
                                                 }
                                             }
                                         }
+                                        if w.name != workspace && !w.default: MenuItem {
+                                            title: Words.say(Words.lang, "desktop-leave");
+                                            activated => {
+                                                Manage.leaving = w.name;
+                                                Manage.leave-delete = false;
+                                                overlay = "leave";
+                                            }
+                                        }
                                     }
                                 }
                                 row := TouchArea {
@@ -1686,6 +1695,30 @@ export component App inherits Window {
                                         }
                                     }
                                 }
+                            }
+                        }
+                    }
+                    if left-out.length > 0: Small {
+                        text: Words.say(Words.lang, "desktop-left-out");
+                    }
+                    for l in left-out: HorizontalLayout {
+                        height: 30px;
+                        padding-left: 10px;
+                        padding-right: 4px;
+                        spacing: 8px;
+                        Text {
+                            text: l;
+                            color: Theme.low;
+                            font-size: 12px;
+                            horizontal-stretch: 1;
+                            vertical-alignment: center;
+                        }
+                        Chip {
+                            y: (parent.height - self.height) / 2;
+                            text: Words.say(Words.lang, "desktop-take");
+                            clicked => {
+                                Manage.take-workspace(l);
+                                reread();
                             }
                         }
                     }
@@ -4033,6 +4066,57 @@ export component App inherits Window {
             text: Words.say(Words.lang, "desktop-joining-says");
             color: Theme.low;
             wrap: word-wrap;
+        }
+    }
+    if overlay == "leave": Sheet {
+        closed => {
+            overlay = "switcher";
+        }
+        title: Words.say(Words.lang, "desktop-leave-title");
+        wide: 460px;
+        Text {
+            text: Words.with(Words.lang, "desktop-leave-says", [
+                "name", Manage.leaving]);
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Switch {
+                y: (parent.height - self.height) / 2;
+                label: Words.say(Words.lang, "desktop-leave-delete");
+                on: Manage.leave-delete;
+                flipped => {
+                    Manage.leave-delete = !Manage.leave-delete;
+                }
+            }
+            Text {
+                text: Words.with(Words.lang, "desktop-leave-delete", [
+                    "name", Manage.leaving]);
+                color: Manage.leave-delete ? Theme.wrong : Theme.text;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Button {
+                text: Words.say(Words.lang, "desktop-cancel");
+                clicked => {
+                    overlay = "switcher";
+                }
+            }
+            Button {
+                text: Words.say(Words.lang, "desktop-leave-go");
+                primary: true;
+                clicked => {
+                    Manage.leave-workspace(Manage.leaving, Manage.leave-delete);
+                    overlay = "switcher";
+                    reread();
+                }
+            }
         }
     }
     if overlay == "sync-here": Sheet {

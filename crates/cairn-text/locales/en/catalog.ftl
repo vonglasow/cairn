@@ -613,6 +613,18 @@ workspace-sync--name = the workspace's name
 workspace-sync--here = keep it on this device only
 workspace-sync--everywhere = sync it with every device
 
+workspace-leave-short = Leave a workspace out of this device, its files kept or deleted
+workspace-leave-does = Take a workspace off this device for good: this device forgets it, stops syncing it, and does not take it again from your other devices, which keep it and sync it. Its folder and notes stay on the disk; with --delete, its folder and all it holds are deleted from this device. The default workspace is refused until another is the default. cairn workspace take brings it back.
+workspace-leave-example =
+    { -bin } workspace leave work --yes
+    { -bin } workspace leave work --delete --yes
+workspace-leave--name = the workspace's name
+workspace-leave--delete = delete its folder and all it holds from this device
+workspace-take-short = Take back a workspace this device left out
+workspace-take-does = Take back a workspace that cairn workspace leave left out: this device names it again, in the folder it had, and syncs it with your other devices at the next round.
+workspace-take-example = { -bin } workspace take work
+workspace-take--name = the name it had
+
 workspace-forget-short = Forget a workspace, leaving its folder as it is
 workspace-forget-does = Take a workspace out of the device file, leaving its folder, its board and its notes untouched; the default is refused until another is made the default. A folder moved is named again with cairn workspace add.
 workspace-forget-example = { -bin } workspace forget play

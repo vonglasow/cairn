@@ -263,9 +263,10 @@ impl Ours {
             stale.insert(s.folder);
         }
         let mut made = false;
+        let left = r.left();
         let lacked: Vec<_> = held
             .iter()
-            .filter(|h| !b.contains_key(&h.0))
+            .filter(|h| !b.contains_key(&h.0) && !left.iter().any(|l| l.0 == h.0))
             .cloned()
             .collect();
         for (id, name, colour) in lacked {

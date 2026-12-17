@@ -238,6 +238,9 @@ The pill at the top names the workspace. Click it, or push <kbd>⌘⇧O</kbd>:
   - **Rename…**: a new name on every device.
   - **On every device** or **This device only**: the workspace syncs, or
     no device syncs it. See [devices](devices.md#what-syncs).
+  - **Never on this device…**: this device forgets the workspace, its
+    files kept or deleted. **Bring it here**, under **Not on this
+    device**, takes it back.
 - **Open a folder…**: open a board by its path.
 - **New workspace…**: a name, a folder, a notes folder, a colour. See
   [Notes in Obsidian](notes-obsidian.md).

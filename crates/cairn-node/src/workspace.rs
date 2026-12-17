@@ -270,6 +270,39 @@ impl Registry {
         Ok(())
     }
 
+    /// Leaves a workspace out of this device: never made again from the person document.
+    pub fn leave(&mut self, id: &str, name: &str, folder: &Path) {
+        self.doc["left"][id]["name"] = value(name);
+        self.doc["left"][id]["folder"] = value(folder.display().to_string());
+    }
+
+    /// The workspaces this device leaves out: board id, name and folder.
+    pub fn left(&self) -> Vec<(String, String, PathBuf)> {
+        let Some(t) = self.doc.get("left").and_then(Item::as_table_like) else {
+            return vec![];
+        };
+        t.iter()
+            .map(|(id, e)| {
+                let s = |k: &str| {
+                    e.get(k)
+                        .and_then(Item::as_str)
+                        .unwrap_or_default()
+                        .to_string()
+                };
+                (id.to_string(), s("name"), PathBuf::from(s("folder")))
+            })
+            .collect()
+    }
+
+    /// Takes back a workspace left out, by name: its board id and folder.
+    pub fn take(&mut self, name: &str) -> Option<(String, PathBuf)> {
+        let (id, _, folder) = self.left().into_iter().find(|l| l.1 == name)?;
+        if let Some(t) = self.doc["left"].as_table_like_mut() {
+            t.remove(&id);
+        }
+        Some((id, folder))
+    }
+
     /// Forgets a workspace; its folder and notes stay as they are.
     pub fn forget(&mut self, name: &str) -> Result<(), Refusal> {
         self.known(name)?;

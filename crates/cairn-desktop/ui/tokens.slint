@@ -633,6 +633,10 @@ export global Manage {
     callback rename-workspace(string, string);
     in-out property <string> syncing;
     callback sync-workspace(string, bool);
+    in-out property <string> leaving;
+    in-out property <bool> leave-delete;
+    callback leave-workspace(string, bool);
+    callback take-workspace(string);
     in-out property <string> join-typed;
     callback joined(string);
     callback copy-ticket();

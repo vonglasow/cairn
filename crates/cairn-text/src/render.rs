@@ -36,6 +36,7 @@ const LISTS: &[(&str, &[&str])] = &[
         "workspaces",
         &["name", "default", "here", "colour", "folder"],
     ),
+    ("left", &["left"]),
     ("devices", &["name", "this", "key"]),
     ("backups", &["number", "made", "why", "damaged"]),
     ("trash", &["number", "title", "steps", "at", "until"]),

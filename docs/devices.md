@@ -118,6 +118,22 @@ In the workspace switcher, click **⋯** on the row of the workspace, then
 first. `cairn workspace list` says `yes` under `here` for a workspace that
 does not sync.
 
+To keep a workspace off one device only, while your other devices keep it
+and sync it:
+
+| Command | Result |
+|---|---|
+| `cairn workspace leave work --yes` | This device forgets `work` and does not take it again. Its folder and notes stay on the disk. |
+| `cairn workspace leave work --delete --yes` | The same, and its folder and all it holds are deleted from this device. |
+| `cairn workspace take work` | This device takes `work` back, in the folder it had, at the next sync. |
+
+- The default workspace cannot be left out. Make another one the default
+  first.
+- In the workspace switcher: **⋯** › **Never on this device…**. The sheet
+  asks first, and lets you delete the files. The section **Not on this
+  device** lists the workspaces left out, with **Bring it here**.
+- `cairn workspace list` names them under `left`.
+
 Each device has its own key, made on its first pairing and kept in the
 keychain of the system. cairn keeps all its keys in one keychain entry,
 `cairn` › `secrets`, and reads it once each time it starts: the system asks

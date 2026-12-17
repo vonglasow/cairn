@@ -665,14 +665,31 @@ pub fn wire(
         let (ui, node) = (ui.as_weak(), node.clone());
         move |name, here| {
             let Some(ui) = ui.upgrade() else { return };
-            let m = ui.global::<Manage>();
             let r = Request::new("workspace.sync")
                 .text("name", &name)
                 .yes(if here { "here" } else { "everywhere" });
-            match node.borrow_mut().ask(&r) {
-                Ok(_) => m.set_rename_refused(SharedString::new()),
-                Err(no) => m.set_rename_refused(refusal(&no, &Style::default()).trim_end().into()),
+            told(&ui, node.borrow_mut().ask(&r));
+        }
+    });
+    m.on_leave_workspace({
+        let (ui, node) = (ui.as_weak(), node.clone());
+        move |name, delete| {
+            let Some(ui) = ui.upgrade() else { return };
+            let mut r = Request::new("workspace.leave")
+                .text("name", &name)
+                .confirmed();
+            if delete {
+                r = r.yes("delete");
             }
+            told(&ui, node.borrow_mut().ask(&r));
+        }
+    });
+    m.on_take_workspace({
+        let (ui, node) = (ui.as_weak(), node.clone());
+        move |name| {
+            let Some(ui) = ui.upgrade() else { return };
+            let r = Request::new("workspace.take").text("name", &name);
+            told(&ui, node.borrow_mut().ask(&r));
         }
     });
     m.on_opened({
@@ -1003,6 +1020,15 @@ fn place_asked(m: &Manage) -> Request {
         .text("to", &to)
         .text("key", m.get_place_key().trim())
         .text("secret", &m.get_place_secret())
+}
+
+/// Says under the workspace switcher what the node refused, or nothing.
+fn told(ui: &App, got: Result<J, Refusal>) {
+    let said = match got {
+        Ok(_) => SharedString::new(),
+        Err(no) => refusal(&no, &Style::default()).trim_end().into(),
+    };
+    ui.global::<Manage>().set_rename_refused(said);
 }
 
 #[cfg(test)]

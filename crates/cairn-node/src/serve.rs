@@ -912,9 +912,10 @@ impl Node {
                         clashes.push(json!({"name": name, "there": l}));
                     }
                 }
+                let left: Vec<J> = r.left().into_iter().map(|l| json!({"left": l.1})).collect();
                 return Ok((
                     "Workspaces",
-                    json!({"workspaces": listed, "recent": recent, "clashes": clashes}),
+                    json!({"workspaces": listed, "recent": recent, "clashes": clashes, "left": left}),
                 ));
             }
             "workspace.add" => {
@@ -980,6 +981,46 @@ impl Node {
                 let named = notes.or_else(|| folder.map(|f| f.join("notes")));
                 let named = named.map(|n| n.display().to_string());
                 ("NotesNamed", json!({"name": name, "notes": named}))
+            }
+            "workspace.leave" => {
+                if !req.confirmed {
+                    return Err(Refusal::new(Reason::NotConfirmed, req.action.clone()));
+                }
+                let folder = r.folder_of(name, &env);
+                let id = self
+                    .board_id_of(&folder)
+                    .ok_or_else(|| Refusal::new(Reason::NoSuchWorkspace, name))?;
+                r.forget(name)?;
+                r.leave(&id, name, &folder);
+                if let Ok(mut b) = self.shares.boards.lock() {
+                    b.remove(&id);
+                }
+                if let Ok(mut s) = self.shares.stale.lock() {
+                    s.insert(folder.clone());
+                }
+                let delete = matches!(
+                    req.args.get("delete"),
+                    Some(cairn_core::engine::Value::Bool(true))
+                );
+                if delete && folder.exists() {
+                    fs::remove_dir_all(&folder).map_err(|e| {
+                        Refusal::new(Reason::NotWritten, format!("{}: {e}", folder.display()))
+                    })?;
+                }
+                (
+                    "Left",
+                    json!({"name": name, "left": true, "deleted": delete}),
+                )
+            }
+            "workspace.take" => {
+                let (_, folder) = r
+                    .take(name)
+                    .ok_or_else(|| Refusal::new(Reason::NoSuchWorkspace, name))?;
+                r.add(name, Some(&folder.display().to_string()), None, None)?;
+                if let Some(net) = &self.net {
+                    net.poke();
+                }
+                ("Taken", json!({"name": name, "taken": true}))
             }
             "workspace.forget" => {
                 let folder = r.folder_of(name, &env);
@@ -2311,8 +2352,8 @@ mod tests {
         assert_eq!(here.iter().filter(|h| **h).count(), 1);
     }
 
-    #[test]
-    fn a_workspace_kept_here_stops_syncing_everywhere_and_syncs_again_when_shared() {
+    /// A laptop and a phone joined, both holding the workspace `work` with the task "one".
+    fn joined_on_work() -> (tempfile::TempDir, Node, Node) {
         let kept = tempfile::tempdir().unwrap();
         let node = |name: &str| {
             let data = kept.path().join(name);
@@ -2327,33 +2368,9 @@ mod tests {
             ]);
             Node::new(Env { vars, data }, name)
         };
-        let ask = |n: &mut Node, action: &str, args: J, on: &str| {
-            let msg = json!({"ask": {"action": action, "args": args}, "cwd": "/", "workspace": on});
-            n.answer(&msg).0
-        };
-        let titles = |n: &mut Node| {
-            let listed = ask(n, "task.list", json!({}), "work");
-            let mut t: Vec<String> = listed["answer"]["body"]["tasks"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|t| t["title"].as_str().unwrap().to_string())
-                .collect();
-            t.sort();
-            t
-        };
-        let here = |n: &mut Node| {
-            let listed = ask(n, "workspace.list", json!({}), "");
-            listed["answer"]["body"]["workspaces"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|w| w["name"] == "work")
-                .map(|w| w["here"].clone())
-        };
         let (mut laptop, mut phone) = (node("laptop"), node("phone"));
-        ask(&mut laptop, "workspace.add", json!({"name": "work"}), "");
-        ask(&mut laptop, "task.new", json!({"title": "one"}), "work");
+        asked(&mut laptop, "workspace.add", json!({"name": "work"}), "");
+        asked(&mut laptop, "task.new", json!({"title": "one"}), "work");
         let from = kept
             .path()
             .join("laptop")
@@ -2371,15 +2388,101 @@ mod tests {
         std::fs::create_dir_all(keys("phone")).unwrap();
         std::fs::copy(keys("laptop").join(&key), keys("phone").join(&key)).unwrap();
         let folder = to.display().to_string();
-        ask(
+        asked(
             &mut phone,
             "workspace.add",
             json!({"name": "work", "folder": folder}),
             "",
         );
-        let made = ask(&mut laptop, "device.pair", json!({}), "work");
+        let made = asked(&mut laptop, "device.pair", json!({}), "work");
         let link = made["answer"]["body"]["link"].as_str().unwrap().to_string();
-        ask(&mut phone, "device.join", json!({"ticket": link}), "work");
+        asked(&mut phone, "device.join", json!({"ticket": link}), "work");
+        (kept, laptop, phone)
+    }
+
+    fn asked(n: &mut Node, action: &str, args: J, on: &str) -> J {
+        let msg = json!({"ask": {"action": action, "args": args}, "cwd": "/", "workspace": on});
+        n.answer(&msg).0
+    }
+
+    fn work_titles(n: &mut Node) -> Vec<String> {
+        let listed = asked(n, "task.list", json!({}), "work");
+        let mut t: Vec<String> = listed["answer"]["body"]["tasks"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|t| t["title"].as_str().unwrap_or_default().to_string())
+            .collect();
+        t.sort();
+        t
+    }
+
+    fn sync_both(laptop: &Node, phone: &Node) {
+        laptop.net.as_ref().unwrap().sync_now();
+        phone.net.as_ref().unwrap().sync_now();
+        laptop.net.as_ref().unwrap().sync_now();
+    }
+
+    #[test]
+    fn a_device_leaves_a_workspace_out_keeping_or_deleting_its_files_and_takes_it_back() {
+        let (_kept, mut laptop, mut phone) = joined_on_work();
+        let folder = PathBuf::from(
+            asked(&mut phone, "workspace.show", json!({}), "work")["answer"]["body"]["folder"]
+                .as_str()
+                .unwrap(),
+        );
+        let leave = |n: &mut Node, args: J, yes: bool| {
+            let msg = json!({"ask": {"action": "workspace.leave", "args": args, "confirmed": yes},
+                "cwd": "/", "workspace": ""});
+            n.answer(&msg).0
+        };
+        let refused = leave(&mut phone, json!({"name": "work"}), false);
+        assert_eq!(refused["refused"]["reason"], "not-confirmed", "{refused}");
+        asked(&mut phone, "workspace.use", json!({"name": "work"}), "");
+        let refused = leave(&mut phone, json!({"name": "work"}), true);
+        assert_eq!(
+            refused["refused"]["reason"], "removing-the-default",
+            "{refused}"
+        );
+        asked(&mut phone, "workspace.add", json!({"name": "home"}), "");
+        asked(&mut phone, "workspace.use", json!({"name": "home"}), "");
+        let left = leave(&mut phone, json!({"name": "work"}), true);
+        assert_eq!(left["answer"]["body"]["left"], true, "{left}");
+        asked(&mut laptop, "task.new", json!({"title": "two"}), "work");
+        sync_both(&laptop, &phone);
+        let listed = asked(&mut phone, "workspace.list", json!({}), "");
+        let body = &listed["answer"]["body"];
+        assert!(
+            !body["workspaces"].to_string().contains("\"work\""),
+            "{body}"
+        );
+        assert_eq!(body["left"], json!([{"left": "work"}]), "{body}");
+        assert!(folder.join("board.loro").exists(), "its files stay");
+        let taken = asked(&mut phone, "workspace.take", json!({"name": "work"}), "");
+        assert_eq!(taken["answer"]["body"]["taken"], true, "{taken}");
+        sync_both(&laptop, &phone);
+        assert_eq!(work_titles(&mut phone), ["one", "two"]);
+        let left = leave(&mut phone, json!({"name": "work", "delete": true}), true);
+        assert_eq!(left["answer"]["body"]["deleted"], true, "{left}");
+        sync_both(&laptop, &phone);
+        assert!(!folder.exists(), "its files are deleted");
+        assert_eq!(work_titles(&mut laptop), ["one", "two"]);
+    }
+
+    #[test]
+    fn a_workspace_kept_here_stops_syncing_everywhere_and_syncs_again_when_shared() {
+        let (_kept, mut laptop, mut phone) = joined_on_work();
+        let ask = asked;
+        let titles = work_titles;
+        let here = |n: &mut Node| {
+            let listed = ask(n, "workspace.list", json!({}), "");
+            listed["answer"]["body"]["workspaces"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|w| w["name"] == "work")
+                .map(|w| w["here"].clone())
+        };
         assert_eq!(titles(&mut phone), ["one"]);
         let refused = ask(&mut laptop, "workspace.sync", json!({"name": "work"}), "");
         assert_eq!(refused["refused"]["reason"], "not-understood", "{refused}");

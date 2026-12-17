@@ -613,6 +613,18 @@ workspace-sync--name = le nom du workspace
 workspace-sync--here = le garder sur cet appareil seulement
 workspace-sync--everywhere = le synchroniser avec chaque appareil
 
+workspace-leave-short = Écarter un workspace de cet appareil, ses fichiers gardés ou supprimés
+workspace-leave-does = Retirer un workspace de cet appareil pour de bon : cet appareil l'oublie, arrête de le synchroniser, et ne le reprend plus de vos autres appareils, qui le gardent et le synchronisent. Son dossier et ses notes restent sur le disque ; avec --delete, son dossier et tout ce qu'il contient sont supprimés de cet appareil. Le workspace par défaut est refusé tant qu'un autre n'est pas celui par défaut. cairn workspace take le ramène.
+workspace-leave-example =
+    { -bin } workspace leave work --yes
+    { -bin } workspace leave work --delete --yes
+workspace-leave--name = le nom du workspace
+workspace-leave--delete = supprimer son dossier et tout ce qu'il contient de cet appareil
+workspace-take-short = Reprendre un workspace que cet appareil a écarté
+workspace-take-does = Reprendre un workspace que cairn workspace leave a écarté : cet appareil le nomme de nouveau, dans le dossier qu'il avait, et le synchronise avec vos autres appareils au tour suivant.
+workspace-take-example = { -bin } workspace take work
+workspace-take--name = le nom qu'il avait
+
 workspace-forget-short = Oublier un workspace, en laissant son dossier tel quel
 workspace-forget-does = Retirer un workspace du fichier d'appareil, en laissant intacts son dossier, son tableau et ses notes ; celui par défaut est refusé tant qu'un autre n'est pas devenu celui par défaut. Un dossier déplacé se nomme à nouveau avec cairn workspace add.
 workspace-forget-example = { -bin } workspace forget play
