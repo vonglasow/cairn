@@ -34,7 +34,8 @@ run: build
 	-$(DEV) $(APP)
 	-$(DEV) target/release/cairn node stop
 
-FIXTURES = $(call sandbox,fixtures) CAIRN_WORKSPACE=$(CURDIR)/target/fixtures/board CAIRN_DEBUG=1
+# The fixtures write their Claude sessions and asks beside the board: the node reads them there.
+FIXTURES = $(call sandbox,fixtures) CAIRN_WORKSPACE=$(CURDIR)/target/fixtures/board CAIRN_DEBUG=1 CLAUDE_CONFIG_DIR=$(CURDIR)/target/fixtures/board/claude CAIRN_ASKS=$(CURDIR)/target/fixtures/board/asks
 
 # The window on a board full of believable work, made again each time.
 fixtures: build
@@ -44,6 +45,11 @@ fixtures: build
 	$(FIXTURES) target/release/cairn fixtures
 	-$(FIXTURES) $(APP)
 	$(FIXTURES) target/release/cairn node stop
+
+# While make fixtures runs, from another terminal: each notification, a reminder of task 1 within two minutes and three sessions that start to wait.
+notify:
+	$(FIXTURES) target/release/cairn task edit 1 --remind '=0' --deadline "$$(date -v+2M '+%Y-%m-%d %H:%M' 2>/dev/null || date -d '+2 min' '+%Y-%m-%d %H:%M')"
+	$(FIXTURES) target/release/cairn fixtures --notify
 
 # Makes the next version and tags it here; see the Release section of ARCHITECTURE.md.
 release:

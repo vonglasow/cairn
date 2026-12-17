@@ -807,6 +807,7 @@ fixtures-example =
     cairn fixtures
     cairn fixtures --from board.json
 fixtures--from = un fichier exporté par cairn pour le remplir, à la place de celui fourni
+fixtures--notify = fait attendre trois sessions, pour voir les notifications : une permission, une question, rien de demandé ; celles faites avant partent
 completion-short = Écrire le script de complétion d'un shell
 completion-example =
     cairn completion zsh > ~/.zfunc/_cairn

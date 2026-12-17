@@ -183,6 +183,34 @@ mod node {
             ),
             (Some(6), Some(2))
         );
+        let waiting = || {
+            let l: serde_json::Value =
+                serde_json::from_str(&run(&["--json", "agent", "list"])).unwrap();
+            let mut asks: Vec<String> = l["agents"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|a| {
+                    a["state"] == "waiting"
+                        && a["id"].as_str().is_some_and(|i| i.starts_with("notify-"))
+                })
+                .map(|a| {
+                    a["asks"]["questions"]
+                        .as_array()
+                        .map_or(a["asks"]["tool"].to_string(), |q| q.len().to_string())
+                })
+                .collect();
+            asks.sort();
+            (l["waiting"].as_u64(), asks)
+        };
+        let three = (
+            Some(5),
+            vec!["\"Bash\"".to_string(), "1".into(), "null".into()],
+        );
+        run(&["fixtures", "--notify"]);
+        assert_eq!(waiting(), three);
+        run(&["fixtures", "--notify"]);
+        assert_eq!(waiting(), three, "made again in place of the last three");
         assert!(run(&["task", "new", "Try cairn", "--desc", "-"]).contains("Try cairn"));
         assert!(run(&["task", "show", "73"]).contains("read from standard input"));
         assert!(run(&["task", "list", "--filter", "column:current"]).starts_with("#   title"));

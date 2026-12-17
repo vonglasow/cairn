@@ -222,7 +222,13 @@ fn command() -> Command {
     .subcommand(
         with_examples(Command::new("fixtures"), "fixtures")
             .about(words("fixtures-short"))
-            .arg(Arg::new("from").long("from").help(words("fixtures--from"))),
+            .arg(Arg::new("from").long("from").help(words("fixtures--from")))
+            .arg(
+                Arg::new("notify")
+                    .long("notify")
+                    .action(ArgAction::SetTrue)
+                    .help(words("fixtures--notify")),
+            ),
     )
     .subcommand(
         with_examples(Command::new("completion"), "completion")
@@ -381,22 +387,69 @@ const QUESTIONS: &str = r#"{"tool_name": "AskUserQuestion", "on": "", "questions
                  {"label": "Backups", "description": "A copy before each step"},
                  {"label": "Timings", "description": "How long each step takes"}]}]}"#;
 
-/// Writes the six Claude sessions of the fixtures, under the node's pid, in `claude` and `asks` beside the board.
-fn agents(line: &mut Line, workspace: Option<&str>) -> Result<(), Refusal> {
+const QUESTION: &str = r#"{"tool_name": "AskUserQuestion", "on": "", "questions": [
+    {"question": "Ship the fix today?", "header": "Ship", "multiSelect": false,
+     "options": [{"label": "Today", "description": "Before the stand-up"}, {"label": "Tomorrow", "description": "After review"}]}]}"#;
+
+/// The node's pid and the folder beside the board where the fixtures keep `claude` and `asks`.
+fn beside(line: &mut Line, workspace: Option<&str>) -> Result<(J, std::path::PathBuf), Refusal> {
     let status = ask(line, &Request::new("node.status"), workspace, None)?;
     let shown = ask(line, &Request::new("workspace.show"), workspace, None)?;
     let folder = std::path::PathBuf::from(shown["folder"].as_str().unwrap_or_default());
+    Ok((status, folder))
+}
+
+/// Writes a file, its folders first, and opens it again to date it.
+fn written(at: std::path::PathBuf, body: &str) -> Result<std::fs::File, Refusal> {
     let failed = |e: std::io::Error| Refusal::new(Reason::NotWritten, e.to_string());
-    let write = |at: std::path::PathBuf, body: &str| -> Result<std::fs::File, Refusal> {
-        if let Some(up) = at.parent() {
-            std::fs::create_dir_all(up).map_err(failed)?;
+    if let Some(up) = at.parent() {
+        std::fs::create_dir_all(up).map_err(failed)?;
+    }
+    std::fs::write(&at, body).map_err(failed)?;
+    std::fs::File::options()
+        .write(true)
+        .open(&at)
+        .map_err(failed)
+}
+
+/// Three fixture sessions that start to wait now — a permission, one question, nothing asked — in place of the last three.
+fn waits(line: &mut Line, workspace: Option<&str>) -> Result<J, Refusal> {
+    let (status, folder) = beside(line, workspace)?;
+    let (claude, asks) = (folder.join("claude").join("sessions"), folder.join("asks"));
+    for d in [&claude, &asks] {
+        for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
+            if e.file_name().to_string_lossy().starts_with("notify-") {
+                std::fs::remove_file(e.path())
+                    .map_err(|e| Refusal::new(Reason::NotWritten, e.to_string()))?;
+            }
         }
-        std::fs::write(&at, body).map_err(failed)?;
-        std::fs::File::options()
-            .write(true)
-            .open(&at)
-            .map_err(failed)
-    };
+    }
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis());
+    let mut made = vec![];
+    for (kind, waiting, asked) in [
+        ("permission", "permission", Some(ASKED)),
+        ("question", "question", Some(QUESTION)),
+        ("waiting", "input", None),
+    ] {
+        let id = format!("notify-{now}-{kind}");
+        if let Some(a) = asked {
+            written(asks.join(format!("{id}.json")), a)?;
+        }
+        let session = json!({"pid": status["pid"], "sessionId": id, "cwd": folder, "name": kind,
+            "status": "busy", "waitingFor": waiting, "entrypoint": "", "statusUpdatedAt": now});
+        written(claude.join(format!("{id}.json")), &session.to_string())?;
+        made.push(id);
+    }
+    Ok(json!({ "waiting": made }))
+}
+
+/// Writes the six Claude sessions of the fixtures, under the node's pid, in `claude` and `asks` beside the board.
+fn agents(line: &mut Line, workspace: Option<&str>) -> Result<(), Refusal> {
+    let (status, folder) = beside(line, workspace)?;
+    let failed = |e: std::io::Error| Refusal::new(Reason::NotWritten, e.to_string());
+    let write = written;
     let (claude, asks) = (folder.join("claude"), folder.join("asks"));
     write(asks.join("a3f9c1d2-waiting.json"), ASKED)?;
     write(asks.join("e1b2c3d4-questions.json"), QUESTIONS)?;
@@ -596,6 +649,10 @@ pub fn run(parts: &Parts) -> ExitCode {
             said(done.map(|()| json!({ "forgotten": device })), as_json)
         }
         ("node", None) => (parts.node)(gm.get_one::<String>("socket").cloned()),
+        ("fixtures", _) if gm.get_flag("notify") => said(
+            reach(&socket()).and_then(|mut l| waits(&mut l, workspace)),
+            as_json,
+        ),
         ("fixtures", _) => said(
             fixtures(workspace, gm.get_one::<String>("from").map(String::as_str)),
             as_json,
