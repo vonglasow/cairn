@@ -213,6 +213,7 @@ its GitHub repository.
 - Click the link to open it in the browser.
 - Click the two-squares button to copy the link.
 
+## Workspaces
 
 The pill at the top names the workspace. Click it, or push <kbd>⌘⇧O</kbd>:
 
