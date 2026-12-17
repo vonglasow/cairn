@@ -5430,3 +5430,81 @@ fn occurrences_read(w: &mut Gui, said: String) {
         .collect();
     assert_eq!(read, quoted(&said));
 }
+
+#[given(regex = r"^I deleted the tasks (\d+) to (\d+)$")]
+#[when(regex = r"^I deleted the tasks (\d+) to (\d+)$")]
+#[then(regex = r"^I deleted the tasks (\d+) to (\d+)$")]
+fn deleted_tasks(w: &mut Gui, from: u64, to: u64) {
+    for n in from..=to {
+        deleted_task(w, n.to_string());
+    }
+}
+
+#[given(regex = r#"^the sheet "([^"]+)" stands inside the window$"#)]
+#[when(regex = r#"^the sheet "([^"]+)" stands inside the window$"#)]
+#[then(regex = r#"^the sheet "([^"]+)" stands inside the window$"#)]
+fn sheet_inside(w: &mut Gui, title: String) {
+    let s = one(w, AccessibleRole::Form, &title);
+    let (at, size) = (s.absolute_position(), s.size());
+    assert!(
+        at.y >= 0.0 && at.y + size.height <= w.size.1,
+        "{title}: {at:?} {size:?} in {:?}",
+        w.size
+    );
+}
+
+#[given(regex = r#"^I scroll down over the sheet "([^"]+)"$"#)]
+#[when(regex = r#"^I scroll down over the sheet "([^"]+)"$"#)]
+#[then(regex = r#"^I scroll down over the sheet "([^"]+)"$"#)]
+fn scroll_sheet(w: &mut Gui, title: String) {
+    let position = centre(&one(w, AccessibleRole::Form, &title));
+    let window = w.ui().window();
+    window.dispatch_event(WindowEvent::PointerMoved { position });
+    for _ in 0..20 {
+        window.dispatch_event(WindowEvent::PointerScrolled {
+            position,
+            delta_x: 0.0,
+            delta_y: -400.0,
+        });
+    }
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+}
+
+#[given(regex = r#"^"([^"]+)" shows inside the sheet "([^"]+)"$"#)]
+#[when(regex = r#"^"([^"]+)" shows inside the sheet "([^"]+)"$"#)]
+#[then(regex = r#"^"([^"]+)" shows inside the sheet "([^"]+)"$"#)]
+fn shows_in_sheet(w: &mut Gui, text: String, title: String) {
+    let s = one(w, AccessibleRole::Form, &title);
+    let (top, bottom) = (
+        s.absolute_position().y,
+        s.absolute_position().y + s.size().height,
+    );
+    let found = all(w, AccessibleRole::Text)
+        .into_iter()
+        .filter(|t| t.accessible_label().is_some_and(|l| same(&l, &text)))
+        .any(|t| {
+            let y = t.absolute_position().y;
+            y >= top && y + t.size().height <= bottom.min(w.size.1)
+        });
+    assert!(found, "{text} does not show inside {title}");
+}
+
+#[then("the chosen line of the command bar is in sight")]
+fn palette_chosen_in_sight(w: &mut Gui) {
+    let at = w.ui().get_palette_at() as usize;
+    let said = palette_rows(w)
+        .get(at)
+        .map(|(s, _)| s.clone())
+        .unwrap_or_default();
+    let list = one(w, AccessibleRole::List, "Search  /");
+    let top = list.absolute_position().y.max(0.0);
+    let bottom = (list.absolute_position().y + list.size().height).min(w.size.1);
+    let seen = all(w, AccessibleRole::Text)
+        .into_iter()
+        .filter(|t| t.accessible_label().is_some_and(|l| same(&l, &said)))
+        .any(|t| {
+            let y = t.absolute_position().y;
+            y >= top && y + t.size().height <= bottom
+        });
+    assert!(seen, "{said} (line {at}) not in {top}..{bottom}");
+}

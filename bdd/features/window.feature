@@ -1126,3 +1126,35 @@ Feature: The window's board
       Then the window says "This device has no board yet."
       When I click "Start a new board on this device"
       Then the window is on the board
+
+  Rule: A sheet scrolls when the window is too small for it
+
+    @window-the-help-scrolls-in-a-small-window
+    Scenario: the help in a small window fits it, and scrolls to its last key
+      Given a window of 960 by 620
+      When I open the window
+      And I press "?"
+      Then the sheet "this help" stands inside the window
+      When I scroll down over the sheet "this help"
+      Then "quit" shows inside the sheet "this help"
+
+    @window-a-long-sheet-scrolls-in-a-small-window
+    Scenario: a long sheet in a small window fits it, and scrolls to its end
+      Given a window of 960 by 620
+      And I added 20 tasks to "todo"
+      And I deleted the tasks 1 to 20
+      When I open the window
+      And I press "shift+t"
+      Then the sheet "Trash" stands inside the window
+      When I scroll down over the sheet "Trash"
+      Then "todo 1" shows inside the sheet "Trash"
+
+    @window-the-command-bar-scrolls-in-a-small-window
+    Scenario: the command bar in a small window fits it, and the line the arrows choose stays in sight
+      Given a window of 960 by 620
+      And I added a task titled "Write the spec"
+      When I open the window
+      And I click the card "Write the spec"
+      And I press "cmd+k"
+      And I press "down" 40 times
+      Then the chosen line of the command bar is in sight

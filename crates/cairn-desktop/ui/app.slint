@@ -927,57 +927,67 @@ export component App inherits Window {
                             }
                         }
                     }
-                    for r in Pages.series: Rectangle {
-                        height: r.head ? 30px : 52px;
-                        if r.head: HorizontalLayout {
-                            padding-left: 10px;
-                            padding-right: 10px;
-                            Lbl {
-                                text: r.title;
-                                horizontal-stretch: 1;
-                            }
-                            Small {
-                                text: r.count;
-                                vertical-alignment: center;
-                            }
-                        }
-                        if !r.head: Rectangle {
-                            accessible-role: list-item;
-                            accessible-label: r.number;
-                            accessible-description: r.title;
-                            accessible-item-selected: r.chosen;
-                            border-radius: 6px;
-                            background: r.chosen ? Theme.control : (one.has-hover ? Theme.card : transparent);
-                            one := TouchArea {
-                                clicked => {
-                                    Pages.chose(r.number);
-                                }
-                            }
-                            VerticalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                padding-top: 8px;
-                                spacing: 2px;
-                                HorizontalLayout {
-                                    spacing: 8px;
-                                    Text {
-                                        text: r.number;
-                                        color: Theme.low;
-                                        font-family: "monospace";
-                                    }
-                                    Text {
+                    series-scroll := ScrollView {
+                        vertical-stretch: 1;
+                        preferred-height: series-list.preferred-height;
+                        content-width: self.visible-width;
+                        content-height: series-list.preferred-height;
+                        series-list := VerticalLayout {
+                            width: series-scroll.visible-width;
+                            spacing: 2px;
+                            for r in Pages.series: Rectangle {
+                                height: r.head ? 30px : 52px;
+                                if r.head: HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    Lbl {
                                         text: r.title;
-                                        color: Theme.text;
                                         horizontal-stretch: 1;
-                                        overflow: elide;
                                     }
                                     Small {
-                                        text: Words.say(Words.lang, "desktop-series-state-" + r.state);
+                                        text: r.count;
+                                        vertical-alignment: center;
                                     }
                                 }
-                                Small {
-                                    text: r.says;
-                                    overflow: elide;
+                                if !r.head: Rectangle {
+                                    accessible-role: list-item;
+                                    accessible-label: r.number;
+                                    accessible-description: r.title;
+                                    accessible-item-selected: r.chosen;
+                                    border-radius: 6px;
+                                    background: r.chosen ? Theme.control : (one.has-hover ? Theme.card : transparent);
+                                    one := TouchArea {
+                                        clicked => {
+                                            Pages.chose(r.number);
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        padding-left: 10px;
+                                        padding-right: 10px;
+                                        padding-top: 8px;
+                                        spacing: 2px;
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            Text {
+                                                text: r.number;
+                                                color: Theme.low;
+                                                font-family: "monospace";
+                                            }
+                                            Text {
+                                                text: r.title;
+                                                color: Theme.text;
+                                                horizontal-stretch: 1;
+                                                overflow: elide;
+                                            }
+                                            Small {
+                                                text: Words.say(Words.lang, "desktop-series-state-" + r.state);
+                                            }
+                                        }
+                                        Small {
+                                            text: r.says;
+                                            overflow: elide;
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -1535,103 +1545,113 @@ export component App inherits Window {
                 VerticalLayout {
                     padding: 6px;
                     spacing: 2px;
-                    for w[i] in workspaces: Rectangle {
-                        accessible-role: list-item;
-                        accessible-label: w.name;
-                        accessible-description: w.said;
-                        height: 30px;
-                        border-radius: 6px;
-                        background: row.has-hover ? Theme.card : transparent;
-                        HorizontalLayout {
-                            padding-left: 10px;
-                            padding-right: 10px;
-                            spacing: 8px;
-                            Tag {
-                                y: (parent.height - self.height) / 2;
-                                height: 20px;
-                                size: 12px;
-                                weight: w.name == workspace ? 600 : 500;
-                                pill: w.label;
-                            }
-                            if w.clash: Text {
-                                text: "●";
-                                font-size: 10px;
-                                color: Theme.late;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: w.clash ? Words.say(Words.lang, "desktop-clash-choose") : w.said;
-                                font-size: 12px;
-                                color: w.clash ? Theme.late : Theme.low;
-                                overflow: elide;
-                                horizontal-stretch: 1;
-                                vertical-alignment: center;
-                            }
-                            if i < 9 && !w.recent && !row.has-hover && !end.has-hover: Text {
-                                text: "⌘⇧" + (i + 1);
-                                font-size: 12px;
-                                color: Theme.faint;
-                                vertical-alignment: center;
-                            }
-                        }
-                        if Manage.renaming-workspace == w.name: Rectangle {
-                            background: Theme.raised;
-                            HorizontalLayout {
-                                padding-left: 6px;
-                                padding-right: 6px;
-                                spacing: 8px;
-                                renamed := Field {
-                                    y: (parent.height - self.height) / 2;
-                                    height: 26px;
-                                    horizontal-stretch: 1;
-                                    label: Words.say(Words.lang, "desktop-rename");
-                                    text: w.name;
-                                    accepted => {
-                                        Manage.rename-workspace(w.name, self.text);
-                                        reread();
+                    spaces := ScrollView {
+                        max-height: max(60px, root.height - 240px);
+                        preferred-height: listed-spaces.preferred-height;
+                        content-width: self.visible-width;
+                        content-height: listed-spaces.preferred-height;
+                        listed-spaces := VerticalLayout {
+                            width: spaces.visible-width;
+                            spacing: 2px;
+                            for w[i] in workspaces: Rectangle {
+                                accessible-role: list-item;
+                                accessible-label: w.name;
+                                accessible-description: w.said;
+                                height: 30px;
+                                border-radius: 6px;
+                                background: row.has-hover ? Theme.card : transparent;
+                                HorizontalLayout {
+                                    padding-left: 10px;
+                                    padding-right: 10px;
+                                    spacing: 8px;
+                                    Tag {
+                                        y: (parent.height - self.height) / 2;
+                                        height: 20px;
+                                        size: 12px;
+                                        weight: w.name == workspace ? 600 : 500;
+                                        pill: w.label;
+                                    }
+                                    if w.clash: Text {
+                                        text: "●";
+                                        font-size: 10px;
+                                        color: Theme.late;
+                                        vertical-alignment: center;
+                                    }
+                                    Text {
+                                        text: w.clash ? Words.say(Words.lang, "desktop-clash-choose") : w.said;
+                                        font-size: 12px;
+                                        color: w.clash ? Theme.late : Theme.low;
+                                        overflow: elide;
+                                        horizontal-stretch: 1;
+                                        vertical-alignment: center;
+                                    }
+                                    if i < 9 && !w.recent && !row.has-hover && !end.has-hover: Text {
+                                        text: "⌘⇧" + (i + 1);
+                                        font-size: 12px;
+                                        color: Theme.faint;
+                                        vertical-alignment: center;
                                     }
                                 }
-                                Small {
-                                    text: Words.say(Words.lang, "desktop-rename-hint");
-                                    vertical-alignment: center;
+                                if Manage.renaming-workspace == w.name: Rectangle {
+                                    background: Theme.raised;
+                                    HorizontalLayout {
+                                        padding-left: 6px;
+                                        padding-right: 6px;
+                                        spacing: 8px;
+                                        renamed := Field {
+                                            y: (parent.height - self.height) / 2;
+                                            height: 26px;
+                                            horizontal-stretch: 1;
+                                            label: Words.say(Words.lang, "desktop-rename");
+                                            text: w.name;
+                                            accepted => {
+                                                Manage.rename-workspace(w.name, self.text);
+                                                reread();
+                                            }
+                                        }
+                                        Small {
+                                            text: Words.say(Words.lang, "desktop-rename-hint");
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    init => {
+                                        renamed.focus();
+                                    }
                                 }
-                            }
-                            init => {
-                                renamed.focus();
-                            }
-                        }
-                        row := TouchArea {
-                            width: parent.width - 96px;
-                            x: 0;
-                            enabled: Manage.renaming-workspace != w.name;
-                            clicked => {
-                                if w.clash {
-                                    Manage.later = "";
-                                    Manage.opened("clash");
-                                } else if w.recent {
-                                    folder-typed = w.open;
-                                    folder-refused = "";
-                                    overlay = "folder";
-                                    open-folder(w.open);
-                                } else {
-                                    overlay = "";
-                                    open-workspace(w.open);
+                                row := TouchArea {
+                                    width: parent.width - 96px;
+                                    x: 0;
+                                    enabled: Manage.renaming-workspace != w.name;
+                                    clicked => {
+                                        if w.clash {
+                                            Manage.later = "";
+                                            Manage.opened("clash");
+                                        } else if w.recent {
+                                            folder-typed = w.open;
+                                            folder-refused = "";
+                                            overlay = "folder";
+                                            open-folder(w.open);
+                                        } else {
+                                            overlay = "";
+                                            open-workspace(w.open);
+                                        }
+                                    }
                                 }
-                            }
-                        }
-                        Rectangle {
-                            x: parent.width - 96px;
-                            width: 96px;
-                            if (row.has-hover || end.has-hover) && !w.recent && w.name != workspace && Manage.renaming-workspace != w.name: Chip {
-                                x: parent.width - self.width - 4px;
-                                y: (parent.height - self.height) / 2;
-                                text: Words.say(Words.lang, "desktop-rename");
-                            }
-                            end := TouchArea {
-                                enabled: !w.recent && w.name != workspace && Manage.renaming-workspace != w.name;
-                                clicked => {
-                                    Manage.rename-refused = "";
-                                    Manage.renaming-workspace = w.name;
+                                Rectangle {
+                                    x: parent.width - 96px;
+                                    width: 96px;
+                                    if (row.has-hover || end.has-hover) && !w.recent && w.name != workspace && Manage.renaming-workspace != w.name: Chip {
+                                        x: parent.width - self.width - 4px;
+                                        y: (parent.height - self.height) / 2;
+                                        text: Words.say(Words.lang, "desktop-rename");
+                                    }
+                                    end := TouchArea {
+                                        enabled: !w.recent && w.name != workspace && Manage.renaming-workspace != w.name;
+                                        clicked => {
+                                            Manage.rename-refused = "";
+                                            Manage.renaming-workspace = w.name;
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -1927,7 +1947,7 @@ export component App inherits Window {
         x: (root.width - self.width) / 2;
         y: 120px;
         width: min(640px, root.width - 32px);
-        height: listed.preferred-height;
+        height: min(listed.preferred-height, root.height - 136px);
         Rectangle {
             background: Theme.raised;
             border-radius: 10px;
@@ -1973,35 +1993,57 @@ export component App inherits Window {
                             }
                         }
                     }
-                    for r[i] in palette-rows: VerticalLayout {
-                        if r.heading != "": Small {
-                            text: r.heading;
-                            height: 26px;
-                            vertical-alignment: bottom;
-                        }
-                        Rectangle {
-                            height: 32px;
-                            border-radius: 6px;
-                            background: i == palette-at ? Theme.control : (choice.has-hover ? Theme.card : transparent);
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                spacing: 10px;
-                                Text {
-                                    text: r.said;
-                                    color: Theme.text;
-                                    overflow: elide;
-                                    vertical-alignment: center;
-                                    horizontal-stretch: 1;
+                    results := ScrollView {
+                        vertical-stretch: 1;
+                        min-height: min(found.preferred-height, 64px);
+                        preferred-height: found.preferred-height;
+                        content-width: self.visible-width;
+                        content-height: found.preferred-height;
+                        found := VerticalLayout {
+                            accessible-role: list;
+                            accessible-label: Words.say(Words.lang, "desktop-search");
+                            width: results.visible-width;
+                            spacing: 2px;
+                            for r[i] in palette-rows: VerticalLayout {
+                                property <bool> on: i == palette-at;
+                                changed on => {
+                                    if self.on && self.y + self.height > results.visible-height - results.content-y {
+                                        results.content-y = results.visible-height - self.y - self.height;
+                                    }
+                                    if self.on && self.y < -results.content-y {
+                                        results.content-y = -self.y;
+                                    }
                                 }
-                                if r.caps != "": Cap {
-                                    y: (parent.height - 20px) / 2;
-                                    text: r.caps;
+                                if r.heading != "": Small {
+                                    text: r.heading;
+                                    height: 26px;
+                                    vertical-alignment: bottom;
                                 }
-                            }
-                            choice := TouchArea {
-                                clicked => {
-                                    palette-chose(r.does);
+                                Rectangle {
+                                    height: 32px;
+                                    border-radius: 6px;
+                                    background: i == palette-at ? Theme.control : (choice.has-hover ? Theme.card : transparent);
+                                    HorizontalLayout {
+                                        padding-left: 10px;
+                                        padding-right: 10px;
+                                        spacing: 10px;
+                                        Text {
+                                            text: r.said;
+                                            color: Theme.text;
+                                            overflow: elide;
+                                            vertical-alignment: center;
+                                            horizontal-stretch: 1;
+                                        }
+                                        if r.caps != "": Cap {
+                                            y: (parent.height - 20px) / 2;
+                                            text: r.caps;
+                                        }
+                                    }
+                                    choice := TouchArea {
+                                        clicked => {
+                                            palette-chose(r.does);
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2194,28 +2236,32 @@ export component App inherits Window {
             accessible-role: list;
             x: max(8px, min(Narrow.folded-x, root.width - self.width - 8px));
             y: Narrow.folded-y;
-            width: max(200px, folds.preferred-width);
-            height: folds.preferred-height;
+            width: max(200px, folds.preferred-width + 16px);
+            height: min(folds.preferred-height, root.height - self.y - 8px);
             background: Theme.raised;
             border-radius: 8px;
             border-width: 1px;
             border-color: Theme.rule;
-            folds := VerticalLayout {
-                padding: 8px;
-                spacing: 6px;
-                for p[j] in Narrow.folded: HorizontalLayout {
-                    alignment: start;
-                    Chip {
-                        solid: true;
-                        struck: Narrow.folded-nots[j];
-                        text: p.said;
-                        count: p.caps;
-                        clicked => {
-                            overlay = "";
-                            Narrow.picked(Narrow.pills.length + j);
-                        }
-                        dropped => {
-                            Narrow.dropped(Narrow.pills.length + j);
+            fold-scroll := ScrollView {
+                content-width: self.visible-width;
+                content-height: folds.preferred-height;
+                folds := VerticalLayout {
+                    padding: 8px;
+                    spacing: 6px;
+                    for p[j] in Narrow.folded: HorizontalLayout {
+                        alignment: start;
+                        Chip {
+                            solid: true;
+                            struck: Narrow.folded-nots[j];
+                            text: p.said;
+                            count: p.caps;
+                            clicked => {
+                                overlay = "";
+                                Narrow.picked(Narrow.pills.length + j);
+                            }
+                            dropped => {
+                                Narrow.dropped(Narrow.pills.length + j);
+                            }
                         }
                     }
                 }
@@ -4706,7 +4752,7 @@ export component App inherits Window {
             x: (root.width - self.width + Moved.dw) / 2 + Moved.dx;
             y: max(16px, (root.height - self.height + Moved.dh) / 2) + Moved.dy;
             width: max(320px, min(1040px, root.width - 32px) + Moved.dw);
-            height: max(160px, keysheet.preferred-height + Moved.dh);
+            height: max(160px, min(keysheet.preferred-height, root.height - 32px) + Moved.dh);
             clip: true;
             Mover { room-x: keys.absolute-position.x; room-y: keys.absolute-position.y; room-w: root.width; room-h: root.height; }
             background: Theme.raised;
@@ -4735,32 +4781,43 @@ export component App inherits Window {
                     font-size: 17px;
                     font-weight: 600;
                 }
-                HorizontalLayout {
-                    spacing: 22px;
-                    for c in help: VerticalLayout {
+                keyscroll := ScrollView {
+                    vertical-stretch: 1;
+                    min-height: min(keybody.preferred-height, 80px);
+                    preferred-height: keybody.preferred-height;
+                    content-width: self.visible-width;
+                    content-height: keybody.preferred-height;
+                    keybody := VerticalLayout {
+                        width: keyscroll.visible-width;
                         spacing: 18px;
-                        alignment: start;
-                        for g in c.groups: VerticalLayout {
-                            spacing: 6px;
-                            Heading {
-                                text: g.title;
-                            }
-                            for l in g.lines: HorizontalLayout {
-                                spacing: 10px;
-                                Cap {
-                                    text: l.caps;
-                                }
-                                Text {
-                                    text: l.said;
-                                    color: Theme.text;
-                                    vertical-alignment: center;
+                        HorizontalLayout {
+                            spacing: 22px;
+                            for c in help: VerticalLayout {
+                                spacing: 18px;
+                                alignment: start;
+                                for g in c.groups: VerticalLayout {
+                                    spacing: 6px;
+                                    Heading {
+                                        text: g.title;
+                                    }
+                                    for l in g.lines: HorizontalLayout {
+                                        spacing: 10px;
+                                        Cap {
+                                            text: l.caps;
+                                        }
+                                        Text {
+                                            text: l.said;
+                                            color: Theme.text;
+                                            vertical-alignment: center;
+                                        }
+                                    }
                                 }
                             }
                         }
+                        Small {
+                            text: Words.say(Words.lang, "desktop-help-says");
+                        }
                     }
-                }
-                Small {
-                    text: Words.say(Words.lang, "desktop-help-says");
                 }
             }
             Cross {
@@ -5022,68 +5079,73 @@ export component App inherits Window {
             x: (root.width - self.width) / 2;
             y: 120px;
             width: min(560px, root.width - 32px);
-            height: fated.preferred-height;
+            height: min(fated.preferred-height, root.height - 136px);
             background: Theme.raised;
             border-radius: 12px;
             border-width: 1px;
             border-color: Theme.rule;
-            fated := VerticalLayout {
-                padding: 22px;
-                spacing: 12px;
-                Text {
-                    text: Pages.fates-title;
-                    color: Theme.text;
-                    font-size: 17px;
-                    font-weight: 600;
-                }
-                Text {
-                    text: Pages.fates-says;
-                    color: Theme.low;
-                    wrap: word-wrap;
-                }
-                for f[i] in Pages.fates: Rectangle {
-                    accessible-role: list-item;
-                    accessible-label: f.title;
-                    accessible-item-selected: i == Pages.fate;
-                    border-radius: 8px;
-                    background: i == Pages.fate ? Theme.card : transparent;
-                    border-width: 1px;
-                    border-color: i == Pages.fate ? Theme.accent : Theme.rule;
-                    VerticalLayout {
-                        padding: 10px;
-                        spacing: 2px;
-                        Text {
-                            text: (i == Pages.fate ? "● " : "○ ") + f.title;
-                            color: Theme.text;
+            fate-scroll := ScrollView {
+                content-width: self.visible-width;
+                content-height: fated.preferred-height;
+                    fated := VerticalLayout {
+                    width: fate-scroll.visible-width;
+                    padding: 22px;
+                    spacing: 12px;
+                    Text {
+                        text: Pages.fates-title;
+                        color: Theme.text;
+                        font-size: 17px;
+                        font-weight: 600;
+                    }
+                    Text {
+                        text: Pages.fates-says;
+                        color: Theme.low;
+                        wrap: word-wrap;
+                    }
+                    for f[i] in Pages.fates: Rectangle {
+                        accessible-role: list-item;
+                        accessible-label: f.title;
+                        accessible-item-selected: i == Pages.fate;
+                        border-radius: 8px;
+                        background: i == Pages.fate ? Theme.card : transparent;
+                        border-width: 1px;
+                        border-color: i == Pages.fate ? Theme.accent : Theme.rule;
+                        VerticalLayout {
+                            padding: 10px;
+                            spacing: 2px;
+                            Text {
+                                text: (i == Pages.fate ? "● " : "○ ") + f.title;
+                                color: Theme.text;
+                            }
+                            Text {
+                                text: f.said;
+                                color: Theme.low;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
                         }
-                        Text {
-                            text: f.said;
-                            color: Theme.low;
-                            font-size: 12px;
-                            wrap: word-wrap;
+                        TouchArea {
+                            clicked => {
+                                Pages.fate = i;
+                            }
                         }
                     }
-                    TouchArea {
-                        clicked => {
-                            Pages.fate = i;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        Button {
+                            text: Words.say(Words.lang, "desktop-cancel");
+                            clicked => {
+                                overlay = "";
+                            }
                         }
-                    }
-                }
-                HorizontalLayout {
-                    spacing: 8px;
-                    alignment: end;
-                    Button {
-                        text: Words.say(Words.lang, "desktop-cancel");
-                        clicked => {
-                            overlay = "";
-                        }
-                    }
-                    Button {
-                        text: Words.say(Words.lang, "desktop-series-fates-yes");
-                        primary: true;
-                        clicked => {
-                            overlay = "";
-                            Pages.fated();
+                        Button {
+                            text: Words.say(Words.lang, "desktop-series-fates-yes");
+                            primary: true;
+                            clicked => {
+                                overlay = "";
+                                Pages.fated();
+                            }
                         }
                     }
                 }

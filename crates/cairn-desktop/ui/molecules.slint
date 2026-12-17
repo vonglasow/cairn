@@ -1,5 +1,6 @@
 import { Words, Theme, Pill, AgentData, Agents, CardData, Cards, StepData, Other, Form, Manage, Moved, Motion, Posed, RuleSeg } from "tokens.slint";
 import { Small, Cap, Mover, Grip, Button, Tag, Backdrop, Cross } from "atoms.slint";
+import { ScrollView } from "std-widgets.slint";
 
 export component Throwing inherits HorizontalLayout {
     callback thrown();
@@ -54,23 +55,36 @@ export component Sheet inherits Rectangle {
         Mover { room-x: root.absolute-position.x; room-y: root.absolute-position.y; room-w: root.width; room-h: root.height; }
         inside := VerticalLayout {
             padding: 20px;
-            spacing: 10px;
             Text {
                 text: root.title;
                 font-size: 18px;
                 font-weight: 600;
                 color: Theme.text;
             }
-            @children
-            if Manage.done != "": Text {
-                text: Manage.done;
-                color: Theme.text;
-                wrap: word-wrap;
-            }
-            if Manage.said != "" && Manage.said-of == "": Text {
-                text: Manage.said;
-                color: Theme.wrong;
-                wrap: word-wrap;
+            body := ScrollView {
+                property <length> held: content.preferred-height > 10px ? content.preferred-height : 0;
+                vertical-stretch: 1;
+                min-height: min(self.held, 80px);
+                preferred-height: self.held;
+                content-width: self.visible-width;
+                content-height: max(self.visible-height, content.preferred-height);
+                content := VerticalLayout {
+                    width: body.visible-width;
+                    height: max(body.visible-height, self.preferred-height);
+                    padding-top: 10px;
+                    spacing: 10px;
+                    @children
+                    if Manage.done != "": Text {
+                        text: Manage.done;
+                        color: Theme.text;
+                        wrap: word-wrap;
+                    }
+                    if Manage.said != "" && Manage.said-of == "": Text {
+                        text: Manage.said;
+                        color: Theme.wrong;
+                        wrap: word-wrap;
+                    }
+                }
             }
         }
         Cross {

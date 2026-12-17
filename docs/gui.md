@@ -57,7 +57,7 @@ line or from an agent show by themselves.
 
 ## Keys
 
-<kbd>?</kbd> shows every key. The main keys:
+<kbd>?</kbd> shows every key. In a small window, scroll to see the rest. A sheet or a list that is taller than the window scrolls too. The main keys:
 
 | Key | Action |
 |---|---|
