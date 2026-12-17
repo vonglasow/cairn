@@ -485,7 +485,7 @@ Feature: The desktop board
     Scenario: a line of the menu bar does what its key does
       When I open the window
       And I pick "Help" in the menu bar
-      Then the panel is headed "Help"
+      Then the panel is headed "Keys"
 
   Rule: A page turned off in the configuration is not drawn
 

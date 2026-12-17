@@ -65,6 +65,7 @@ export component App inherits Window {
     in property <[KeyCap]> bar;
     callback bar-chose(string);
     in property <[HelpColumn]> help;
+    in property <[HelpColumn]> help-wide;
     in-out property <string> palette-typed;
     in property <string> palette-hint;
     in property <[PaletteRow]> palette-rows;
@@ -4945,7 +4946,7 @@ export component App inherits Window {
                         spacing: 18px;
                         HorizontalLayout {
                             spacing: 22px;
-                            for c in help: VerticalLayout {
+                            for c in root.width >= 1200px ? help-wide : help: VerticalLayout {
                                 spacing: 18px;
                                 alignment: start;
                                 for g in c.groups: VerticalLayout {

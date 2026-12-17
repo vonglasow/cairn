@@ -6,7 +6,7 @@ use crate::ui::{
 };
 use crate::{Held, each, moved};
 use cairn_core::engine::Request;
-use cairn_view::keys::{KEYS, Waiting, at_once, chord, find, help, palette, starts};
+use cairn_view::keys::{KEYS, Waiting, at_once, chord, find, help, palette, spread, starts};
 use cairn_view::screen::{Click, Way};
 use slint::platform::Key;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -96,37 +96,40 @@ pub fn wire(
     sends: impl Fn(Vec<Request>) + Clone + 'static,
     redraw: impl Fn() + Clone + 'static,
 ) {
-    let columns: Vec<Vec<HelpGroup>> = {
-        let groups: Vec<HelpGroup> = help(cairn_text::spoken())
-            .into_iter()
-            .map(|(title, lines)| HelpGroup {
-                title: title.into(),
-                lines: model(
-                    lines
-                        .into_iter()
-                        .map(|(caps, said)| KeyCap {
-                            caps: caps.into(),
-                            said: said.into(),
-                            ..Default::default()
-                        })
-                        .collect(),
-                ),
-            })
-            .collect();
-        let mut columns = vec![vec![], vec![], vec![]];
-        for (i, g) in groups.into_iter().enumerate() {
-            columns[i % 3].push(g);
+    let groups: Vec<HelpGroup> = help(cairn_text::spoken())
+        .into_iter()
+        .map(|(title, lines)| HelpGroup {
+            title: title.into(),
+            lines: model(
+                lines
+                    .into_iter()
+                    .map(|(caps, said)| KeyCap {
+                        caps: caps.into(),
+                        said: said.into(),
+                        ..Default::default()
+                    })
+                    .collect(),
+            ),
+        })
+        .collect();
+    let heights: Vec<usize> = groups.iter().map(|g| g.lines.row_count() + 2).collect();
+    let columns = |n: usize| {
+        let mut columns = vec![vec![]; n];
+        for (g, c) in groups.iter().zip(spread(&heights, n)) {
+            columns[c].push(g.clone());
         }
-        columns
+        model(
+            columns
+                .into_iter()
+                .filter(|c| !c.is_empty())
+                .map(|groups| HelpColumn {
+                    groups: model(groups),
+                })
+                .collect(),
+        )
     };
-    ui.set_help(model(
-        columns
-            .into_iter()
-            .map(|groups| HelpColumn {
-                groups: model(groups),
-            })
-            .collect(),
-    ));
+    ui.set_help(columns(3));
+    ui.set_help_wide(columns(4));
     let wait = {
         let held = held.clone();
         move |ui: &App, w: Waiting| {

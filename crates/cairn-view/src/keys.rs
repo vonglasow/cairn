@@ -203,6 +203,34 @@ pub fn help(lang: Lang) -> Vec<(String, Vec<(&'static str, String)>)> {
         .collect()
 }
 
+/// The column of each help group, in reading order, so the tallest column is as short as it can be.
+pub fn spread(heights: &[usize], columns: usize) -> Vec<usize> {
+    let n = heights.len();
+    let sum = |a: usize, b: usize| heights[a..b].iter().sum::<usize>();
+    // tallest[j][i]: the least tallest column for the first i groups in j columns; cut[j][i]: where the last one starts.
+    let mut tallest = vec![vec![usize::MAX; n + 1]; columns + 1];
+    let mut cut = vec![vec![0; n + 1]; columns + 1];
+    tallest[0][0] = 0;
+    for j in 1..=columns {
+        for i in 0..=n {
+            for k in 0..=i {
+                let t = tallest[j - 1][k].max(sum(k, i));
+                if tallest[j - 1][k] != usize::MAX && t <= tallest[j][i] {
+                    (tallest[j][i], cut[j][i]) = (t, k);
+                }
+            }
+        }
+    }
+    let mut column = vec![0; n];
+    let mut i = n;
+    for j in (1..=columns).rev() {
+        let k = cut[j][i];
+        column[k..i].fill(j - 1);
+        i = k;
+    }
+    column
+}
+
 /// One line of the palette.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
@@ -625,6 +653,14 @@ pub fn bar(
 mod tests {
     use super::*;
     use crate::screen::Carry;
+
+    #[test]
+    fn the_help_groups_spread_in_reading_order_so_no_column_is_much_taller() {
+        let groups = [8, 3, 19, 5, 9, 17];
+        assert_eq!(spread(&groups, 4), [0, 0, 1, 2, 2, 3]);
+        assert_eq!(spread(&groups, 3), [0, 0, 1, 1, 2, 2]);
+        assert_eq!(spread(&[4, 4], 3), [0, 1]);
+    }
 
     #[test]
     fn several_deleted_name_what_goes_with_them_first() {
