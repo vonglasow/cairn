@@ -1265,7 +1265,8 @@ impl Node {
                 if req.args.contains_key("listening") {
                     p.listen(&ws.folder)?;
                 }
-                p.sweep(&*m);
+                let running = p.running(&*m);
+                p.sweep(&*m, &running);
                 let set = self.board(msg, Request::new("config.show"))?.1;
                 let value = |k: &str| {
                     set["settings"]
@@ -1306,7 +1307,6 @@ impl Node {
                                 w.folder == ws.folder && !matches!(w.why, Why::Default | Why::Home)
                             })
                 };
-                let running = p.running(&*m);
                 let ids: Vec<&str> = running.iter().map(|s| s.session_id.as_str()).collect();
                 let holders = agent::holders(&ws.notes.join("tasks"), &ids);
                 for s in &running {
@@ -3016,10 +3016,15 @@ mod tests {
         );
     }
 
-    struct Fake(std::sync::Mutex<Vec<String>>, std::sync::atomic::AtomicU64);
+    struct Fake(
+        std::sync::Mutex<Vec<String>>,
+        std::sync::atomic::AtomicU64,
+        std::sync::atomic::AtomicU64,
+    );
 
     impl Machine for Fake {
         fn alive(&self, pid: u32) -> bool {
+            self.2.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             pid < 3 || pid == 4
         }
         fn ancestors(&self, _: u32) -> Vec<String> {
@@ -3081,7 +3086,11 @@ mod tests {
             vars: HashMap::from([("HOME".to_string(), data.display().to_string())]),
             data: data.clone(),
         };
-        let fake = Arc::new(Fake(std::sync::Mutex::new(vec![]), Default::default()));
+        let fake = Arc::new(Fake(
+            std::sync::Mutex::new(vec![]),
+            Default::default(),
+            Default::default(),
+        ));
         let mut node = Node::new(env, "s").with_machine(fake.clone());
         let mut ask = |action: &str, args: J| {
             let msg = json!({"ask": {"action": action, "args": args, "confirmed": true}, "cwd": repo, "again": false});
@@ -3196,7 +3205,11 @@ mod tests {
             vars: HashMap::from([("HOME".to_string(), home)]),
             data: data.clone(),
         };
-        let fake = Arc::new(Fake(std::sync::Mutex::new(vec![]), Default::default()));
+        let fake = Arc::new(Fake(
+            std::sync::Mutex::new(vec![]),
+            Default::default(),
+            Default::default(),
+        ));
         let mut node = Node::new(env, "s").with_machine(fake.clone());
         let mut ask = |action: &str, args: J, again: bool| {
             let msg = json!({"ask": {"action": action, "args": args, "confirmed": true}, "cwd": w, "again": again});
@@ -3235,9 +3248,12 @@ mod tests {
             )),
             "no-such-session"
         );
+        fake.2.store(0, std::sync::atomic::Ordering::Relaxed);
         let listed = body(ask("agent.list", json!({}), false));
         let agents = listed["agents"].as_array().unwrap();
         assert_eq!(agents.len(), 3);
+        let files = fs::read_dir(claude.join("sessions")).unwrap().count() as u64;
+        assert_eq!(fake.2.load(std::sync::atomic::Ordering::Relaxed), files);
         let tied: Vec<(&J, &J)> = agents.iter().map(|a| (&a["short"], &a["tied"])).collect();
         assert_eq!(
             tied,

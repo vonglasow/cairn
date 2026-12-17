@@ -26,7 +26,7 @@ the task that needs it.
 | `cairn-text` | core (types), fluent-bundle, anstyle, serde_json; insta to test |
 | `cairn-view` | core (types), text, serde, serde-saphyr, thiserror |
 | `cairn-v1` | core (types), rusqlite (bundled), serde_json, toml |
-| `cairn-node` | core, crypto, net, ipc, text, v1, serde_json, toml_edit, notify, directories, tracing, jiff (the system time zone), ureq, flate2, tar, sha2 (the upgrade, the notes), tokio (the runtime of `cairn-net`) |
+| `cairn-node` | core, crypto, net, ipc, text, v1, serde_json, toml_edit, notify, directories, tracing, jiff (the system time zone), ureq, flate2, tar, sha2 (the upgrade, the notes), rustix (is a process alive, on Unix), tokio (the runtime of `cairn-net`) |
 | `cairn-cli` | ipc, text, mcp, clap, clap_complete, rpassword (a secret asked at the terminal) |
 | `cairn` | cli, node, desktop — the one binary `cairn`: `cairn node` runs the node, `cairn gui` the window, the rest is the command line |
 | `cairn-mcp` | core, ipc, text, serde_json |

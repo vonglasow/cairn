@@ -188,15 +188,14 @@ impl Places {
     }
 
     /// Takes away the asks of sessions no longer running, and the marks of windows long gone.
-    pub fn sweep(&self, m: &dyn Machine) {
+    pub fn sweep(&self, m: &dyn Machine, running: &[a::Session]) {
         let Some(dir) = &self.asks else { return };
-        let running: Vec<String> = self.running(m).into_iter().map(|s| s.session_id).collect();
         for e in fs::read_dir(dir).into_iter().flatten().flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
             let id = name.trim_end_matches(".json").trim_end_matches(".answer");
             let stale = match name.starts_with("listening-") {
                 true => Self::age_ms(m, &e.path()).is_some_and(|age| age > LISTEN_KEPT_MS),
-                false => id != name && !running.iter().any(|r| r == id),
+                false => id != name && !running.iter().any(|r| r.session_id == id),
             };
             if stale {
                 let _ = fs::remove_file(e.path());
@@ -671,12 +670,23 @@ fn tty_of(pid: u32) -> String {
 }
 
 impl Machine for System {
+    #[cfg(unix)]
     fn alive(&self, pid: u32) -> bool {
-        match cfg!(windows) {
-            true => out(Command::new("tasklist").args(["/FI", &format!("PID eq {pid}"), "/NH"]))
-                .contains(&pid.to_string()),
-            false => ran(Command::new("kill").args(["-0", &pid.to_string()])).is_ok(),
-        }
+        let pid = i32::try_from(pid)
+            .ok()
+            .and_then(rustix::process::Pid::from_raw);
+        pid.is_some_and(|p| {
+            !matches!(
+                rustix::process::test_kill_process(p),
+                Err(rustix::io::Errno::SRCH)
+            )
+        })
+    }
+
+    #[cfg(windows)]
+    fn alive(&self, pid: u32) -> bool {
+        out(Command::new("tasklist").args(["/FI", &format!("PID eq {pid}"), "/NH"]))
+            .contains(&pid.to_string())
     }
 
     fn ancestors(&self, pid: u32) -> Vec<String> {

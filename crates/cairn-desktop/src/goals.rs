@@ -185,7 +185,10 @@ fn ranked<'a>(cards: impl Iterator<Item = &'a Card>) -> Vec<&'a Card> {
 /// Shows the tree and the objective chosen from the node.
 pub fn show(ui: &App, node: &mut Node, held: &mut Held, today: Day) -> Result<(), Refusal> {
     let g = ui.global::<Goals>();
-    let all = node.ask(&Request::new("objective.list"))?;
+    let all = held
+        .board
+        .as_ref()
+        .map_or(J::Null, |b| b.objective_list.clone());
     let all = all["objectives"].as_array().cloned().unwrap_or_default();
     let narrowed = held.filters.narrows_objectives();
     let rows: Vec<(Row, bool)> = match narrowed {

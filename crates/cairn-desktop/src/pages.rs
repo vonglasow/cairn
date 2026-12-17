@@ -169,11 +169,7 @@ pub fn counts(ui: &App, node: &mut Node, held: &Held, today: Day) -> Result<(), 
                     false => String::new(),
                 },
                 _ => {
-                    let n = series(
-                        &node.ask(&Request::new("series.list"))?,
-                        cairn_text::spoken(),
-                    )
-                    .len();
+                    let n = series(&b.series_list, cairn_text::spoken()).len();
                     count(n, n)
                 }
             }
@@ -321,7 +317,10 @@ pub fn show(ui: &App, node: &mut Node, held: &mut Held, today: Day) -> Result<()
             ));
         }
         "series" => {
-            let list = node.ask(&Request::new("series.list"))?;
+            let list = held
+                .board
+                .as_ref()
+                .map_or(J::Null, |b| b.series_list.clone());
             let found = series(&list, cairn_text::spoken());
             let kept = match held.series_kept.as_str() {
                 "" => "all",

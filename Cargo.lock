@@ -1072,6 +1072,7 @@ dependencies = [
  "directories",
  "flate2",
  "jiff",
+ "rustix 1.1.6",
  "serde_json",
  "sha2",
  "tar",

@@ -130,6 +130,8 @@ struct Board {
     stopped: Vec<u64>,
     rings: BTreeMap<u64, String>,
     read_only: bool,
+    series_list: J,
+    objective_list: J,
 }
 
 fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
@@ -264,6 +266,8 @@ fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
             .filter_map(|s| s["number"].as_u64())
             .collect(),
         rings: BTreeMap::new(),
+        series_list: series,
+        objective_list: objectives,
     })
 }
 
@@ -917,6 +921,7 @@ impl Windows {
                 .as_deref()
                 .is_some_and(|n| here(&w.ui) == n || w.ui.get_workspace() == n)
         }) {
+            w.ui.invoke_reread();
             return w.ui.show();
         }
         let ui = App::new()?;
@@ -1459,13 +1464,23 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
         slint::TimerMode::Repeated,
         Duration::from_secs(2),
         move || {
-            if let Some(ui) = ui.upgrade().filter(|ui| ui.get_overlay() == "task") {
-                task::tick(&ui, &mut node.borrow_mut(), &mut held.borrow_mut());
+            if let Some(ui) = ui.upgrade() {
+                tick(&ui, &node, &held, &refresh);
             }
-            refresh();
         },
     );
     timer
+}
+
+/// What the timer does each two seconds; nothing while the window is closed.
+fn tick(ui: &App, node: &RefCell<Node>, held: &RefCell<Held>, refresh: &dyn Fn()) {
+    if !ui.window().is_visible() {
+        return;
+    }
+    if ui.get_overlay() == "task" {
+        task::tick(ui, &mut node.borrow_mut(), &mut held.borrow_mut());
+    }
+    refresh();
 }
 
 fn now_ms() -> u64 {
@@ -1631,6 +1646,28 @@ mod tests {
     }
 
     #[test]
+    fn a_window_closed_reads_nothing_on_the_timer() {
+        let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+        let _ = slint::platform::set_platform(Box::new(Pictures(window)));
+        let ui = App::new().unwrap();
+        let node = RefCell::new(Node {
+            line: None,
+            socket: "cairn-none.sock".into(),
+            bin: Some("/nonexistent".into()),
+            workspace: None,
+            shown: vec![],
+        });
+        let held = RefCell::new(Held::default());
+        let read = std::cell::Cell::new(0);
+        let refresh = || read.set(read.get() + 1);
+        tick(&ui, &node, &held, &refresh);
+        assert_eq!(read.get(), 0);
+        ui.show().unwrap();
+        tick(&ui, &node, &held, &refresh);
+        assert_eq!(read.get(), 1);
+    }
+
+    #[test]
     fn the_window_wears_the_logo() {
         let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
         let _ = slint::platform::set_platform(Box::new(Pictures(window)));
@@ -1786,6 +1823,8 @@ mod tests {
             stopped: vec![],
             rings: BTreeMap::from([(42, "waiting".to_string())]),
             read_only: false,
+            series_list: J::Null,
+            objective_list: J::Null,
             workspaces: vec![
                 ("cairn".into(), "blue".into(), true, false),
                 ("garden".into(), "".into(), false, true),
