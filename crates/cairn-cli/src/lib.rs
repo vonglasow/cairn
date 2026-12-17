@@ -181,52 +181,59 @@ fn command() -> Command {
     for a in ACTIONS.iter().filter(|a| !a.name.contains('.')) {
         root = root.subcommand(leaf(a, a.name));
     }
-    root.subcommand(Command::new("gui").about(words("group-gui")))
-        .subcommand(Command::new("tray").about(words("group-tray")))
-        .subcommand(
-            Command::new("anchor")
-                .about(words("group-anchor"))
-                .subcommand(
-                    Command::new("forget")
-                        .about(words("anchor-forget-short"))
-                        .arg(
-                            Arg::new("device")
-                                .required(true)
-                                .help(words("anchor-forget--device")),
-                        ),
-                ),
-        )
-        .subcommand(
-            Command::new("mcp")
-                .about(words("group-mcp"))
-                .subcommand_required(true)
-                .subcommand(
-                    with_examples(Command::new("serve"), "mcp-serve")
-                        .about(words("mcp-serve-short"))
-                        .arg(
-                            Arg::new("access")
-                                .long("access")
-                                .default_value("read")
-                                .value_parser(PossibleValuesParser::new(["read", "write", "full"]))
-                                .help(words("mcp-serve--access")),
-                        ),
-                ),
-        )
-        .subcommand(
-            with_examples(Command::new("fixtures"), "fixtures")
-                .about(words("fixtures-short"))
-                .arg(Arg::new("from").long("from").help(words("fixtures--from"))),
-        )
-        .subcommand(
-            with_examples(Command::new("completion"), "completion")
-                .about(words("completion-short"))
-                .arg(
-                    Arg::new("shell")
-                        .required(true)
-                        .value_parser(clap::value_parser!(clap_complete::Shell))
-                        .help(words("completion--shell")),
-                ),
-        )
+    root.subcommand(
+        Command::new("gui").about(words("group-gui")).arg(
+            Arg::new("task")
+                .long("task")
+                .value_parser(clap::value_parser!(u64))
+                .help(words("gui--task")),
+        ),
+    )
+    .subcommand(Command::new("tray").about(words("group-tray")))
+    .subcommand(
+        Command::new("anchor")
+            .about(words("group-anchor"))
+            .subcommand(
+                Command::new("forget")
+                    .about(words("anchor-forget-short"))
+                    .arg(
+                        Arg::new("device")
+                            .required(true)
+                            .help(words("anchor-forget--device")),
+                    ),
+            ),
+    )
+    .subcommand(
+        Command::new("mcp")
+            .about(words("group-mcp"))
+            .subcommand_required(true)
+            .subcommand(
+                with_examples(Command::new("serve"), "mcp-serve")
+                    .about(words("mcp-serve-short"))
+                    .arg(
+                        Arg::new("access")
+                            .long("access")
+                            .default_value("read")
+                            .value_parser(PossibleValuesParser::new(["read", "write", "full"]))
+                            .help(words("mcp-serve--access")),
+                    ),
+            ),
+    )
+    .subcommand(
+        with_examples(Command::new("fixtures"), "fixtures")
+            .about(words("fixtures-short"))
+            .arg(Arg::new("from").long("from").help(words("fixtures--from"))),
+    )
+    .subcommand(
+        with_examples(Command::new("completion"), "completion")
+            .about(words("completion-short"))
+            .arg(
+                Arg::new("shell")
+                    .required(true)
+                    .value_parser(clap::value_parser!(clap_complete::Shell))
+                    .help(words("completion--shell")),
+            ),
+    )
 }
 
 /// A secret, asked at the terminal with nothing shown, or read as a line from standard input.
@@ -538,7 +545,7 @@ pub type Anchor = fn(Option<String>, &dyn Fn(&str)) -> Result<(), Refusal>;
 /// The parts of cairn the command line starts.
 pub struct Parts {
     /// Opens the window.
-    pub gui: fn(Option<String>) -> ExitCode,
+    pub gui: fn(Option<String>, Option<u64>) -> ExitCode,
     /// Runs the node.
     pub node: fn(Option<String>) -> ExitCode,
     /// Shows the item in the menu bar while the node runs.
@@ -551,7 +558,7 @@ pub struct Parts {
 pub fn run(parts: &Parts) -> ExitCode {
     let args = given();
     if args.len() == 1 && !std::io::stdin().is_terminal() {
-        return (parts.gui)(None);
+        return (parts.gui)(None, None);
     }
     let mut cli = command();
     let m = match cli.try_get_matches_from_mut(&args) {
@@ -574,7 +581,10 @@ pub fn run(parts: &Parts) -> ExitCode {
         return ExitCode::from(2);
     };
     match (group, gm.subcommand()) {
-        ("gui", _) => (parts.gui)(workspace.map(str::to_string)),
+        ("gui", _) => (parts.gui)(
+            workspace.map(str::to_string),
+            gm.get_one::<u64>("task").copied(),
+        ),
         ("tray", _) => (parts.tray)(),
         ("anchor", None) => said(
             (parts.anchor)(None, &|link| println!("{link}")).map(|()| json!({})),
@@ -618,5 +628,19 @@ pub fn run(parts: &Parts) -> ExitCode {
             Some(a) => said(action(a, vm, workspace), as_json),
             None => ExitCode::from(2),
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_window_opens_on_a_task() {
+        let m = command()
+            .try_get_matches_from(["cairn", "gui", "--task", "7"])
+            .unwrap();
+        let gui = m.subcommand_matches("gui").unwrap();
+        assert_eq!(gui.get_one::<u64>("task"), Some(&7));
     }
 }

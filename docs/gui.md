@@ -171,6 +171,22 @@ its task, its context and its tokens. See
 - With `agents.permissions = true`, a session asks on its card: **Allow** or
   **Deny**, and **Answer…** for its questions.
 
+## Notifications
+
+cairn tells you two things with a notification of the system:
+
+| Notification | Click on it | Buttons (macOS) |
+|---|---|---|
+| A session waits for you | goes to the session's terminal | **Allow**, **Deny**, **Go to session** when it asks to use a tool; one button per option when it asks one question |
+| A reminder of a deadline | opens the task in the window | **Done** sets the task done; **Later** shows it again in an hour |
+
+- On macOS, the notifications come from cairn. The first one asks you to
+  allow them.
+- A notification of a session goes away when the session no longer waits.
+- On Linux, a notification has no button.
+
+`cairn gui --task 12` opens the window on task 12.
+
 ## Labels, backups, settings
 
 - **Labels** (<kbd>⇧L</kbd>): <kbd>n</kbd> new, <kbd>r</kbd> rename,

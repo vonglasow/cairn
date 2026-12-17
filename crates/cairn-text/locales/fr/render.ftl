@@ -50,3 +50,5 @@ node-reminder-says = { $before ->
     [0] #{ $number } { $title } : échéance maintenant
    *[other] #{ $number } { $title } : échéance dans { $before }
 }
+node-reminder-done = Fait
+node-reminder-later = Plus tard

@@ -799,6 +799,7 @@ group-anchor = Faire tourner l'ancrage de votre serveur : il garde le travail sc
 anchor-forget-short = Libérer la place d'un appareil que vous n'avez plus
 anchor-forget--device = la clé de l'appareil, telle que l'ancrage la liste
 group-gui = Ouvrir la fenêtre
+gui--task = la tâche à ouvrir
 group-tray = Montrer la tâche en focus dans la barre de menus, tant que le nœud tourne
 node--socket = Le socket où le nœud répond ; celui de la personne s'il n'est pas dit
 fixtures-short = Remplir le workspace utilisé avec du travail crédible

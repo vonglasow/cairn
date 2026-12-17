@@ -276,11 +276,39 @@ pub fn answer_of(j: &J) -> Result<(String, J), Refusal> {
     ))
 }
 
-/// The command that shows a notification on this system.
-fn notifier(os: &str, title: &str, said: &str) -> std::process::Command {
-    let mut c = match os {
-        "macos" => {
-            let mut c = std::process::Command::new("osascript");
+/// A notification: what it says, and the commands a click and its buttons run.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Note {
+    /// Its name: a notification of the same id takes its place.
+    pub id: String,
+    /// Its title.
+    pub title: String,
+    /// Its text.
+    pub said: String,
+    /// The command a click on it runs.
+    pub open: Vec<String>,
+    /// Each button: its words, and the command it runs.
+    pub buttons: Vec<(String, Vec<String>)>,
+    /// A button that shows it again later: its words, and after how many seconds.
+    pub later: Option<(String, u64)>,
+}
+
+/// The command that shows a notification on this system: cairn's own notifier when it is there.
+fn notifier(os: &str, app: Option<&Path>, note: &Note) -> Command {
+    let mut c = match (os, app) {
+        ("macos", Some(app)) => {
+            let button = |(label, run): &(String, Vec<String>)| json!({"label": label, "run": run});
+            let mut said = json!({"id": note.id, "title": note.title, "said": note.said,
+                "open": note.open, "buttons": note.buttons.iter().map(button).collect::<Vec<_>>()});
+            if let (Some((label, after)), Some(o)) = (&note.later, said.as_object_mut()) {
+                o.insert("later".into(), json!({"label": label, "after": after}));
+            }
+            let mut c = Command::new(app);
+            c.args(["post".to_string(), said.to_string()]);
+            return c;
+        }
+        ("macos", None) => {
+            let mut c = Command::new("osascript");
             c.args([
                 "-e",
                 "on run argv",
@@ -291,15 +319,34 @@ fn notifier(os: &str, title: &str, said: &str) -> std::process::Command {
             ]);
             c
         }
-        _ => std::process::Command::new("notify-send"),
+        _ => Command::new("notify-send"),
     };
-    c.args([title, said]);
+    c.args([&note.title, &note.said]);
     c
 }
 
+/// cairn's own notifier, beside the running binary in the macOS application.
+fn notifier_app() -> Option<PathBuf> {
+    let bin = std::env::current_exe().ok()?; // nosemgrep: rust.lang.security.current-exe.current-exe
+    let app = bin
+        .parent()?
+        .join("cairn Notifier.app/Contents/MacOS/cairn-notifier");
+    app.is_file().then_some(app)
+}
+
 /// Shows a notification of the system; nothing when it has none.
-pub fn notify(title: &str, said: &str) {
-    if let Ok(mut child) = notifier(std::env::consts::OS, title, said).spawn() {
+pub fn notify(note: &Note) {
+    let app = notifier_app();
+    if let Ok(mut child) = notifier(std::env::consts::OS, app.as_deref(), note).spawn() {
+        std::thread::spawn(move || child.wait());
+    }
+}
+
+/// Takes away the notification of this id, where the system lets cairn.
+pub fn unnotify(id: &str) {
+    if let Some(app) = notifier_app()
+        && let Ok(mut child) = Command::new(app).args(["clear", id]).spawn()
+    {
         std::thread::spawn(move || child.wait());
     }
 }
@@ -353,8 +400,27 @@ mod tests {
 
     #[test]
     fn a_notification_is_the_system_s_own_command() {
+        let note = Note {
+            id: "reminder-3".into(),
+            title: "Reminder".into(),
+            said: "#3 Call".into(),
+            open: vec!["cairn".into(), "gui".into()],
+            buttons: vec![("Done".into(), vec!["cairn".into(), "done".into()])],
+            later: Some(("Later".into(), 3600)),
+        };
+        let app = Path::new("/A/cairn Notifier.app/Contents/MacOS/cairn-notifier");
+        let c = notifier("macos", Some(app), &note);
+        let args: Vec<String> = c.get_args().map(|a| a.to_string_lossy().into()).collect();
+        assert_eq!(c.get_program(), app.as_os_str());
+        assert_eq!(args[0], "post");
+        assert_eq!(
+            serde_json::from_str::<J>(&args[1]).unwrap(),
+            json!({"id": "reminder-3", "title": "Reminder", "said": "#3 Call",
+                "open": ["cairn", "gui"], "buttons": [{"label": "Done", "run": ["cairn", "done"]}],
+                "later": {"label": "Later", "after": 3600}})
+        );
         let said = |os: &str| {
-            let c = notifier(os, "Reminder", "#3 Call");
+            let c = notifier(os, None, &note);
             let args: Vec<String> = c.get_args().map(|a| a.to_string_lossy().into()).collect();
             (
                 c.get_program().to_string_lossy().to_string(),

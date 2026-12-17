@@ -339,9 +339,14 @@ impl Node {
     }
 
     /// The reminders due after `from` and up to `to`, in ms, on every board this node holds.
-    pub fn remind(&self, from: u64, to: u64) -> Vec<cairn_core::engine::reminders::Due> {
+    pub fn remind(&self, from: u64, to: u64) -> Vec<(PathBuf, cairn_core::engine::reminders::Due)> {
         let zone = jiff::tz::TimeZone::system();
-        let due = |b: &Board| cairn_core::engine::reminders::due(b, &zone, from, to);
+        let due = |f: &Path, b: &Board| {
+            cairn_core::engine::reminders::due(b, &zone, from, to)
+                .into_iter()
+                .map(|d| (f.to_path_buf(), d))
+                .collect::<Vec<_>>()
+        };
         let mut seen = std::collections::HashSet::new();
         let mut out: Vec<_> = self
             .stores
@@ -349,11 +354,11 @@ impl Node {
             .inspect(|(f, _)| {
                 seen.insert((*f).clone());
             })
-            .flat_map(|(_, s)| due(&s.engine.board))
+            .flat_map(|(f, s)| due(f, &s.engine.board))
             .collect();
         if let Ok(b) = self.shares.boards.lock() {
             for s in b.values().filter(|s| seen.insert(s.folder.clone())) {
-                out.extend(due(&s.board));
+                out.extend(due(&s.folder, &s.board));
             }
         }
         out
@@ -2444,12 +2449,15 @@ mod tests {
             json!({"title": "Call", "deadline": "+1d 14:00", "remind": ["1h", "0"]}),
         );
         ask(&mut n, json!({"title": "No reminder", "deadline": "+1d"}));
-        let due: Vec<(u64, String)> = n
+        let due: Vec<(bool, u64, String)> = n
             .remind(0, u64::MAX)
             .into_iter()
-            .map(|d| (d.number, d.before))
+            .map(|(folder, d)| (folder.join("board.loro").is_file(), d.number, d.before))
             .collect();
-        assert_eq!(due, [(1, "1h".to_string()), (1, "0".to_string())]);
+        assert_eq!(
+            due,
+            [(true, 1, "1h".to_string()), (true, 1, "0".to_string())]
+        );
     }
 
     #[test]

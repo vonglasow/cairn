@@ -59,6 +59,58 @@ fn told(no: &Refusal) -> String {
     refusal(no, &Style::default()).trim_end().to_string()
 }
 
+/// The notification of a session that waits: a click goes to it, and its buttons answer what it asks.
+pub(crate) fn noted(bin: &std::path::Path, a: &J) -> cairn_ipc::Note {
+    let id = a["id"].as_str().unwrap_or_default();
+    let named = [&a["name"], &a["project"]]
+        .into_iter()
+        .filter_map(J::as_str)
+        .find(|s| !s.is_empty())
+        .unwrap_or_default();
+    let said = match a["task"]["number"].as_u64() {
+        Some(n) => format!("#{n} {}", a["task"]["title"].as_str().unwrap_or_default()),
+        None => a["waiting"].as_str().unwrap_or_default().to_string(),
+    };
+    let run = |more: &[&str]| -> Vec<String> {
+        std::iter::once(bin.to_string_lossy().into_owned())
+            .chain(more.iter().map(|s| s.to_string()))
+            .collect()
+    };
+    let asks = &a["asks"];
+    let questions = asks["questions"].as_array().map_or(&[][..], Vec::as_slice);
+    let buttons = match (asks.is_object(), questions) {
+        (true, []) => ["allow", "deny"]
+            .map(|w| {
+                (
+                    say(&format!("desktop-agent-button-{w}"), &[]),
+                    run(&["agent", "answer", id, w]),
+                )
+            })
+            .into_iter()
+            .chain([(
+                say("desktop-agent-button-go", &[]),
+                run(&["agent", "go", id]),
+            )])
+            .collect(),
+        (true, [q]) => q["options"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|o| o["label"].as_str())
+            .map(|l| (l.to_string(), run(&["agent", "answer", id, "--choice", l])))
+            .collect(),
+        _ => vec![],
+    };
+    cairn_ipc::Note {
+        id: format!("agent {id}"),
+        title: say("desktop-agent-waits", &[("name", named)]),
+        said,
+        open: run(&["agent", "go", id]),
+        buttons,
+        later: None,
+    }
+}
+
 /// Reads the sessions, tells those newly waiting, draws the page; the ring of each task a session holds.
 pub fn look(ui: &App, node: &mut Node, h: &mut Held) -> BTreeMap<u64, String> {
     let mut r = Request::new("agent.list");
@@ -76,20 +128,15 @@ pub fn look(ui: &App, node: &mut Node, h: &mut Held) -> BTreeMap<u64, String> {
         .filter(|a| a["state"] == "waiting")
         .filter_map(|a| a["id"].as_str().map(String::from))
         .collect();
-    if h.agents.notify && h.agents.looked {
+    let bin = std::env::current_exe(); // nosemgrep: rust.lang.security.current-exe.current-exe
+    if let (true, true, Ok(bin)) = (h.agents.notify, h.agents.looked, &bin) {
         for a in h.agents.list.iter().filter(|a| {
             a["state"] == "waiting" && !h.agents.waited.iter().any(|w| a["id"] == w.as_str())
         }) {
-            let named = [&a["name"], &a["project"]]
-                .into_iter()
-                .filter_map(J::as_str)
-                .find(|s| !s.is_empty())
-                .unwrap_or_default();
-            let said = match a["task"]["number"].as_u64() {
-                Some(n) => format!("#{n} {}", a["task"]["title"].as_str().unwrap_or_default()),
-                None => a["waiting"].as_str().unwrap_or_default().to_string(),
-            };
-            cairn_ipc::notify(&say("desktop-agent-waits", &[("name", named)]), &said);
+            cairn_ipc::notify(&noted(bin, a));
+        }
+        for gone in h.agents.waited.iter().filter(|w| !waiting.contains(w)) {
+            cairn_ipc::unnotify(&format!("agent {gone}"));
         }
     }
     h.agents.waited = waiting;

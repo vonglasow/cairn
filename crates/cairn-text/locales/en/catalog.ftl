@@ -796,6 +796,7 @@ group-device = List, pair, join and remove the devices of this person
 group-sync = Say what this device has sent and received
 group-node = Run the node, say if it runs, and stop it
 group-gui = Open the window
+gui--task = the task to open
 group-tray = Show the task in focus in the menu bar, while the node runs
 group-anchor = Run the anchor of your own server: it keeps the sealed work of two devices, and prints the link to give them
 anchor-forget-short = Free the room of a device you no longer have

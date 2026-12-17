@@ -16,6 +16,9 @@ out-dir = "../../dist"
 icons = ["../../assets/logo/cairn.icns", "../../assets/logo/cairn-16.png", "../../assets/logo/cairn-32.png", "../../assets/logo/cairn-128.png", "../../assets/logo/cairn-256.png", "../../assets/logo/cairn-512.png"]
 binaries = [{ path = "cairn", main = true }]
 
+[package.metadata.packager.macos]
+embedded-apps = ["../../target/notifier/cairn Notifier.app"]
+
 [[bin]]
 name = "cairn"
 path = "src/main.rs"

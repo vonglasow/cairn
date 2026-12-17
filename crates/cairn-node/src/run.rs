@@ -70,16 +70,39 @@ fn remind(node: &Arc<Mutex<Node>>) {
         let now = now_ms();
         let due = node.lock().map(|n| n.remind(last, now)).unwrap_or_default();
         last = now;
-        for d in due {
-            let n = d.number.to_string();
-            let said = cairn_text::message(
-                "node-reminder-says",
-                &[("number", &n), ("title", &d.title), ("before", &d.before)],
-            )
-            .unwrap_or_default();
-            let title = cairn_text::message("node-reminder", &[]).unwrap_or_default();
-            cairn_ipc::notify(&title, &said);
+        let bin = std::env::current_exe(); // nosemgrep: rust.lang.security.current-exe.current-exe
+        for (folder, d) in due {
+            if let Ok(bin) = &bin {
+                cairn_ipc::notify(&reminded(bin, &folder, &d));
+            }
         }
+    }
+}
+
+/// The notification of a reminder: a click opens its task, Done sets it done, Later shows it again in an hour.
+fn reminded(bin: &Path, folder: &Path, d: &cairn_core::engine::reminders::Due) -> cairn_ipc::Note {
+    let n = d.number.to_string();
+    let say = |id: &str, args: &[(&str, &str)]| cairn_text::message(id, args).unwrap_or_default();
+    let run = |more: &[&str]| -> Vec<String> {
+        [bin.as_os_str(), "--workspace".as_ref(), folder.as_os_str()]
+            .iter()
+            .map(|s| s.to_string_lossy().into_owned())
+            .chain(more.iter().map(|s| s.to_string()))
+            .collect()
+    };
+    cairn_ipc::Note {
+        id: format!("reminder {} {n}", folder.display()),
+        title: say("node-reminder", &[]),
+        said: say(
+            "node-reminder-says",
+            &[("number", &n), ("title", &d.title), ("before", &d.before)],
+        ),
+        open: run(&["gui", "--task", &n]),
+        buttons: vec![(
+            say("node-reminder-done", &[]),
+            run(&["task", "edit", &n, "--column", "done"]),
+        )],
+        later: Some((say("node-reminder-later", &[]), 3600)),
     }
 }
 
@@ -157,5 +180,31 @@ mod tests {
             lock_at(data, "cairn-me.sock"),
             data.join("cairn").join("cairn-me.sock.lock")
         );
+    }
+
+    #[test]
+    fn a_reminder_opens_its_task_sets_it_done_or_comes_back_later() {
+        let due = cairn_core::engine::reminders::Due {
+            number: 3,
+            title: "Call".into(),
+            before: "1h".into(),
+        };
+        let note = reminded(Path::new("/bin/cairn"), Path::new("/w"), &due);
+        let at = ["/bin/cairn", "--workspace", "/w"];
+        let run = |more: &[&str]| -> Vec<String> {
+            at.iter().chain(more).map(|s| s.to_string()).collect()
+        };
+        assert_eq!(note.id, "reminder /w 3");
+        assert_eq!(note.title, "Reminder");
+        assert_eq!(note.said, "#3 Call: due in 1h");
+        assert_eq!(note.open, run(&["gui", "--task", "3"]));
+        assert_eq!(
+            note.buttons,
+            [(
+                "Done".to_string(),
+                run(&["task", "edit", "3", "--column", "done"])
+            )]
+        );
+        assert_eq!(note.later, Some(("Later".to_string(), 3600)));
     }
 }

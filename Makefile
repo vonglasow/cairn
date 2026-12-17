@@ -9,6 +9,7 @@ SIGN = cairn dev
 build:
 	cargo build --release -p cairn
 ifeq ($(shell uname),Darwin)
+	scripts/notifier.sh
 	CI=true cargo packager --release -p cairn --formats app
 	if security find-identity -p codesigning | grep -q '"$(SIGN)"'; then codesign --force -s "$(SIGN)" dist/cairn.app; fi
 endif

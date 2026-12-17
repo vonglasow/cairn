@@ -146,6 +146,8 @@ stamps the tag's version.
    - on macOS, Linux and Windows, `cairn-<os>-<arch>.tar.gz` holding the one
      binary, `LICENSE` and `THIRD_PARTY_NOTICES` (cargo-about, `about.toml`;
      the installers carry both too), and the installers `cairn-desktop-<os>-<arch>.<ext>`;
+     `cairn.app` carries `cairn Notifier.app`, built from `assets/macos/notifier`
+     by `scripts/notifier.sh` with `swiftc`;
    - the macOS and Linux archives again as `cairn-vX.Y.Z-<goos>-<goarch>.tar.gz`,
      the names v1's `cairn upgrade` looks for, so it installs this version;
    - `SHA256SUMS`, the changelog, and the GitHub release, its notes

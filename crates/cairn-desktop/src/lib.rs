@@ -1513,14 +1513,14 @@ pub fn settling(ui: &App, data: &str, starts: &str) {
 }
 
 /// Opens the window of the workspace named, else the one the environment names, and runs until the last window closes.
-pub fn run(workspace: Option<String>) -> std::process::ExitCode {
-    match windowed(workspace) {
+pub fn run(workspace: Option<String>, task: Option<u64>) -> std::process::ExitCode {
+    match windowed(workspace, task) {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(_) => std::process::ExitCode::FAILURE,
     }
 }
 
-fn windowed(workspace: Option<String>) -> Result<(), slint::PlatformError> {
+fn windowed(workspace: Option<String>, task: Option<u64>) -> Result<(), slint::PlatformError> {
     let windows = Rc::new(Windows {
         open: RefCell::new(vec![]),
         colours: Scheme::shipped("default")
@@ -1548,6 +1548,9 @@ fn windowed(workspace: Option<String>) -> Result<(), slint::PlatformError> {
     windows.open(workspace)?;
     if let (Some((data, starts)), Some(w)) = (desktop, windows.open.borrow().first()) {
         settling(&w.ui, &data.display().to_string(), &starts);
+    }
+    if let (Some(n), Some(w)) = (task, windows.open.borrow().first()) {
+        w.ui.global::<Cards>().invoke_open(format!("#{n}").into());
     }
     slint::run_event_loop()
 }
@@ -1642,6 +1645,47 @@ mod tests {
         assert_eq!(
             turned("time", ms(40), ms(55)),
             "turn time loaded 40ms drawn 55ms"
+        );
+    }
+
+    #[test]
+    fn an_agent_waiting_is_told_with_what_it_asks() {
+        let bin = std::path::Path::new("/bin/cairn");
+        let run = |more: &[&str]| -> Vec<String> {
+            std::iter::once("/bin/cairn")
+                .chain(more.iter().copied())
+                .map(String::from)
+                .collect()
+        };
+        let waits = json!({"id": "s1", "name": "spec", "waiting": "input"});
+        let n = agents::noted(bin, &waits);
+        assert_eq!(
+            (n.id.as_str(), n.title.as_str(), n.said.as_str()),
+            ("agent s1", "spec waits for you", "input")
+        );
+        assert_eq!(n.open, run(&["agent", "go", "s1"]));
+        assert!(n.buttons.is_empty());
+        let allows = json!({"id": "s2", "project": "cairn", "task": {"number": 4, "title": "Spec"},
+            "asks": {"tool": "Bash", "on": "cargo test"}});
+        let n = agents::noted(bin, &allows);
+        assert_eq!(n.said, "#4 Spec");
+        assert_eq!(
+            n.buttons,
+            [
+                ("Allow".into(), run(&["agent", "answer", "s2", "allow"])),
+                ("Deny".into(), run(&["agent", "answer", "s2", "deny"])),
+                ("Go to session".into(), run(&["agent", "go", "s2"])),
+            ]
+        );
+        let asks = json!({"id": "s3", "asks": {"questions": [{"question": "Which?",
+            "options": [{"label": "A"}, {"label": "B"}]}]}});
+        let n = agents::noted(bin, &asks);
+        assert_eq!(
+            n.buttons,
+            [
+                ("A".into(), run(&["agent", "answer", "s3", "--choice", "A"])),
+                ("B".into(), run(&["agent", "answer", "s3", "--choice", "B"])),
+            ]
         );
     }
 

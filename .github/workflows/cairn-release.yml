@@ -71,6 +71,7 @@ jobs:
           Linux) formats=deb,appimage ;;
           Windows) formats=nsis ;;
           esac
+          scripts/notifier.sh
           cd crates/cairn && cargo packager --release --formats "$formats"
           cd ../../dist
           for f in *.dmg *.exe *.deb *.AppImage; do
