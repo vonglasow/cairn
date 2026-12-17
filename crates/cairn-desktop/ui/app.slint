@@ -1618,6 +1618,40 @@ export component App inherits Window {
                                         renamed.focus();
                                     }
                                 }
+                                space-menu := ContextMenuArea {
+                                    enabled: !w.recent;
+                                    Menu {
+                                        if w.name != workspace: MenuItem {
+                                            title: Words.say(Words.lang, "desktop-rename");
+                                            activated => {
+                                                Manage.rename-refused = "";
+                                                Manage.renaming-workspace = w.name;
+                                            }
+                                        }
+                                        MenuItem {
+                                            title: Words.say(Words.lang, "desktop-syncs");
+                                            enabled: false;
+                                        }
+                                        MenuItem {
+                                            title: (w.here ? "○ " : "● ") + Words.say(Words.lang, "desktop-sync-everywhere");
+                                            activated => {
+                                                if w.here {
+                                                    Manage.sync-workspace(w.name, false);
+                                                    reread();
+                                                }
+                                            }
+                                        }
+                                        MenuItem {
+                                            title: (w.here ? "● " : "○ ") + Words.say(Words.lang, "desktop-sync-here");
+                                            activated => {
+                                                if !w.here {
+                                                    Manage.syncing = w.name;
+                                                    overlay = "sync-here";
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                                 row := TouchArea {
                                     width: parent.width - 96px;
                                     x: 0;
@@ -1640,16 +1674,15 @@ export component App inherits Window {
                                 Rectangle {
                                     x: parent.width - 96px;
                                     width: 96px;
-                                    if (row.has-hover || end.has-hover) && !w.recent && w.name != workspace && Manage.renaming-workspace != w.name: Chip {
+                                    if (row.has-hover || end.has-hover) && !w.recent && Manage.renaming-workspace != w.name: Chip {
                                         x: parent.width - self.width - 4px;
                                         y: (parent.height - self.height) / 2;
-                                        text: Words.say(Words.lang, "desktop-rename");
+                                        text: "⋯";
                                     }
                                     end := TouchArea {
-                                        enabled: !w.recent && w.name != workspace && Manage.renaming-workspace != w.name;
+                                        enabled: !w.recent && Manage.renaming-workspace != w.name;
                                         clicked => {
-                                            Manage.rename-refused = "";
-                                            Manage.renaming-workspace = w.name;
+                                            space-menu.show({ x: space-menu.width - 40px, y: space-menu.height });
                                         }
                                     }
                                 }
@@ -4000,6 +4033,42 @@ export component App inherits Window {
             text: Words.say(Words.lang, "desktop-joining-says");
             color: Theme.low;
             wrap: word-wrap;
+        }
+    }
+    if overlay == "sync-here": Sheet {
+        closed => {
+            overlay = "switcher";
+        }
+        title: Words.with(Words.lang, "desktop-sync-here-title", [
+            "name", Manage.syncing]);
+        wide: 460px;
+        Text {
+            text: Words.with(Words.lang, "desktop-sync-here-says", [
+                "name", Manage.syncing]);
+            color: Theme.text;
+            wrap: word-wrap;
+        }
+        Small {
+            text: Words.say(Words.lang, "desktop-sync-here-again");
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Button {
+                text: Words.say(Words.lang, "desktop-cancel");
+                clicked => {
+                    overlay = "switcher";
+                }
+            }
+            Button {
+                text: Words.say(Words.lang, "desktop-sync-stop");
+                primary: true;
+                clicked => {
+                    Manage.sync-workspace(Manage.syncing, true);
+                    overlay = "switcher";
+                    reread();
+                }
+            }
         }
     }
     if overlay == "refused": Sheet {

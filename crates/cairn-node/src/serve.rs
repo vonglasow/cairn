@@ -65,6 +65,12 @@ impl Drop for Node {
     }
 }
 
+/// The id of the board in a folder, read from its file.
+fn board_id(folder: &Path) -> Option<String> {
+    let bytes = crate::vault::read(folder, &folder.join("board.loro")).ok()??;
+    Board::load(&bytes, 1).ok()?.id(String::new).ok()
+}
+
 impl Node {
     /// A node over the data of this environment, on this socket.
     pub fn new(env: Env, socket: &str) -> Node {
@@ -118,6 +124,7 @@ impl Node {
                 "debug.report" => self.report(msg, &req),
                 "workspace.settle" => self.settle(msg, &req),
                 "workspace.rename" => self.rename(&req),
+                "workspace.sync" => self.sync_where(&req),
                 "workspace.check" => self.board(msg, req.clone()),
                 a if a.starts_with("workspace.") => self.workspace(msg, &req),
                 a if a.starts_with("agent.") => self.agent(msg, &req),
@@ -164,6 +171,14 @@ impl Node {
         Ok(())
     }
 
+    /// The id of the board in a folder, read from its file.
+    fn board_id_of(&self, folder: &Path) -> Option<String> {
+        match self.stores.get(folder) {
+            Some(s) => s.id().ok(),
+            None => board_id(folder),
+        }
+    }
+
     /// Takes a board out of the person's workspaces, so every device forgets it.
     fn forget(&self, folder: &Path) -> Result<(), Refusal> {
         let held = self.shares.boards.lock().ok().and_then(|mut b| {
@@ -174,11 +189,7 @@ impl Node {
             b.remove(&id);
             Some(id)
         });
-        let read = || {
-            let bytes = crate::vault::read(folder, &folder.join("board.loro")).ok()??;
-            Board::load(&bytes, 1).ok()?.id(String::new).ok()
-        };
-        let Some(id) = held.or_else(read) else {
+        let Some(id) = held.or_else(|| board_id(folder)) else {
             return Ok(());
         };
         let person = self.held()?;
@@ -331,6 +342,50 @@ impl Node {
         Ok(("Renamed", json!({"name": to, "was": name})))
     }
 
+    /// Keeps a workspace on this device only, so no device syncs it, or lets it sync with every device again.
+    fn sync_where(&mut self, req: &Request) -> Result<(&'static str, J), Refusal> {
+        let (env, name) = (self.env.clone(), req_text(req, "name"));
+        let flag = |k: &str| matches!(req.args.get(k), Some(cairn_core::engine::Value::Bool(true)));
+        let here = match (flag("here"), flag("everywhere")) {
+            (true, false) => true,
+            (false, true) => false,
+            _ => {
+                return Err(Refusal::new(
+                    Reason::NotUnderstood,
+                    "--here or --everywhere",
+                ));
+            }
+        };
+        let mut r = registry(&env)?;
+        let exists = |p: &Path| p.exists();
+        let ws = r.resolve(Some(name), &env, Path::new("/"), &exists)?;
+        if !self.stores.contains_key(&ws.folder) {
+            self.open(&ws)?;
+        }
+        let id = self
+            .stores
+            .get(&ws.folder)
+            .ok_or_else(|| Refusal::new(Reason::NoSuchWorkspace, name))?
+            .id()?;
+        let person = self.held()?;
+        if !here || person.workspace_ids().contains(&id) {
+            let device = match here {
+                true => key_hex(&device_key(&env)?),
+                false => String::new(),
+            };
+            person.keep_workspace(&id, &device)?;
+        }
+        r.keep_here(name, here);
+        let out = [id.as_str()];
+        self.settled(&r, if here { &out } else { &[] }, &[])?;
+        if !here {
+            let ws = registry(&env)?.resolve(Some(name), &env, Path::new("/"), &exists)?;
+            self.share(&ws)?;
+            store::save_person(&env.data, &person)?;
+        }
+        Ok(("Synced", json!({"name": name, "here": here})))
+    }
+
     fn held(&self) -> Result<Person, Refusal> {
         match &self.person {
             Some(p) => Ok(p.clone()),
@@ -420,6 +475,9 @@ impl Node {
             .unwrap_or_default();
         let colour = listed.map_or_else(|| colour::of(&name).to_string(), |l| l.colour);
         let id = store.id()?;
+        if person.kept(&id).is_some() {
+            return Ok(());
+        }
         let named = person.workspace_list().into_iter().find(|w| w.0 == id);
         let name = named.map_or(name, |w| w.1);
         person.hold_workspace(&id, &name, &colour)?;
@@ -823,17 +881,22 @@ impl Node {
                 return Ok(("Shown", body));
             }
             "workspace.list" => {
+                let person = self.held()?;
                 let listed: Vec<J> = r
                     .list(&env)
                     .into_iter()
                     .map(|l| {
+                        let kept = || {
+                            self.board_id_of(&l.folder)
+                                .is_some_and(|id| person.kept(&id).is_some())
+                        };
                         json!({
                             "name": l.name,
                             "folder": l.folder.display().to_string(),
                             "notes": l.notes.display().to_string(),
                             "default": l.default,
                             "colour": l.colour,
-                            "here": l.here,
+                            "here": l.here || kept(),
                             "projects": l.projects.iter().map(|p| p.display().to_string()).collect::<Vec<_>>(),
                         })
                     })
@@ -872,7 +935,7 @@ impl Node {
                     req.args.get("here"),
                     Some(cairn_core::engine::Value::Bool(true))
                 ) {
-                    r.keep_here(name);
+                    r.keep_here(name, true);
                 }
                 let folder = r.folder_of(name, &env);
                 let made = notes.clone().unwrap_or_else(|| folder.join("notes"));
@@ -2246,6 +2309,124 @@ mod tests {
             .map(|w| w["here"] == true)
             .collect();
         assert_eq!(here.iter().filter(|h| **h).count(), 1);
+    }
+
+    #[test]
+    fn a_workspace_kept_here_stops_syncing_everywhere_and_syncs_again_when_shared() {
+        let kept = tempfile::tempdir().unwrap();
+        let node = |name: &str| {
+            let data = kept.path().join(name);
+            let vars = HashMap::from([
+                ("HOME".to_string(), data.display().to_string()),
+                ("HOSTNAME".to_string(), name.to_string()),
+                (
+                    "CAIRN_KEYCHAIN".to_string(),
+                    data.join("keys").display().to_string(),
+                ),
+                ("CAIRN_RELAYS".to_string(), "off".to_string()),
+            ]);
+            Node::new(Env { vars, data }, name)
+        };
+        let ask = |n: &mut Node, action: &str, args: J, on: &str| {
+            let msg = json!({"ask": {"action": action, "args": args}, "cwd": "/", "workspace": on});
+            n.answer(&msg).0
+        };
+        let titles = |n: &mut Node| {
+            let listed = ask(n, "task.list", json!({}), "work");
+            let mut t: Vec<String> = listed["answer"]["body"]["tasks"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|t| t["title"].as_str().unwrap().to_string())
+                .collect();
+            t.sort();
+            t
+        };
+        let here = |n: &mut Node| {
+            let listed = ask(n, "workspace.list", json!({}), "");
+            listed["answer"]["body"]["workspaces"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|w| w["name"] == "work")
+                .map(|w| w["here"].clone())
+        };
+        let (mut laptop, mut phone) = (node("laptop"), node("phone"));
+        ask(&mut laptop, "workspace.add", json!({"name": "work"}), "");
+        ask(&mut laptop, "task.new", json!({"title": "one"}), "work");
+        let from = kept
+            .path()
+            .join("laptop")
+            .join("cairn")
+            .join("workspaces")
+            .join("work");
+        let to = kept.path().join("phone").join("work");
+        std::fs::create_dir_all(&to).unwrap();
+        for f in ["board.loro", "trace.loro", "lock.json"] {
+            std::fs::copy(from.join(f), to.join(f)).unwrap();
+        }
+        let lock: J = serde_json::from_slice(&fs::read(to.join("lock.json")).unwrap()).unwrap();
+        let key = format!("workspace-{}", lock["id"].as_str().unwrap());
+        let keys = |n: &str| kept.path().join(n).join("keys");
+        std::fs::create_dir_all(keys("phone")).unwrap();
+        std::fs::copy(keys("laptop").join(&key), keys("phone").join(&key)).unwrap();
+        let folder = to.display().to_string();
+        ask(
+            &mut phone,
+            "workspace.add",
+            json!({"name": "work", "folder": folder}),
+            "",
+        );
+        let made = ask(&mut laptop, "device.pair", json!({}), "work");
+        let link = made["answer"]["body"]["link"].as_str().unwrap().to_string();
+        ask(&mut phone, "device.join", json!({"ticket": link}), "work");
+        assert_eq!(titles(&mut phone), ["one"]);
+        let refused = ask(&mut laptop, "workspace.sync", json!({"name": "work"}), "");
+        assert_eq!(refused["refused"]["reason"], "not-understood", "{refused}");
+        let synced = ask(
+            &mut laptop,
+            "workspace.sync",
+            json!({"name": "work", "here": true}),
+            "",
+        );
+        assert_eq!(synced["answer"]["body"]["here"], true, "{synced}");
+        laptop.net.as_ref().unwrap().sync_now();
+        phone.net.as_ref().unwrap().sync_now();
+        ask(
+            &mut laptop,
+            "task.new",
+            json!({"title": "laptop alone"}),
+            "work",
+        );
+        ask(
+            &mut phone,
+            "task.new",
+            json!({"title": "phone alone"}),
+            "work",
+        );
+        laptop.net.as_ref().unwrap().sync_now();
+        phone.net.as_ref().unwrap().sync_now();
+        assert_eq!(titles(&mut laptop), ["laptop alone", "one"]);
+        assert_eq!(titles(&mut phone), ["one", "phone alone"]);
+        assert_eq!(
+            (here(&mut laptop), here(&mut phone)),
+            (Some(json!(true)), Some(json!(true)))
+        );
+        ask(
+            &mut laptop,
+            "workspace.sync",
+            json!({"name": "work", "everywhere": true}),
+            "",
+        );
+        laptop.net.as_ref().unwrap().sync_now();
+        phone.net.as_ref().unwrap().sync_now();
+        laptop.net.as_ref().unwrap().sync_now();
+        assert_eq!(titles(&mut laptop), ["laptop alone", "one", "phone alone"]);
+        assert_eq!(titles(&mut phone), ["laptop alone", "one", "phone alone"]);
+        assert_eq!(
+            (here(&mut laptop), here(&mut phone)),
+            (Some(json!(false)), Some(json!(false)))
+        );
     }
 
     #[test]

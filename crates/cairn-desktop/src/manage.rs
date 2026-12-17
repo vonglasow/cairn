@@ -661,6 +661,20 @@ pub fn wire(
             }
         }
     });
+    m.on_sync_workspace({
+        let (ui, node) = (ui.as_weak(), node.clone());
+        move |name, here| {
+            let Some(ui) = ui.upgrade() else { return };
+            let m = ui.global::<Manage>();
+            let r = Request::new("workspace.sync")
+                .text("name", &name)
+                .yes(if here { "here" } else { "everywhere" });
+            match node.borrow_mut().ask(&r) {
+                Ok(_) => m.set_rename_refused(SharedString::new()),
+                Err(no) => m.set_rename_refused(refusal(&no, &Style::default()).trim_end().into()),
+            }
+        }
+    });
     m.on_opened({
         let (act, ui, held, node) = (act.clone(), ui.as_weak(), held.clone(), node.clone());
         move |what| {

@@ -631,6 +631,8 @@ export global Manage {
     in-out property <string> renaming-workspace;
     in property <string> rename-refused;
     callback rename-workspace(string, string);
+    in-out property <string> syncing;
+    callback sync-workspace(string, bool);
     in-out property <string> join-typed;
     callback joined(string);
     callback copy-ticket();

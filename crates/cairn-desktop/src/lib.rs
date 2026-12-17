@@ -2230,6 +2230,29 @@ mod tests {
             .unwrap();
         m.invoke_rename_workspace("pond".into(), "yard".into());
         assert!(m.get_rename_refused().contains("workspace-known"));
+        let here = |n: &mut Node| {
+            let listed = n.ask(&Request::new("workspace.list")).unwrap();
+            listed["workspaces"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|w| w["name"] == "yard")
+                .map(|w| w["here"].clone())
+        };
+        m.invoke_sync_workspace("yard".into(), true);
+        assert_eq!(
+            here(&mut n),
+            Some(json!(true)),
+            "{}",
+            m.get_rename_refused()
+        );
+        m.invoke_sync_workspace("yard".into(), false);
+        assert_eq!(
+            here(&mut n),
+            Some(json!(false)),
+            "{}",
+            m.get_rename_refused()
+        );
         for gone in ["yard", "pond"] {
             n.ask(&Request::new("workspace.forget").text("name", gone))
                 .unwrap();

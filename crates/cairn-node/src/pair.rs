@@ -241,10 +241,16 @@ impl Ours {
         let mut b = self.shares.boards.lock().map_err(failed)?;
         let mut stale = self.shares.stale.lock().map_err(failed)?;
         let mut r = Registry::parse(&std::fs::read_to_string(&file).unwrap_or_default())?;
-        let held = self.person.workspace_list();
+        let all = self.person.workspace_list();
+        let (kept, held): (Vec<_>, Vec<_>) = all
+            .into_iter()
+            .partition(|h| self.person.kept(&h.0).is_some());
+        for k in &kept {
+            b.remove(&k.0);
+        }
         let gone: Vec<String> = b
             .keys()
-            .filter(|id| !held.iter().any(|h| &h.0 == *id))
+            .filter(|id| !held.iter().any(|h| &h.0 == *id) && !kept.iter().any(|k| &k.0 == *id))
             .cloned()
             .collect();
         for s in gone.iter().filter_map(|id| b.remove(id)) {
@@ -292,6 +298,9 @@ impl Ours {
                 continue;
             }
             let same = there.as_ref().and_then(|t| t.id(String::new).ok()) == Some(id.clone());
+            if same && r.list(&self.env).iter().any(|l| l.name == local && l.here) {
+                continue;
+            }
             let (board, trace) = match (there, same) {
                 (Some(board), true) => {
                     let trace = crate::vault::read(&folder, &folder.join("trace.loro"))

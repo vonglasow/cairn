@@ -216,9 +216,15 @@ impl Registry {
         Ok(())
     }
 
-    /// Keeps a workspace on this device only.
-    pub fn keep_here(&mut self, name: &str) {
-        self.doc["workspaces"][name]["here"] = value(true);
+    /// Keeps a workspace on this device only, or lets it sync again.
+    pub fn keep_here(&mut self, name: &str, here: bool) {
+        match (here, self.doc["workspaces"][name].as_table_like_mut()) {
+            (true, _) => self.doc["workspaces"][name]["here"] = value(true),
+            (false, Some(t)) => {
+                t.remove("here");
+            }
+            (false, None) => {}
+        }
     }
 
     fn here_of(&self, name: &str) -> bool {

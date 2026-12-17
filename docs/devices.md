@@ -106,6 +106,18 @@ A workspace made with `--here`, or with **Keep it on this device only** in
 **New workspace**, never syncs. The workspace switcher says **this device
 only** beside it.
 
+To stop or start the sync of a workspace later:
+
+| Command | Result |
+|---|---|
+| `cairn workspace sync work --here` | No device syncs `work`. Each other device keeps its copy as it is now. |
+| `cairn workspace sync work --everywhere` | `work` syncs with every device again. Each copy gets the changes of the others. |
+
+In the workspace switcher, click **⋯** on the row of the workspace, then
+**This device only** or **On every device**. **This device only** asks
+first. `cairn workspace list` says `yes` under `here` for a workspace that
+does not sync.
+
 Each device has its own key, made on its first pairing and kept in the
 keychain of the system. cairn keeps all its keys in one keychain entry,
 `cairn` › `secrets`, and reads it once each time it starts: the system asks

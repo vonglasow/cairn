@@ -604,6 +604,15 @@ workspace-use-does = Faire d'un workspace celui par défaut, celui utilisé quan
 workspace-use-example = { -bin } workspace use home
 workspace-use--name = le nom du workspace
 
+workspace-sync-short = Synchroniser un workspace avec chaque appareil, ou le garder sur cet appareil seulement
+workspace-sync-does = Avec --here, garder un workspace sur cet appareil seulement : aucun appareil ne le synchronise plus, et chaque autre appareil garde sa copie telle quelle. Avec --everywhere, le synchroniser de nouveau avec chaque appareil ; chaque copie prend les changements des autres. cairn workspace list dit here pour un workspace qui ne se synchronise pas.
+workspace-sync-example =
+    { -bin } workspace sync work --here
+    { -bin } workspace sync work --everywhere
+workspace-sync--name = le nom du workspace
+workspace-sync--here = le garder sur cet appareil seulement
+workspace-sync--everywhere = le synchroniser avec chaque appareil
+
 workspace-forget-short = Oublier un workspace, en laissant son dossier tel quel
 workspace-forget-does = Retirer un workspace du fichier d'appareil, en laissant intacts son dossier, son tableau et ses notes ; celui par défaut est refusé tant qu'un autre n'est pas devenu celui par défaut. Un dossier déplacé se nomme à nouveau avec cairn workspace add.
 workspace-forget-example = { -bin } workspace forget play

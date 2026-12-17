@@ -604,6 +604,15 @@ workspace-use-does = Make a workspace the default, the one used when neither a f
 workspace-use-example = { -bin } workspace use home
 workspace-use--name = the workspace's name
 
+workspace-sync-short = Sync a workspace with every device, or keep it on this device only
+workspace-sync-does = With --here, keep a workspace on this device only: no device syncs it any more, and each other device keeps its copy as it is. With --everywhere, sync it again with every device; each copy takes the changes of the others. cairn workspace list says here for a workspace that does not sync.
+workspace-sync-example =
+    { -bin } workspace sync work --here
+    { -bin } workspace sync work --everywhere
+workspace-sync--name = the workspace's name
+workspace-sync--here = keep it on this device only
+workspace-sync--everywhere = sync it with every device
+
 workspace-forget-short = Forget a workspace, leaving its folder as it is
 workspace-forget-does = Take a workspace out of the device file, leaving its folder, its board and its notes untouched; the default is refused until another is made the default. A folder moved is named again with cairn workspace add.
 workspace-forget-example = { -bin } workspace forget play

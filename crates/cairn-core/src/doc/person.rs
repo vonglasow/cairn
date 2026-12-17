@@ -129,6 +129,24 @@ impl Person {
         all
     }
 
+    /// Keeps a workspace on the device of this key, so no other syncs it; an empty key shares it again.
+    pub fn keep_workspace(&self, board: &str, device: &str) -> Result<()> {
+        self.workspaces()
+            .ensure_mergeable_map(board)?
+            .insert("kept", device)?;
+        Ok(())
+    }
+
+    /// The key of the device a workspace is kept on; none when it syncs.
+    pub fn kept(&self, board: &str) -> Option<String> {
+        match self.workspaces().get(board) {
+            Some(loro::ValueOrContainer::Container(loro::Container::Map(m))) => {
+                super::Board::str(&m, "kept").filter(|k| !k.is_empty())
+            }
+            _ => None,
+        }
+    }
+
     /// Keeps the public key the recovery words give back, and when they were made.
     pub fn hold_recovery(&self, public: &str, sealing: &str, at: u64) -> Result<()> {
         let r = self.doc.get_map("recovery");
@@ -173,6 +191,10 @@ mod tests {
         p.hold_workspace("01B", "work", "teal").unwrap();
         p.hold_workspace("01A", "home", "green").unwrap();
         p.drop_workspace("01A").unwrap();
+        p.keep_workspace("01B", "k1").unwrap();
+        assert_eq!(p.kept("01B").as_deref(), Some("k1"));
+        p.keep_workspace("01B", "").unwrap();
+        assert_eq!(p.kept("01B"), None);
         assert_eq!(
             p.workspace_list(),
             [("01B".into(), "work".into(), "teal".into())]

@@ -234,7 +234,10 @@ its GitHub repository.
 The pill at the top names the workspace. Click it, or push <kbd>⌘⇧O</kbd>:
 
 - Choose a workspace. It opens in its own window.
-- **Rename…**: a new name on every device.
+- **⋯** on a row, or a right click:
+  - **Rename…**: a new name on every device.
+  - **On every device** or **This device only**: the workspace syncs, or
+    no device syncs it. See [devices](devices.md#what-syncs).
 - **Open a folder…**: open a board by its path.
 - **New workspace…**: a name, a folder, a notes folder, a colour. See
   [Notes in Obsidian](notes-obsidian.md).
