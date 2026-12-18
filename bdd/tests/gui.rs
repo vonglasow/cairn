@@ -68,7 +68,7 @@ fn binary(name: &str) -> PathBuf {
     exe.ancestors()
         .map(|d| d.join(name))
         .find(|b| b.is_file())
-        .unwrap_or_default()
+        .unwrap_or_else(|| panic!("no {name} above {exe:?}: build it with cargo build -p {name}"))
 }
 
 impl Gui {
@@ -140,6 +140,11 @@ fn spawn_node(w: &mut Gui) {
         .spawn()
         .ok();
     while cairn_ipc::Line::connect(&w.socket).is_err() {
+        let ended = w.node.as_mut().map(|n| n.try_wait());
+        assert!(
+            matches!(ended, Some(Ok(None))),
+            "the node did not start, or stopped: {ended:?}"
+        );
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
 }
