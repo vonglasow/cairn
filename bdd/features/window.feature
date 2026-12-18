@@ -629,6 +629,25 @@ Feature: The window's board
       And I click outside the panel
       Then no panel is open
 
+    @window-the-line-keys-of-a-terminal-edit-a-field
+    Scenario: ⌃A, ⌃E, ⌃K and ⌃U edit a field as in a terminal
+      When I open the window
+      And I press "cmd+n"
+      And I type "Plan the week"
+      And I press "ctrl+a"
+      And I type "Now: "
+      Then the field "title" reads "Now: Plan the week"
+      When I press "ctrl+k"
+      Then the field "title" reads "Now: "
+      When I type "ship it"
+      And I press "ctrl+a"
+      And I press "ctrl+e"
+      And I type "!"
+      Then the field "title" reads "Now: ship it!"
+      When I press "left"
+      And I press "ctrl+u"
+      Then the field "title" reads "!"
+
     @gui-a-new-task-left-asks-first
     Scenario: a new task left asks first, kept as a draft or thrown away, and Cancel keeps nothing
       When I open the window

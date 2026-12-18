@@ -633,6 +633,17 @@ export component StepRow inherits Rectangle {
                     self.focus();
                     self.set-selection-offsets(self.text.character-count, self.text.character-count);
                 }
+                key-pressed(e) => {
+                    if e.modifiers.meta && !e.modifiers.control && !e.modifiers.alt {
+                        let r = Words.line-key(self.text, self.cursor-position-byte-offset, e.text);
+                        if r.done {
+                            self.text = r.text;
+                            self.set-selection-offsets(r.at, r.at);
+                            return accept;
+                        }
+                    }
+                    return reject;
+                }
                 accepted => {
                     Form.step-renamed(root.at, self.text);
                     Form.step-renaming = -1;

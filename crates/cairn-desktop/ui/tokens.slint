@@ -1,7 +1,14 @@
+export struct Edited {
+    done: bool,
+    text: string,
+    at: int,
+}
+
 export global Words {
     in property <string> lang;
     in property <string> cmd: "⌘";
     pure callback say(string, string) -> string;
+    pure callback line-key(string, int, string) -> Edited;
     pure callback with(string, string, [string]) -> string;
 }
 

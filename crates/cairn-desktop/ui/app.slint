@@ -6037,6 +6037,18 @@ export component App inherits Window {
                                             edited => {
                                                 Form.typed();
                                             }
+                                            key-pressed(e) => {
+                                                if e.modifiers.meta && !e.modifiers.control && !e.modifiers.alt {
+                                                    let r = Words.line-key(self.text, self.cursor-position-byte-offset, e.text);
+                                                    if r.done {
+                                                        self.text = r.text;
+                                                        self.set-selection-offsets(r.at, r.at);
+                                                        Form.typed();
+                                                        return accept;
+                                                    }
+                                                }
+                                                return reject;
+                                            }
                                             cursor-position-changed(p) => {
                                                 let shown = body.absolute-position.y + body.visible-height;
                                                 let need = described-box.absolute-position.y + described-box.height + 20px - shown;

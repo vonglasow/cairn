@@ -678,6 +678,7 @@ fn key_of(name: &str) -> slint::SharedString {
         "home" => Key::Home.into(),
         "end" => Key::End.into(),
         "cmd" => Key::Control.into(),
+        "ctrl" => Key::Meta.into(),
         "shift" => Key::Shift.into(),
         "alt" => Key::Alt.into(),
         other => other.into(),

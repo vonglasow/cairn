@@ -91,6 +91,17 @@ The window shows the keys of your system: <kbd>⌘</kbd> on macOS, <kbd>⌃</kbd
 | <kbd>⌘⇧D</kbd> | [Devices](devices.md) |
 | <kbd>esc</kbd> | Release the card, close the panel |
 
+In a text field, the keys of a terminal work on macOS:
+
+| Key | Action |
+|---|---|
+| <kbd>⌃A</kbd>, <kbd>⌃E</kbd> | Go to the start, to the end of the line |
+| <kbd>⌃K</kbd> | Delete to the end of the line |
+| <kbd>⌃U</kbd> | Delete to the start of the line |
+| <kbd>⌘A</kbd> | Select all |
+
+On Linux and Windows, <kbd>⌃A</kbd> selects all, and <kbd>Home</kbd> and <kbd>End</kbd> go to the start and the end of the line.
+
 On Linux, the button at the top right holds the menu.
 
 ## A task, open

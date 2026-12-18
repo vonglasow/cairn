@@ -196,6 +196,18 @@ export component Field inherits Rectangle {
                 edited => {
                     root.edited(self.text);
                 }
+                key-pressed(e) => {
+                    if e.modifiers.meta && !e.modifiers.control && !e.modifiers.alt {
+                        let r = Words.line-key(self.text, self.cursor-position-byte-offset, e.text);
+                        if r.done {
+                            self.text = r.text;
+                            self.set-selection-offsets(r.at, r.at);
+                            root.edited(self.text);
+                            return accept;
+                        }
+                    }
+                    return reject;
+                }
                 accepted => {
                     root.accepted();
                 }

@@ -1072,6 +1072,16 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
         agents::copy(env!("CARGO_PKG_REPOSITORY"));
     });
     ui.global::<Words>().set_cmd(cairn_text::keys("⌘").into());
+    ui.global::<Words>().on_line_key(|text, at, key| {
+        match cairn_view::form::line_key(&text, at.max(0) as usize, &key) {
+            Some((text, at)) => ui::Edited {
+                done: true,
+                text: text.into(),
+                at: at as i32,
+            },
+            None => ui::Edited::default(),
+        }
+    });
     ui.global::<Words>()
         .on_say(|_, id| cairn_text::message(&id, &[]).unwrap_or_default().into());
     ui.global::<Words>().on_with(|_, id, args| {

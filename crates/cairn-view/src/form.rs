@@ -276,9 +276,49 @@ pub fn series_box(shown: &J, lang: Lang) -> Vec<String> {
     out
 }
 
+/// A field's text and cursor after a line key of a terminal, ⌃ and a, e, k or u; none for another key. The cursor is a byte offset.
+pub fn line_key(text: &str, at: usize, key: &str) -> Option<(String, usize)> {
+    let mut at = at.min(text.len());
+    while !text.is_char_boundary(at) {
+        at -= 1;
+    }
+    let start = text[..at].rfind('\n').map_or(0, |i| i + 1);
+    let end = text[at..].find('\n').map_or(text.len(), |i| at + i);
+    let cut = |from: usize, to: usize| format!("{}{}", &text[..from], &text[to..]);
+    match key {
+        "a" => Some((text.to_string(), start)),
+        "e" => Some((text.to_string(), end)),
+        "k" if at == end && end < text.len() => Some((cut(at, end + 1), at)),
+        "k" => Some((cut(at, end), at)),
+        "u" => Some((cut(start, at), start)),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_line_keys_of_a_terminal_edit_a_field() {
+        let cases = [
+            ("ab\ncdé\nf", 5, "a", "ab\ncdé\nf", 3),
+            ("ab\ncdé\nf", 4, "e", "ab\ncdé\nf", 7),
+            ("ab\ncdé\nf", 4, "k", "ab\nc\nf", 4),
+            ("ab\ncdé\nf", 7, "k", "ab\ncdéf", 7),
+            ("ab\ncdé\nf", 7, "u", "ab\n\nf", 3),
+            ("abc", 9, "e", "abc", 3),
+            ("abc", 0, "a", "abc", 0),
+        ];
+        for (text, at, key, want, now) in cases {
+            assert_eq!(
+                line_key(text, at, key),
+                Some((want.to_string(), now)),
+                "{key} at {at}"
+            );
+        }
+        assert_eq!(line_key("abc", 1, "b"), None);
+    }
     use cairn_core::catalog;
     use cairn_core::engine::{Request, Value};
     use serde_json::json;
