@@ -2244,7 +2244,7 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "Write the Claude Code plugin this cairn carries, as a marketplace Claude Code installs from, in the claude-plugin folder of cairn's data folder. Writing it again replaces what was written before, and the MCP server writes it again whenever another version of cairn wrote it.",
+    "description": "Write the Claude Code plugin this cairn carries, as a marketplace Claude Code installs from, in the claude-plugin folder of cairn's data folder. Writing it again replaces what was written before, and the MCP server writes it again whenever another version of cairn wrote it. Its opencode folder is the plugin of OpenCode.",
     "inputSchema": {
       "properties": {},
       "required": [],
@@ -3262,7 +3262,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Run by the PermissionRequest hook of the Claude Code plugin, and by its PreToolUse hook when Claude asks questions, with the request on standard input. While agents.permissions is on and a window listens, the request waits there for an answer — allow, deny, or allow for good in the project's or the user's settings, or an option chosen for each question — and the answer is printed for Claude Code. Otherwise, or once the window stops listening, nothing is printed and the terminal asks.",
+    "description": "Run by the PermissionRequest hook of the Claude Code plugin, and by its PreToolUse hook when Claude asks questions, with the request on standard input; also by the PermissionRequest hook of Codex, and by the OpenCode plugin. While agents.permissions is on and a window listens, the request waits there for an answer — allow, deny, or allow for good in the project's or the user's settings, or an option chosen for each question — and the answer is printed for the agent. Otherwise, or once the window stops listening, nothing is printed and the terminal asks.",
     "inputSchema": {
       "properties": {
         "request": {
@@ -3276,7 +3276,7 @@
       "type": "object"
     },
     "name": "agent_ask",
-    "title": "Ask the window for a permission, or the answers to questions, a Claude session asks"
+    "title": "Ask the window for a permission, or the answers to questions, a session of Claude Code, Codex or OpenCode asks"
   },
   {
     "annotations": {

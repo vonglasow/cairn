@@ -81,7 +81,7 @@ its state. Each hook runs `cairn agent report - <state> --agent <name>`. The
 
 | Agent | working | waiting | idle | done |
 |---|---|---|---|---|
-| Codex | `UserPromptSubmit` | `PermissionRequest` | `SessionStart`, `Stop` | `SessionEnd` |
+| Codex | `UserPromptSubmit`, `PostToolUse` | `PermissionRequest` | `SessionStart`, `Stop` | `SessionEnd` |
 | Gemini CLI | `BeforeAgent` | `Notification` | `SessionStart`, `AfterAgent` | `SessionEnd` |
 
 Codex, in `~/.codex/hooks.json`. Trust the hooks with `/hooks`:
@@ -89,11 +89,19 @@ Codex, in `~/.codex/hooks.json`. Trust the hooks with `/hooks`:
 ```json
 {"hooks": {
   "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "cairn agent report - working --agent codex"}]}],
-  "PermissionRequest": [{"hooks": [{"type": "command", "command": "cairn agent report - waiting --agent codex"}]}],
+  "PostToolUse": [{"hooks": [{"type": "command", "command": "cairn agent report - working --agent codex"}]}],
+  "PermissionRequest": [{"hooks": [
+    {"type": "command", "command": "cairn agent report - waiting --agent codex"},
+    {"type": "command", "command": "cairn agent ask --request -", "timeout": 86400}
+  ]}],
   "Stop": [{"hooks": [{"type": "command", "command": "cairn agent report - idle --agent codex"}]}],
   "SessionEnd": [{"hooks": [{"type": "command", "command": "cairn agent report - done --agent codex"}]}]
 }}
 ```
+
+With `agents.permissions = true` and a window open, `cairn agent ask`
+puts each permission of Codex on its card: **Allow** or **Deny**. Allow for
+good allows once. With no window open, Codex asks in its terminal.
 
 Gemini CLI, in `~/.gemini/settings.json`:
 
@@ -105,6 +113,60 @@ Gemini CLI, in `~/.gemini/settings.json`:
   "SessionEnd": [{"hooks": [{"type": "command", "command": "cairn agent report - done --agent gemini"}]}]
 }}
 ```
+
+## OpenCode
+
+cairn writes a plugin for OpenCode 2. It gives OpenCode what the Claude Code
+plugin gives Claude Code:
+
+- the cairn skills;
+- the cairn MCP server, with the access `write`;
+- the session hook: the session entry in the task's notes, the focus held
+  and let go, the open steps after a commit;
+- the state of each OpenCode session on the Agents page.
+
+1. Write the plugin:
+
+   ```sh
+   cairn plugin write
+   ```
+
+2. Find its folder: the `plugin` line of `cairn plugin show`, then
+   `cairn/opencode`.
+3. Add the folder to `~/.config/opencode/opencode.json`:
+
+   ```json
+   {"plugins": ["<plugin>/cairn/opencode"]}
+   ```
+
+4. Start OpenCode again.
+
+Do not also add the cairn MCP server with `opencode mcp add`: the plugin
+declares it.
+
+| OpenCode event | State | Session hook |
+|---|---|---|
+| `session.execution.started`, a permission or a question answered | working | |
+| `permission.asked`, `form.created` | waiting | |
+| a message of the person | | `UserPromptSubmit` |
+| `task_focus` or `task_unfocus` done | | `PostToolUse` |
+| `session.execution.succeeded` | idle | `Stop` |
+| `session.execution.failed`, `interrupted` | idle | |
+| `session.deleted`, OpenCode stops | done | `SessionEnd` |
+
+What the hook says comes into the session as a message. The session entry
+names the session `opencode session <id>`, and continues it with
+`opencode -s <id>`.
+
+`cairn`, `bash` and `jq` must be on the `PATH` of OpenCode. Without
+`cairn`, the plugin says nothing, the skills stay, and OpenCode works as
+before.
+
+With `agents.permissions = true` and a window open, each permission OpenCode
+would ask comes on the session's card: **Allow** or **Deny**. Allow for good
+allows once. With no window open, OpenCode asks in its terminal.
+
+## Another agent
 
 Another agent: run the same command from its hooks or plugins, with its own
 session id in place of `-`. The window does not answer the permissions of

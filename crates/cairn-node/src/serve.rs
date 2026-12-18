@@ -1546,7 +1546,12 @@ impl Node {
                     p.listen(&ws.folder)?;
                 }
                 let running = p.running(&*m);
-                p.sweep(&*m, &running);
+                let alive: Vec<&str> = running
+                    .iter()
+                    .map(|s| s.session_id.as_str())
+                    .chain(self.reports.keys().map(String::as_str))
+                    .collect();
+                p.sweep(&*m, &alive);
                 let set = self.board(msg, Request::new("config.show"))?.1;
                 let value = |k: &str| {
                     set["settings"]
@@ -1637,7 +1642,7 @@ impl Node {
                     let Some(state) = a::state_shown(&r.state, quiet, gone) else {
                         continue;
                     };
-                    let mut j = agent::reported(id, r, state, here_of(&r.folder));
+                    let mut j = agent::reported(&p, id, r, state, here_of(&r.folder));
                     if let (Some(ago), Some(o)) = (gone, j.as_object_mut()) {
                         o.insert("leaves_in".into(), json!(a::DONE_MS - ago));
                     }
@@ -3978,6 +3983,31 @@ mod tests {
         assert_eq!(
             (codex["name"].as_str(), codex["doing"]["is"].as_str()),
             (Some("codex"), Some("Runs the tests"))
+        );
+        said("agent.list", json!({"listening": true}));
+        let request = json!({"session_id": "c0d3x9-codex", "hook_event_name": "PermissionRequest",
+            "tool_name": "Bash", "tool_input": {"command": "cargo test"}});
+        assert_eq!(
+            said("agent.ask", json!({"request": request.to_string()})),
+            json!({"waits": true})
+        );
+        let asks = said("agent.list", json!({}))["agents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["short"] == "c0d3x9")
+            .unwrap()["asks"]
+            .clone();
+        assert_eq!(
+            asks,
+            json!({"tool": "Bash", "on": "cargo test", "always": false})
+        );
+        assert_eq!(
+            said(
+                "agent.answer",
+                json!({"session": "c0d3x9-codex", "answer": "allow"})
+            )["answer"],
+            "allow"
         );
         fs::remove_file(claude.join("sessions").join("2.json")).unwrap();
         fake.1

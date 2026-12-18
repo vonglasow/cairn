@@ -586,7 +586,7 @@ workspace-show-example =
     { -bin } workspace show --workspace home
 
 plugin-write-short = Écrire le plugin Claude Code que porte ce cairn
-plugin-write-does = Écrire le plugin Claude Code que porte ce cairn, comme une marketplace d'où Claude Code installe, dans le dossier claude-plugin du dossier de données de cairn. L'écrire à nouveau remplace ce qui avait été écrit, et le serveur MCP l'écrit à nouveau chaque fois qu'une autre version de cairn l'a écrit.
+plugin-write-does = Écrire le plugin Claude Code que porte ce cairn, comme une marketplace d'où Claude Code installe, dans le dossier claude-plugin du dossier de données de cairn. L'écrire à nouveau remplace ce qui avait été écrit, et le serveur MCP l'écrit à nouveau chaque fois qu'une autre version de cairn l'a écrit. Son dossier opencode est le plugin d'OpenCode.
 plugin-write-example = { -bin } plugin write
 
 plugin-show-short = Dire comment installer le plugin Claude Code de la version de ce cairn
@@ -888,8 +888,8 @@ agent-tie--session = la session, par son id ou ses 6 premiers caractères
 agent-tie--task = la tâche à laquelle la lier
 agent-tie--title = le titre d'une tâche créée pour l'y lier
 
-agent-ask-short = Demander à la fenêtre une permission, ou les réponses aux questions, que demande une session Claude
-agent-ask-does = Lancé par le hook PermissionRequest du plugin Claude Code, et par son hook PreToolUse quand Claude pose des questions, avec la demande sur l'entrée standard. Tant que agents.permissions est actif et qu'une fenêtre écoute, la demande y attend une réponse — autoriser, refuser, ou autoriser pour de bon dans les réglages du projet ou de l'utilisateur, ou une option choisie pour chaque question — et la réponse est écrite pour Claude Code. Sinon, ou dès que la fenêtre n'écoute plus, rien n'est écrit et le terminal demande.
+agent-ask-short = Demander à la fenêtre une permission, ou les réponses aux questions, que demande une session de Claude Code, Codex ou OpenCode
+agent-ask-does = Lancé par le hook PermissionRequest du plugin Claude Code, et par son hook PreToolUse quand Claude pose des questions, avec la demande sur l'entrée standard ; aussi par le hook PermissionRequest de Codex, et par le plugin OpenCode. Tant que agents.permissions est actif et qu'une fenêtre écoute, la demande y attend une réponse — autoriser, refuser, ou autoriser pour de bon dans les réglages du projet ou de l'utilisateur, ou une option choisie pour chaque question — et la réponse est écrite pour l'agent. Sinon, ou dès que la fenêtre n'écoute plus, rien n'est écrit et le terminal demande.
 agent-ask-example = { -bin } agent ask --request - < request.json
 agent-ask--request = le PermissionRequest, ou le PreToolUse d'AskUserQuestion, que Claude Code passe à son hook, en JSON
 

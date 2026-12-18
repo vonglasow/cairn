@@ -187,15 +187,15 @@ impl Places {
             .is_some_and(|age| age < LISTEN_MS)
     }
 
-    /// Takes away the asks of sessions no longer running, and the marks of windows long gone.
-    pub fn sweep(&self, m: &dyn Machine, running: &[a::Session]) {
+    /// Takes away the asks of sessions neither running nor reported, and the marks of windows long gone.
+    pub fn sweep(&self, m: &dyn Machine, alive: &[&str]) {
         let Some(dir) = &self.asks else { return };
         for e in fs::read_dir(dir).into_iter().flatten().flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
             let id = name.trim_end_matches(".json").trim_end_matches(".answer");
             let stale = match name.starts_with("listening-") {
                 true => Self::age_ms(m, &e.path()).is_some_and(|age| age > LISTEN_KEPT_MS),
-                false => id != name && !running.iter().any(|r| r.session_id == id),
+                false => id != name && !alive.contains(&id),
             };
             if stale {
                 let _ = fs::remove_file(e.path());
@@ -328,13 +328,17 @@ pub struct Report {
 }
 
 /// A session an agent reported, as its card shows it.
-pub fn reported(id: &str, r: &Report, state: &str, tied: bool) -> J {
-    json!({
+pub fn reported(p: &Places, id: &str, r: &Report, state: &str, tied: bool) -> J {
+    let mut j = json!({
         "id": id, "short": a::short_of(id), "name": r.agent, "agent": r.agent,
         "state": state, "since": stamp(r.at as i64), "doing": {"is": r.message, "on": ""},
         "folder": r.folder, "project": a::project_of(&r.folder), "tied": tied,
         "terminal": {"reachable": false},
-    })
+    });
+    if let (Some(p), Some(o)) = (p.pending(id), j.as_object_mut()) {
+        o.insert("asks".into(), a::ask_of(&p));
+    }
+    j
 }
 
 /// What the transcripts read so far spent, and where each reading stopped, kept while the node runs.

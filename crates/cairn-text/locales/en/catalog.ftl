@@ -586,7 +586,7 @@ workspace-show-example =
     { -bin } workspace show --workspace home
 
 plugin-write-short = Write the Claude Code plugin this cairn carries
-plugin-write-does = Write the Claude Code plugin this cairn carries, as a marketplace Claude Code installs from, in the claude-plugin folder of cairn's data folder. Writing it again replaces what was written before, and the MCP server writes it again whenever another version of cairn wrote it.
+plugin-write-does = Write the Claude Code plugin this cairn carries, as a marketplace Claude Code installs from, in the claude-plugin folder of cairn's data folder. Writing it again replaces what was written before, and the MCP server writes it again whenever another version of cairn wrote it. Its opencode folder is the plugin of OpenCode.
 plugin-write-example = { -bin } plugin write
 
 plugin-show-short = Say how to install the Claude Code plugin of this cairn's version
@@ -888,8 +888,8 @@ agent-tie--session = the session, by its id or its first 6 characters
 agent-tie--task = the task to tie it to
 agent-tie--title = the title of a task made to tie it to
 
-agent-ask-short = Ask the window for a permission, or the answers to questions, a Claude session asks
-agent-ask-does = Run by the PermissionRequest hook of the Claude Code plugin, and by its PreToolUse hook when Claude asks questions, with the request on standard input. While agents.permissions is on and a window listens, the request waits there for an answer — allow, deny, or allow for good in the project's or the user's settings, or an option chosen for each question — and the answer is printed for Claude Code. Otherwise, or once the window stops listening, nothing is printed and the terminal asks.
+agent-ask-short = Ask the window for a permission, or the answers to questions, a session of Claude Code, Codex or OpenCode asks
+agent-ask-does = Run by the PermissionRequest hook of the Claude Code plugin, and by its PreToolUse hook when Claude asks questions, with the request on standard input; also by the PermissionRequest hook of Codex, and by the OpenCode plugin. While agents.permissions is on and a window listens, the request waits there for an answer — allow, deny, or allow for good in the project's or the user's settings, or an option chosen for each question — and the answer is printed for the agent. Otherwise, or once the window stops listening, nothing is printed and the terminal asks.
 agent-ask-example = { -bin } agent ask --request - < request.json
 agent-ask--request = the PermissionRequest, or the PreToolUse of AskUserQuestion, Claude Code hands its hook, as JSON
 

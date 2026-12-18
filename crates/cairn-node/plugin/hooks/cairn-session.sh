@@ -6,7 +6,10 @@ input=$(cat)
 field() { jq -r "$1 // empty" <<<"$input"; }
 session=$(field .session_id)
 cd "$(field .cwd)" 2>/dev/null || true
-export CAIRN_AUTHOR="claude session $session"
+agent=${CAIRN_AGENT:-claude}
+export CAIRN_AUTHOR="$agent session $session"
+resume="claude --resume"
+[ "$agent" != opencode ] || resume="opencode -s"
 notes=$(cairn workspace show --json 2>/dev/null | jq -r '.notes // empty')
 waits="${TMPDIR:-/tmp}/cairn-idle-$session"
 heads="${TMPDIR:-/tmp}/cairn-head-$session"
@@ -36,7 +39,7 @@ case $(field .hook_event_name) in
         [ -z "$entry" ] || { let_go; close_link; }
         dir=$(jq -r .notes <<<"$shown")
         mkdir -p "$dir"
-        printf 'cd %s\nclaude --resume %s\n' "$(field .cwd)" "$session" \
+        printf 'cd %s\n%s %s\n' "$(field .cwd)" "$resume" "$session" \
           >"$dir/$(date +%F)-session-$session.md" ;;
       *task_unfocus)
         [ -n "$n" ] && [ "$n" = "$task" ] && close_link ;;
@@ -64,7 +67,7 @@ case $(field .hook_event_name) in
     [ -z "$top" ] || [ -n "$entry" ] || [ -z "$tie" ] || {
       n=$(basename "$(dirname "$tie")")
       cairn task focus "$n" >/dev/null 2>&1 &&
-        printf 'cd %s\nclaude --resume %s\n' "$(field .cwd)" "$session" \
+        printf 'cd %s\n%s %s\n' "$(field .cwd)" "$resume" "$session" \
           >"$notes/tasks/$n/$(date +%F)-session-$session.md"
     }
     cairn workspace show --json 2>/dev/null | jq -r 'select(.why)

@@ -20,7 +20,8 @@ written `YYYY-MM-DD`; `until` takes the whole of its day.
 
 1. `trace_list {"filter": "since:<day> until:<day>"}` — every act: columns
    changed, steps ticked, tasks added and deleted. `by` says who;
-   `claude session <id>` is a Claude Code session.
+   `claude session <id>` is a Claude Code session, `opencode session <id>` an
+   OpenCode session.
 2. `timesheet_show` with the same `since` and `until` — the time per task.
 3. The handoffs of the day: in the notes of each task the acts name
    (`task_show` names the directory), the `## Handoff` part of each

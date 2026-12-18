@@ -187,7 +187,8 @@ its task, its context and its tokens. See
 - The tab says the sessions idle out of all: `2/6`. It is red, and a
   notification comes, when a session waits for you.
 - With `agents.permissions = true`, a session asks on its card: **Allow** or
-  **Deny**, and **Answer…** for its questions.
+  **Deny**, and **Answer…** for its questions. Claude Code, Codex and
+  OpenCode ask there.
 
 ## Notifications
 
