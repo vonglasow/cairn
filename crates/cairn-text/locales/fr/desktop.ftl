@@ -475,7 +475,6 @@ desktop-menu-settings = Réglages…
 desktop-menu-help = Aide
 desktop-pages-none = Toutes les pages sont coupées.
 desktop-pages-none-settings = Ouvrir les réglages
-desktop-too-small = Cette fenêtre fait { $width } sur { $height }. Le tableau demande { $wide } sur { $tall }.
 desktop-settings-find = Trouver un réglage…
 desktop-settings-order = Le niveau le plus précis gagne : cet appareil, puis moi, puis ce tableau, puis le défaut. ⏎ règle une valeur.
 desktop-level-labels = Étiquettes

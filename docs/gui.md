@@ -5,7 +5,7 @@ cairn gui                     # the board of the default workspace
 cairn gui --workspace work    # the board of another workspace
 ```
 
-The window works on macOS, Linux and Windows. Its minimum size is 720 × 560.
+The window works on macOS, Linux and Windows. You can make it as small as one task. When the board does not fit, scroll it.
 Use the mouse first. The bar at the bottom shows the keys that work now.
 Under 800 pixels wide, it shows the keys only.
 

@@ -475,7 +475,6 @@ desktop-menu-settings = Settings…
 desktop-menu-help = Help
 desktop-pages-none = Every page is turned off.
 desktop-pages-none-settings = Open the settings
-desktop-too-small = This window is { $width } by { $height }. The board needs { $wide } by { $tall }.
 desktop-settings-find = Find a setting…
 desktop-settings-order = The most precise level wins: this device, then me, then this board, then the default. ⏎ sets a value.
 desktop-level-labels = Labels

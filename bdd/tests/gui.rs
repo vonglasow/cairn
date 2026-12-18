@@ -1039,40 +1039,22 @@ fn pick_from_menu(w: &mut Gui, item: String) {
     }
 }
 
-fn too_small_said(w: &Gui) -> Option<String> {
-    let wide = w.size.0.to_string();
-    let said = cairn_text::message(
-        "desktop-too-small",
-        &[
-            ("width", &wide),
-            ("height", "\u{1}"),
-            ("wide", "720"),
-            ("tall", "560"),
-        ],
-    )
-    .unwrap_or_default();
-    let (head, tail) = said.split_once('\u{1}')?;
-    shown_labels(w)
-        .into_iter()
-        .find(|l| l.starts_with(head) && l.ends_with(tail))
-}
-
-#[given("it says the window is too small")]
-#[when("it says the window is too small")]
-#[then("it says the window is too small")]
-fn says_too_small(w: &mut Gui) {
+#[given(regex = r#"^the card "([^"]+)" is whole in the window$"#)]
+#[when(regex = r#"^the card "([^"]+)" is whole in the window$"#)]
+#[then(regex = r#"^the card "([^"]+)" is whole in the window$"#)]
+fn whole_in_window(w: &mut Gui, title: String) {
+    let card = one(w, AccessibleRole::ListItem, &title);
+    let (at, size) = (card.absolute_position(), card.size());
+    let (wide, tall) = w.size;
     assert!(
-        too_small_said(w).is_some(),
-        "the window says nothing of its size"
+        size.width >= 120.0
+            && size.height >= 40.0
+            && at.x >= 0.0
+            && at.y >= 0.0
+            && at.x + size.width <= wide
+            && at.y + size.height <= tall,
+        "{title}: {at:?} {size:?} in {wide} by {tall}"
     );
-}
-
-#[given("it says what size it needs")]
-#[when("it says what size it needs")]
-#[then("it says what size it needs")]
-fn says_size_needed(w: &mut Gui) {
-    let said = too_small_said(w).unwrap_or_default();
-    assert!(said.contains("720") && said.contains("560"), "{said:?}");
 }
 
 fn desktop_entry(w: &Gui, name: &str) -> PathBuf {

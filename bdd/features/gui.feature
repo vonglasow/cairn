@@ -233,14 +233,14 @@ Feature: The desktop board
       And the day "2026-09-29" does not show "Review the plan"
       And the day "2026-09-29" shows a total of "1h"
 
-  Rule: A window too small says what it needs
+  Rule: A small window still shows the board, down to one task
 
-    @gui-too-small-says-so
-    Scenario: a window under the smallest size says what it needs
-      Given a window of 320 by 240
+    @gui-a-small-window-shows-a-task
+    Scenario: the smallest window shows a whole task
+      Given I added a task titled "Write the spec"
+      And a window of 200 by 260
       When I open the window
-      Then it says the window is too small
-      And it says what size it needs
+      Then the card "Write the spec" is whole in the window
 
   Rule: The mouse chooses, opens and scrolls
 

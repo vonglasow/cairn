@@ -373,7 +373,7 @@ A decision added, changed or undone is a line here, in the commit that does it.
 - The Agents page counts as a page: with every page turned off but it, the window still draws it. v1's two scenarios that turn off every page stay in the gaps; window.feature turns off all four.
 - With no page shown, the window says so and leads to the settings, and its menu bar holds only **Settings…**: every other line acts on a page.
 - A double-click on a gutter makes its whole group even, columns or lanes; **Reset sizes** is a palette action with no key, as v1 offers it only in its menu.
-- A window under 720 × 560 says what it is and what it needs over the board, which stays drawn under it.
+- The window can be as small as one task: under its size the board keeps lanes of 160 px and scrolls, and follows the chosen card. A screen that said the size the board needs hid the board, which is still of use when small.
 - On Linux, an entry somebody else wrote is replaced only once the person agrees; the window keeps what it replaced in `entry-kept`, so it never asks twice of the same entry.
 - The window hands winit one icon: winit takes a single image, so v1's X11 icon at the sizes a bar asks for stays in the gaps.
 - The rows of the settings stand under v1's sections, read off the key's first word in `cairn-view`; the store and the notes stand under **Files**, at the board level, outside the keys.

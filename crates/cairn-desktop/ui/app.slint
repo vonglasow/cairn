@@ -112,7 +112,8 @@ export component App inherits Window {
     title: workspace == "" ? Words.say(Words.lang, "desktop-cairn") : workspace + " — " + Words.say(Words.lang, "desktop-cairn");
     preferred-width: 1280px;
     preferred-height: 800px;
-    min-width: 320px;
+    min-width: 200px;
+    min-height: 260px;
     background: Theme.back;
     default-font-family: "Figtree";
     default-font-size: 14px;
@@ -509,78 +510,99 @@ export component App inherits Window {
                 }
             }
         }
-        if page == "tasks": area := HorizontalLayout {
-            padding-top: 12px;
-            padding-bottom: 12px;
-            padding-left: 16px;
-            padding-right: 16px;
-            Lane {
-                horizontal-stretch: widths[0];
-                data: backlog;
-            }
-            Gutter {
-                moved(dx) => {
-                    resized(0, dx, area.width - 44px);
+        if page == "tasks": board := ScrollView {
+            vertical-stretch: 1;
+            // Room for four lanes of 160px and one card above the band.
+            content-width: max(self.visible-width, 708px);
+            content-height: max(self.visible-height, 186px + band-height);
+            property <int> sighted: Cards.sighted;
+            changed sighted => {
+                if Cards.sight-x < self.absolute-position.x {
+                    self.content-x = min(0, self.content-x + self.absolute-position.x - Cards.sight-x + 8px);
+                } else if Cards.sight-x + Cards.sight-w > self.absolute-position.x + self.visible-width {
+                    self.content-x = max(self.visible-width - self.content-width, self.content-x - (Cards.sight-x + Cards.sight-w - self.absolute-position.x - self.visible-width) - 8px);
                 }
-                done => {
-                    sized();
-                }
-                evened => {
-                    evened(0);
+                if Cards.sight-y < self.absolute-position.y {
+                    self.content-y = min(0, self.content-y + self.absolute-position.y - Cards.sight-y + 8px);
+                } else if Cards.sight-y + Cards.sight-h > self.absolute-position.y + self.visible-height {
+                    self.content-y = max(self.visible-height - self.content-height, self.content-y - (Cards.sight-y + Cards.sight-h - self.absolute-position.y - self.visible-height) - 8px);
                 }
             }
-            VerticalLayout {
-                horizontal-stretch: 3;
-                ranks := HorizontalLayout {
-                    vertical-stretch: 1;
-                    for col[i] in columns: HorizontalLayout {
-                        horizontal-stretch: widths[i + 1];
-                        Lane {
-                            dim: col.name == "DONE" ? 0.5 : 1;
-                            data: col;
-                        }
-                        if i < columns.length - 1: Gutter {
-                            moved(dx) => {
-                                resized(i + 1, dx, ranks.width - 24px);
-                            }
-                            done => {
-                                sized();
-                            }
-                            evened => {
-                                evened(i + 1);
-                            }
-                        }
-                    }
+            area := HorizontalLayout {
+                width: board.content-width;
+                height: board.content-height;
+                padding-top: 12px;
+                padding-bottom: 12px;
+                padding-left: 16px;
+                padding-right: 16px;
+                Lane {
+                    horizontal-stretch: widths[0];
+                    data: backlog;
                 }
                 Gutter {
-                    across: true;
-                    moved(dy) => {
-                        lifted(dy);
+                    moved(dx) => {
+                        resized(0, dx, area.width - 44px);
                     }
                     done => {
                         sized();
                     }
                     evened => {
-                        levelled();
+                        evened(0);
                     }
                 }
-                stalls := HorizontalLayout {
-                    height: band-height;
-                    for col[i] in band: HorizontalLayout {
-                        horizontal-stretch: widths[i + 4];
-                        Lane {
-                            data: col;
-                            stalled: true;
+                VerticalLayout {
+                    horizontal-stretch: 3;
+                    ranks := HorizontalLayout {
+                        vertical-stretch: 1;
+                        for col[i] in columns: HorizontalLayout {
+                            horizontal-stretch: widths[i + 1];
+                            Lane {
+                                            dim: col.name == "DONE" ? 0.5 : 1;
+                                data: col;
+                            }
+                            if i < columns.length - 1: Gutter {
+                                moved(dx) => {
+                                    resized(i + 1, dx, ranks.width - 24px);
+                                }
+                                done => {
+                                    sized();
+                                }
+                                evened => {
+                                    evened(i + 1);
+                                }
+                            }
                         }
-                        if i < band.length - 1: Gutter {
-                            moved(dx) => {
-                                resized(i + 4, dx, stalls.width - 24px);
+                    }
+                    Gutter {
+                        across: true;
+                        moved(dy) => {
+                            lifted(dy);
+                        }
+                        done => {
+                            sized();
+                        }
+                        evened => {
+                            levelled();
+                        }
+                    }
+                    stalls := HorizontalLayout {
+                        height: band-height;
+                        for col[i] in band: HorizontalLayout {
+                            horizontal-stretch: widths[i + 4];
+                            Lane {
+                                            data: col;
+                                stalled: true;
                             }
-                            done => {
-                                sized();
-                            }
-                            evened => {
-                                evened(i + 4);
+                            if i < band.length - 1: Gutter {
+                                moved(dx) => {
+                                    resized(i + 4, dx, stalls.width - 24px);
+                                }
+                                done => {
+                                    sized();
+                                }
+                                evened => {
+                                    evened(i + 4);
+                                }
                             }
                         }
                     }
@@ -6438,20 +6460,6 @@ export component App inherits Window {
                 }
             }
             }
-        }
-    }
-    if root.width < 720px || root.height < 560px: Rectangle {
-        background: Theme.back;
-        TouchArea {}
-        Text {
-            width: parent.width - 32px;
-            text: Words.with(Words.lang, "desktop-too-small", [
-                "width", round(root.width / 1px), "height", round(root.height / 1px),
-                "wide", 720, "tall", 560]);
-            color: Theme.text;
-            wrap: word-wrap;
-            horizontal-alignment: center;
-            vertical-alignment: center;
         }
     }
 }
