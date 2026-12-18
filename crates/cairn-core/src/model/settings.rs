@@ -214,6 +214,55 @@ pub const KEYS: &[Key] = &[
         wrong: Reason::ConfigValue,
     },
     Key {
+        name: "agents.todo",
+        kind: Kind::Bool,
+        levels: &[D],
+        default: "false",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
+        name: "agents.todo_label",
+        kind: Kind::Text,
+        levels: &[D, B],
+        default: "",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
+        name: "agents.todo_agent",
+        kind: Kind::Text,
+        levels: &[D],
+        default: "claude",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
+        name: "agents.todo_folder",
+        kind: Kind::Text,
+        levels: &[D],
+        default: "",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
+        name: "agents.todo_terminal",
+        kind: Kind::Text,
+        levels: &[D],
+        default: "",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
+        name: "agents.todo_at_once",
+        kind: Kind::Number,
+        levels: &[D],
+        default: "1",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
+        name: "agents.todo_access",
+        kind: Kind::Words(&["write", "full"]),
+        levels: &[D],
+        default: "write",
+        wrong: Reason::ConfigValue,
+    },
+    Key {
         name: "series.on",
         kind: Kind::Bool,
         levels: &[B],
@@ -426,6 +475,13 @@ mod tests {
             ("agents.count", "true"),
             ("agents.permissions", "false"),
             ("agents.silent", "10m"),
+            ("agents.todo", "false"),
+            ("agents.todo_label", ""),
+            ("agents.todo_agent", "claude"),
+            ("agents.todo_folder", ""),
+            ("agents.todo_terminal", ""),
+            ("agents.todo_at_once", "1"),
+            ("agents.todo_access", "write"),
         ];
         for (k, d) in agents {
             assert_eq!(key(k).map(|k| k.default), Some(d), "{k}");
@@ -437,6 +493,11 @@ mod tests {
         assert_eq!(
             key("agents.permissions").unwrap().levels,
             [Level::Device, Level::Person]
+        );
+        assert_eq!(key("agents.todo").unwrap().levels, [Level::Device]);
+        assert_eq!(
+            key("agents.todo_access").unwrap().read("read"),
+            Err(Reason::ConfigValue)
         );
     }
 }

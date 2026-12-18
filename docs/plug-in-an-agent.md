@@ -21,7 +21,8 @@ With any other MCP client, declare the server yourself:
 
 `--access` says how far the agent reaches: `read`, the default, only looks;
 `write` also adds and changes; `full` also deletes and restores. A tool past
-that level is not offered.
+that level is not offered. The variable `CAIRN_ACCESS` caps it:
+`CAIRN_ACCESS=write` keeps a server started with `--access full` at `write`.
 
 The agent then has one tool per command, under the same name: `task_new`,
 `task_list`, `objective_show`. It answers from one workspace, the one the
@@ -34,6 +35,42 @@ Ask it, in your own words:
 - "where do things stand?" — it reads back the work in focus and done.
 
 What it did is in each task's trace, said as its own.
+
+## An agent for each task put in todo
+
+This device can start an agent on each task that enters todo. It is off by
+default. Set the keys at the level `device`, in the window: Settings, This
+device, section Agent.
+
+| Key | Says | Default |
+|---|---|---|
+| `agents.todo` | Turn it on. | `false` |
+| `agents.todo_folder` | The git repository. Each task gets a worktree in it. | |
+| `agents.todo_agent` | The command that starts the agent: `claude`, `codex`, `opencode --prompt`. | `claude` |
+| `agents.todo_terminal` | The terminal the agent runs in. Empty: the first one installed. | |
+| `agents.todo_label` | Take only the tasks with this label. Empty: every task. | |
+| `agents.todo_at_once` | How many agents run at once. | `1` |
+| `agents.todo_access` | The access of its cairn MCP: `write` or `full`. | `write` |
+
+```sh
+cairn config set git.on true
+cairn config set agents.todo_folder ~/code/project --level device
+cairn config set agents.todo true --level device
+```
+
+Then, for each task that enters todo, the node:
+
+1. makes the worktree of the task, as `cairn agent start --worktree` does;
+2. starts `<agent> "let's work on cairn#<n>"` in the terminal, with
+   `CAIRN_ACCESS` set to `agents.todo_access`;
+3. starts the next task when fewer than `agents.todo_at_once` of the tasks it
+   started are still in todo or current.
+
+- A task in todo when you turn it on is not taken.
+- Nothing is pushed: the agent works in its worktree.
+- When the agent cannot start, the task goes to blocked. Its reason says why:
+  `the agent did not start: git-off`.
+- The session shows on the Agents page. Stop it from its terminal.
 
 ## Its state on the Agents page
 

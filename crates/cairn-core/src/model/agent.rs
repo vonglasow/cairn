@@ -265,15 +265,72 @@ pub fn branch(title: &str) -> String {
     }
 }
 
-/// The command that starts a session, asked to work on a task when one is named, given the socket of a node that is not the default one.
-pub fn command_for(task: Option<u64>, socket: Option<&str>) -> String {
-    let claude = match task {
-        Some(n) => format!("claude {}", quoted(&format!("let's work on cairn#{n}"))),
-        None => "claude".into(),
+/// The command that starts an agent, asked to work on a task when one is named, given a node's socket and a reach for its cairn MCP.
+pub fn command_for(
+    agent: &str,
+    task: Option<u64>,
+    socket: Option<&str>,
+    access: Option<&str>,
+) -> String {
+    let mut line = match task {
+        Some(n) => format!("{agent} {}", quoted(&format!("let's work on cairn#{n}"))),
+        None => agent.to_string(),
     };
-    match socket {
-        Some(s) => format!("CAIRN_SOCKET={} {claude}", quoted(s)),
-        None => claude,
+    if let Some(s) = socket {
+        line = format!("CAIRN_SOCKET={} {line}", quoted(s));
+    }
+    if let Some(a) = access {
+        line = format!("CAIRN_ACCESS={} {line}", quoted(a));
+    }
+    line
+}
+
+/// A task of the board, as the agent that takes todo sees it.
+pub struct Held<'a> {
+    /// Its number.
+    pub number: u64,
+    /// The column it is in.
+    pub column: &'a str,
+    /// Its labels.
+    pub labels: &'a [String],
+}
+
+/// What the agent that takes todo remembers between two looks at the board.
+#[derive(Debug, Default)]
+pub struct Taking {
+    looked: bool,
+    seen: Vec<u64>,
+    waiting: Vec<u64>,
+    started: Vec<u64>,
+}
+
+impl Taking {
+    /// The tasks to start now: each that entered todo since the last look, with the label when one is named, while fewer than `at_once` started are open.
+    pub fn look(&mut self, board: &[Held], label: &str, at_once: usize) -> Vec<u64> {
+        let todo: Vec<&Held> = board.iter().filter(|t| t.column == "todo").collect();
+        let open = |n: &u64| {
+            board
+                .iter()
+                .any(|t| t.number == *n && matches!(t.column, "todo" | "current"))
+        };
+        if self.looked {
+            for t in &todo {
+                let named = label.is_empty() || t.labels.iter().any(|l| l == label);
+                if named && !self.seen.contains(&t.number) && !self.waiting.contains(&t.number) {
+                    self.waiting.push(t.number);
+                }
+            }
+        }
+        self.looked = true;
+        self.seen = todo.iter().map(|t| t.number).collect();
+        self.waiting.retain(|n| self.seen.contains(n));
+        self.waiting
+            .sort_by_key(|n| todo.iter().position(|t| t.number == *n));
+        self.started.retain(open);
+        let free = at_once.saturating_sub(self.started.len());
+        let now: Vec<u64> = self.waiting.drain(..free.min(self.waiting.len())).collect();
+        self.started.extend(&now);
+        now
     }
 }
 
@@ -566,13 +623,17 @@ mod tests {
                 r"cd 'C:\w'; claude --resume 'it''s'",
             ),
             (
-                command_for(Some(12), None),
+                command_for("claude", Some(12), None, None),
                 r"claude 'let'\''s work on cairn#12'",
             ),
-            (command_for(None, None), "claude"),
+            (command_for("claude", None, None, None), "claude"),
             (
-                command_for(None, Some("ex.sock")),
+                command_for("claude", None, Some("ex.sock"), None),
                 "CAIRN_SOCKET='ex.sock' claude",
+            ),
+            (
+                command_for("opencode --prompt", Some(7), None, Some("write")),
+                r"CAIRN_ACCESS='write' opencode --prompt 'let'\''s work on cairn#7'",
             ),
         ];
         for (got, want) in cases {
@@ -921,5 +982,60 @@ mod tests {
         assert!(c(&["Postgres"]).is_err());
         assert!(c(&["Mongo", "Tests"]).is_err());
         assert!(c(&["Postgres, SQLite", "Tests"]).is_err());
+    }
+
+    #[test]
+    fn the_agent_takes_each_task_that_enters_todo_and_no_more_at_once_than_set() {
+        let none: [String; 0] = [];
+        let ag = ["agent".to_string()];
+        let t = |number, column| Held {
+            number,
+            column,
+            labels: &none,
+        };
+        let mut k = Taking::default();
+        assert_eq!(
+            k.look(&[t(1, "todo")], "", 1),
+            Vec::<u64>::new(),
+            "todo when it starts is left"
+        );
+        let board = [t(1, "todo"), t(2, "todo"), t(3, "todo")];
+        assert_eq!(
+            k.look(&board, "", 1),
+            [2],
+            "one at a time, in the board's order"
+        );
+        assert_eq!(k.look(&board, "", 1), Vec::<u64>::new(), "2 still runs");
+        let board = [t(1, "todo"), t(2, "current"), t(3, "todo")];
+        assert_eq!(
+            k.look(&board, "", 1),
+            Vec::<u64>::new(),
+            "2 still runs in current"
+        );
+        let board = [t(1, "todo"), t(2, "done"), t(3, "todo")];
+        assert_eq!(k.look(&board, "", 1), [3], "2 done, 3 comes");
+        let board = [t(1, "todo"), t(3, "blocked"), t(4, "todo"), t(5, "todo")];
+        assert_eq!(k.look(&board, "", 2), [4, 5], "two at once");
+        let board = [t(1, "todo"), t(4, "current"), t(5, "backlog")];
+        assert_eq!(
+            k.look(&board, "", 2),
+            Vec::<u64>::new(),
+            "5 left todo before its turn"
+        );
+        let board = [
+            t(4, "current"),
+            Held {
+                number: 6,
+                column: "todo",
+                labels: &ag,
+            },
+            t(7, "todo"),
+        ];
+        assert_eq!(k.look(&board, "agent", 2), [6], "only the label named");
+        assert_eq!(
+            k.look(&board, "agent", 0),
+            Vec::<u64>::new(),
+            "none at once is none"
+        );
     }
 }

@@ -28,6 +28,11 @@ pub fn access(word: &str) -> Option<Access> {
     }
 }
 
+/// The access asked, no further than the cap a word names, when it names one.
+pub fn within(asked: Access, cap: Option<&str>) -> Access {
+    cap.and_then(access).map_or(asked, |c| asked.min(c))
+}
+
 fn words(id: &str) -> String {
     message(id, &[]).unwrap_or_default()
 }

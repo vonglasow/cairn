@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod node {
     use cairn_core::catalog::Access;
-    use cairn_mcp::{Server, access, serve};
+    use cairn_mcp::{Server, access, serve, within};
     use serde_json::{Value as J, json};
 
     fn server(
@@ -70,6 +70,10 @@ mod node {
         while cairn_ipc::Line::connect(&socket).is_err() {
             std::thread::yield_now();
         }
+        assert_eq!(within(Access::Full, Some("write")), Access::Write);
+        assert_eq!(within(Access::Read, Some("full")), Access::Read);
+        assert_eq!(within(Access::Full, Some("")), Access::Full);
+        assert_eq!(within(Access::Full, None), Access::Full);
         let read = server(
             access("read").unwrap(),
             socket.clone(),

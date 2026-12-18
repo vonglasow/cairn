@@ -42,6 +42,7 @@ pub struct Node {
     spending: agent::Spending,
     reports: HashMap<String, agent::Report>,
     ended: HashMap<String, (J, u64, PathBuf)>,
+    taking: HashMap<PathBuf, a::Taking>,
 }
 
 /// A device met this long ago, or less, is here: two rounds.
@@ -86,6 +87,7 @@ impl Node {
             spending: agent::Spending::default(),
             reports: HashMap::new(),
             ended: HashMap::new(),
+            taking: HashMap::new(),
         }
     }
 
@@ -1314,6 +1316,9 @@ impl Node {
                 net.poke();
             }
         }
+        if writes || stale {
+            self.take(msg, &ws.folder);
+        }
         for n in body["purged"].as_array().into_iter().flatten() {
             let _ = fs::remove_dir_all(ws.notes.join("tasks").join(n.to_string()));
         }
@@ -1360,6 +1365,138 @@ impl Node {
 }
 
 impl Node {
+    #[allow(clippy::too_many_arguments)]
+    fn start(
+        &mut self,
+        msg: &J,
+        program: &str,
+        given: &str,
+        task: Option<u64>,
+        tree: bool,
+        agent_line: &str,
+        access: Option<&str>,
+    ) -> Result<J, Refusal> {
+        let (_, cwd) = self.place(msg);
+        let m = Arc::clone(&self.machine);
+        let installed = m.terminals();
+        let program = match program {
+            "" => installed.first().map_or("", String::as_str),
+            p => p,
+        }
+        .to_string();
+        if !installed.contains(&program) {
+            let why = format!(
+                "{program} is not installed; installed: {}",
+                installed.join(", ")
+            );
+            return Err(Refusal::new(Reason::TerminalNotInstalled, why));
+        }
+        let home = PathBuf::from(self.env.vars.get("HOME").cloned().unwrap_or_default());
+        let mut folder = given
+            .strip_prefix("~/")
+            .map_or_else(|| cwd.join(given), |r| home.join(r));
+        if !folder.is_dir() {
+            return Err(Refusal::new(
+                Reason::NotAFolder,
+                folder.display().to_string(),
+            ));
+        }
+        let number = |n: u64| Request::new("task.show").text("number", &n.to_string());
+        let shown = match task {
+            Some(n) => Some(self.board(msg, number(n))?.1),
+            None => None,
+        };
+        if tree {
+            if self.board(msg, Request::new("config.show"))?.1["settings"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .all(|s| s["key"] != "git.on" || s["value"] != "true")
+            {
+                return Err(Refusal::new(Reason::GitOff, ""));
+            }
+            let Some(t) = shown else {
+                return Err(Refusal::new(Reason::WorktreeOfWhat, ""));
+            };
+            let branch = cairn_core::model::agent::branch(t["title"].as_str().unwrap_or(""));
+            folder = agent::worktree(&folder, &branch)?;
+            let notes = PathBuf::from(t["notes"].as_str().unwrap_or(""));
+            let tie = format!("path: {}\nbranch: {branch}\n", folder.display());
+            std::fs::create_dir_all(&notes)
+                .and_then(|()| std::fs::write(notes.join("worktree.md"), tie))
+                .map_err(|e| Refusal::new(Reason::NotWritten, e.to_string()))?;
+        }
+        let socket = self.env.vars.get("CAIRN_SOCKET").map(String::as_str);
+        let command = cairn_core::model::agent::command_for(agent_line, task, socket, access);
+        let folder = folder.display().to_string();
+        m.start(&program, &folder, &command)
+            .map_err(|e| Refusal::new(Reason::OutOfReach, e))?;
+        Ok(json!({"terminal": program, "folder": folder, "command": command}))
+    }
+
+    fn take(&mut self, msg: &J, ws: &Path) {
+        let Some(store) = self.stores.get(ws) else {
+            return;
+        };
+        let set = |k: &str| store.engine.setting(k);
+        if set("agents.todo") != "true" {
+            self.taking.remove(ws);
+            return;
+        }
+        let (label, at_once) = (set("agents.todo_label"), set("agents.todo_at_once"));
+        let (agent_line, folder) = (set("agents.todo_agent"), set("agents.todo_folder"));
+        let (terminal, access) = (set("agents.todo_terminal"), set("agents.todo_access"));
+        let fields = ["number", "column", "labels"];
+        let Ok((_, listed)) = self.board(msg, Request::new("task.list").list("fields", &fields))
+        else {
+            return;
+        };
+        let rows: Vec<(u64, String, Vec<String>)> = listed["tasks"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|t| {
+                let labels = t["labels"].as_array().into_iter().flatten();
+                let labels = labels.filter_map(|l| l.as_str().map(str::to_string));
+                let column = t["column"].as_str().unwrap_or("").to_string();
+                (t["number"].as_u64().unwrap_or(0), column, labels.collect())
+            })
+            .collect();
+        let held: Vec<a::Held> = rows
+            .iter()
+            .map(|(number, column, labels)| a::Held {
+                number: *number,
+                column,
+                labels,
+            })
+            .collect();
+        let at_once = at_once.parse().unwrap_or(1);
+        let now = self
+            .taking
+            .entry(ws.to_path_buf())
+            .or_default()
+            .look(&held, &label, at_once);
+        for n in now {
+            let started = self.start(
+                msg,
+                &terminal,
+                &folder,
+                Some(n),
+                true,
+                &agent_line,
+                Some(&access),
+            );
+            if let Err(r) = started {
+                let why = format!("the agent did not start: {}", r.reason.as_str());
+                let blocked = Request::new("task.edit")
+                    .text("number", &n.to_string())
+                    .text("column", "blocked")
+                    .text("reason", &why);
+                let _ = self.board(msg, blocked);
+            }
+        }
+    }
+
     fn agent(&mut self, msg: &J, req: &Request) -> Result<(&'static str, J), Refusal> {
         let (env, cwd) = self.place(msg);
         let ws = registry(&env)?.resolve(msg["workspace"].as_str(), &env, &cwd, &|p: &Path| {
@@ -1547,63 +1684,22 @@ impl Node {
                 Ok(("Agent", shown))
             }
             "agent.start" => {
-                let program = req_text(req, "terminal");
-                let installed = m.terminals();
-                if !installed.iter().any(|t| t == program) {
-                    let why = format!(
-                        "{program} is not installed; installed: {}",
-                        installed.join(", ")
-                    );
-                    return Err(Refusal::new(Reason::TerminalNotInstalled, why));
-                }
-                let home = PathBuf::from(self.env.vars.get("HOME").cloned().unwrap_or_default());
-                let given = req_text(req, "folder");
-                let folder = given
-                    .strip_prefix("~/")
-                    .map_or_else(|| cwd.join(given), |r| home.join(r));
-                if !folder.is_dir() {
-                    return Err(Refusal::new(
-                        Reason::NotAFolder,
-                        folder.display().to_string(),
-                    ));
-                }
                 let task = req_text(req, "task").parse::<u64>().ok();
-                let shown = match task {
-                    Some(n) => Some(self.board(msg, number(n))?.1),
-                    None => None,
-                };
-                let mut folder = folder;
-                if let Some(cairn_core::engine::Value::Bool(true)) = req.args.get("worktree") {
-                    let set = self.board(msg, Request::new("config.show"))?.1;
-                    let on = set["settings"]
-                        .as_array()
-                        .into_iter()
-                        .flatten()
-                        .any(|s| s["key"] == "git.on" && s["value"] == "true");
-                    if !on {
-                        return Err(Refusal::new(Reason::GitOff, ""));
-                    }
-                    let Some(t) = shown else {
-                        return Err(Refusal::new(Reason::WorktreeOfWhat, ""));
-                    };
-                    let branch =
-                        cairn_core::model::agent::branch(t["title"].as_str().unwrap_or(""));
-                    folder = agent::worktree(&folder, &branch)?;
-                    let notes = PathBuf::from(t["notes"].as_str().unwrap_or(""));
-                    let tie = format!("path: {}\nbranch: {branch}\n", folder.display());
-                    std::fs::create_dir_all(&notes)
-                        .and_then(|()| std::fs::write(notes.join("worktree.md"), tie))
-                        .map_err(|e| Refusal::new(Reason::NotWritten, e.to_string()))?;
-                }
-                let socket = self.env.vars.get("CAIRN_SOCKET").map(String::as_str);
-                let command = cairn_core::model::agent::command_for(task, socket);
-                let folder = folder.display().to_string();
-                m.start(program, &folder, &command)
-                    .map_err(|e| Refusal::new(Reason::OutOfReach, e))?;
-                Ok((
-                    "Started",
-                    json!({"terminal": program, "folder": folder, "command": command}),
-                ))
+                let tree = matches!(
+                    req.args.get("worktree"),
+                    Some(cairn_core::engine::Value::Bool(true))
+                );
+                let folder = req_text(req, "folder");
+                let body = self.start(
+                    msg,
+                    req_text(req, "terminal"),
+                    folder,
+                    task,
+                    tree,
+                    "claude",
+                    None,
+                )?;
+                Ok(("Started", body))
             }
             "agent.terminals" => Ok(("Terminals", json!({"terminals": m.terminals()}))),
             "agent.report" => {
@@ -3453,6 +3549,94 @@ mod tests {
             ask("agent.start", outside)["refused"]["reason"],
             "not-a-repository"
         );
+    }
+
+    #[test]
+    fn each_task_put_in_todo_starts_an_agent_when_this_device_says_so() {
+        let kept = tempfile::tempdir().unwrap();
+        let data = kept.path().canonicalize().unwrap();
+        let repo = data.join("repo");
+        fs::create_dir_all(&repo).unwrap();
+        let git = |args: &[&str]| {
+            std::process::Command::new("git")
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .env_remove("GIT_INDEX_FILE")
+                .arg("-C")
+                .arg(&repo)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(["-c", "commit.gpgsign=false"])
+                .args(args)
+                .output()
+                .unwrap()
+        };
+        git(&["init", "-q"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "first"]);
+        let env = Env {
+            vars: HashMap::from([("HOME".to_string(), data.display().to_string())]),
+            data: data.clone(),
+        };
+        let fake = Arc::new(Fake(
+            std::sync::Mutex::new(vec![]),
+            Default::default(),
+            Default::default(),
+        ));
+        let mut node = Node::new(env, "s").with_machine(fake.clone());
+        let mut ask = |action: &str, args: J| {
+            let msg = json!({"ask": {"action": action, "args": args, "confirmed": true}, "cwd": data, "again": false});
+            node.answer(&msg).0
+        };
+        let started = || std::mem::take(&mut *fake.0.lock().unwrap());
+        ask("workspace.add", json!({"name": "w", "folder": "~/w"}));
+        ask("workspace.use", json!({"name": "w"}));
+        ask("config.set", json!({"key": "git.on", "value": "true"}));
+        ask("task.new", json!({"title": "Before", "column": "todo"}));
+        ask("task.new", json!({"title": "Off", "column": "todo"}));
+        assert_eq!(started(), Vec::<String>::new(), "off by default");
+        for (k, v) in [
+            ("agents.todo", "true"),
+            ("agents.todo_folder", "~/repo"),
+            ("agents.todo_terminal", "Terminal"),
+        ] {
+            let set = json!({"key": k, "value": v, "level": "device"});
+            assert_eq!(ask("config.set", set)["refused"], J::Null, "{k}");
+        }
+        ask(
+            "task.new",
+            json!({"title": "Write the spec", "column": "todo"}),
+        );
+        ask(
+            "task.new",
+            json!({"title": "Then the code", "column": "backlog"}),
+        );
+        ask("task.move", json!({"number": "4", "column": "todo"}));
+        let tree = |b: &str| repo.join(".worktrees").join(b).display().to_string();
+        let line = |n: u64| format!(r"CAIRN_ACCESS='write' claude 'let'\''s work on cairn#{n}'");
+        assert_eq!(
+            started(),
+            [format!(
+                "start Terminal {} {}",
+                tree("write-the-spec"),
+                line(3)
+            )],
+            "one at a time"
+        );
+        ask("task.edit", json!({"number": "3", "column": "done"}));
+        assert_eq!(
+            started(),
+            [format!(
+                "start Terminal {} {}",
+                tree("then-the-code"),
+                line(4)
+            )]
+        );
+        ask("task.edit", json!({"number": "4", "column": "done"}));
+        ask("config.set", json!({"key": "git.on", "value": "false"}));
+        ask("task.new", json!({"title": "No tree", "column": "todo"}));
+        assert_eq!(started(), Vec::<String>::new());
+        let shown = ask("task.show", json!({"number": "5"}))["answer"]["body"].clone();
+        assert_eq!(shown["column"], "blocked");
+        assert_eq!(shown["reason"], "the agent did not start: git-off");
     }
 
     #[test]

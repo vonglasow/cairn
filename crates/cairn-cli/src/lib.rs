@@ -662,7 +662,10 @@ pub fn run(parts: &Parts) -> ExitCode {
                 .get_one::<String>("access")
                 .and_then(|a| cairn_mcp::access(a));
             let server = cairn_mcp::Server {
-                access: reach.unwrap_or(cairn_core::catalog::Access::Read),
+                access: cairn_mcp::within(
+                    reach.unwrap_or(cairn_core::catalog::Access::Read),
+                    std::env::var("CAIRN_ACCESS").ok().as_deref(),
+                ),
                 workspace: workspace.map(str::to_string),
                 reach: Box::new(reach_line),
             };
