@@ -304,7 +304,7 @@ fn detail(ui: &App, held: &Held, all: &[J], o: &J, today: Day) {
     let offer = |does: &str, caps: &str| Offer {
         does: does.into(),
         said: say(&format!("desktop-objective-{does}"), &[]).into(),
-        caps: caps.into(),
+        caps: cairn_text::keys(caps).into(),
     };
     let mut offers = vec![offer("show", "t"), offer("sub", ""), offer("notes", "")];
     offers.extend([offer("edit", "⏎"), offer("delete", "⌘⌫")]);

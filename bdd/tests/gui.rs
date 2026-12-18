@@ -2476,6 +2476,7 @@ fn bar_keys_work(w: &mut Gui) {
         .map(|k| k.caps.to_string())
         .collect();
     for cap in caps {
+        let cap = cap.replace('⌃', "⌘");
         let chord = match cap.as_str() {
             "⌘N" => "cmd+n",
             "⏎" => "enter",
@@ -4296,6 +4297,7 @@ fn objective_ticked(w: &mut Gui, n: u64, not: String) {
 #[when(regex = r#"^the window tells "([^"]+)"$"#)]
 #[then(regex = r#"^the window tells "([^"]+)"$"#)]
 fn window_tells(w: &mut Gui, said: String) {
+    let said = cairn_text::keys(&said);
     assert!(
         labelled(w, &said).is_some(),
         "the window does not tell {said:?}"
@@ -5200,7 +5202,7 @@ fn menu_lists_views(w: &mut Gui, said: String) {
         .filter(|r| r.kind == "view")
         .map(|r| format!("{} {} {}", r.said, r.count, r.caps))
         .collect();
-    assert_eq!(got, quoted(&said));
+    assert_eq!(got, quoted(&cairn_text::keys(&said)));
 }
 
 #[given(regex = r#"^I click the view "([^"]+)"$"#)]

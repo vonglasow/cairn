@@ -137,7 +137,7 @@ pub fn show(ui: &App, held: &Held) {
             .enumerate()
             .map(|(i, (name, _, gone))| KeyCap {
                 caps: match i < 9 {
-                    true => format!("⌘{}", i + 1).into(),
+                    true => cairn_text::keys(&format!("⌘{}", i + 1)).into(),
                     false => SharedString::new(),
                 },
                 said: name.into(),
@@ -221,7 +221,7 @@ fn rows(ui: &App, held: &Held, kind: &str, on: &str) {
         for (i, (name, keeps, _)) in b.views.iter().enumerate().take(9) {
             let place = (i + 1).to_string();
             out.push(FilterRow {
-                caps: format!("⌘{place}").into(),
+                caps: cairn_text::keys(&format!("⌘{place}")).into(),
                 count: keeps.to_string().into(),
                 ..row("view", &place, name.clone())
             });

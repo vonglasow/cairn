@@ -80,7 +80,7 @@ fn listed(ui: &App, held: &Held) -> Option<String> {
             PaletteRow {
                 heading: heading.into(),
                 said: r.said.clone().into(),
-                caps: r.caps.into(),
+                caps: cairn_text::keys(r.caps).into(),
                 does: r.does.clone().into(),
             }
         })
@@ -104,7 +104,7 @@ pub fn wire(
                 lines
                     .into_iter()
                     .map(|(caps, said)| KeyCap {
-                        caps: caps.into(),
+                        caps: cairn_text::keys(caps).into(),
                         said: said.into(),
                         ..Default::default()
                     })

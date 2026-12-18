@@ -1371,7 +1371,7 @@ export component App inherits Window {
                 spacing: 16px;
                 alignment: start;
                 Key {
-                    key: "⌘K";
+                    key: Words.cmd + "K";
                     does: bar-lead;
                     acts: true;
                     chose => {
@@ -1648,7 +1648,7 @@ export component App inherits Window {
                                         vertical-alignment: center;
                                     }
                                     if i < 9 && !w.recent && !row.has-hover && !end.has-hover: Text {
-                                        text: "⌘⇧" + (i + 1);
+                                        text: Words.cmd + "⇧" + (i + 1);
                                         font-size: 12px;
                                         color: Theme.faint;
                                         vertical-alignment: center;
@@ -2478,7 +2478,7 @@ export component App inherits Window {
                 if !Narrow.of-view: HorizontalLayout {
                     alignment: start;
                     Chip {
-                        text: "⌘" + Narrow.place;
+                        text: Words.cmd + Narrow.place;
                         clicked => {
                             Narrow.place = mod(Narrow.place, 9) + 1;
                         }
@@ -2876,7 +2876,7 @@ export component App inherits Window {
                                     if i == Manage.label-at: Chip {
                                         y: 4px;
                                         text: Words.say(Words.lang, "desktop-labels-delete");
-                                        caps: "⌘⌫";
+                                        caps: Words.cmd + "⌫";
                                         clicked => {
                                             Manage.label-delete(lb.label);
                                         }
@@ -3351,7 +3351,7 @@ export component App inherits Window {
                             alignment: start;
                             Button {
                                 text: Words.say(Words.lang, "desktop-devices-open");
-                                key: "⌘⇧D";
+                                key: Words.cmd + "⇧D";
                                 clicked => {
                                     Manage.opened("devices");
                                 }
@@ -3675,7 +3675,7 @@ export component App inherits Window {
                     Button {
                         primary: true;
                         text: Words.say(Words.lang, "desktop-pair-copy");
-                        key: "⌘C";
+                        key: Words.cmd + "C";
                         clicked => {
                             Manage.copy-ticket();
                         }
@@ -5595,15 +5595,15 @@ export component App inherits Window {
                         alignment: start;
                         Tab {
                             name: "details";
-                            key: "⌘D";
+                            key: Words.cmd + "D";
                         }
                         Tab {
                             name: "trace";
-                            key: "⌘T";
+                            key: Words.cmd + "T";
                         }
                         Tab {
                             name: "notes";
-                            key: "⌘J";
+                            key: Words.cmd + "J";
                         }
                     }
                     Rectangle {

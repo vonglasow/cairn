@@ -3,7 +3,7 @@
 mod message;
 mod render;
 
-pub use message::{Lang, message, message_in, speak, spoken};
+pub use message::{Lang, keys, message, message_in, speak, spoken};
 pub use render::{Style, refusal, render, tree};
 
 #[cfg(test)]

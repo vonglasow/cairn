@@ -760,7 +760,7 @@ fn bar(ui: &App, lead: &str, keys: Vec<(&str, &str, String)>) {
     ui.set_bar(ModelRc::new(VecModel::from(
         keys.into_iter()
             .map(|(caps, does, said)| ui::KeyCap {
-                caps: caps.into(),
+                caps: cairn_text::keys(caps).into(),
                 does: does.into(),
                 said: said.into(),
             })
@@ -1071,6 +1071,7 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
     ui.on_copy_repository(|| {
         agents::copy(env!("CARGO_PKG_REPOSITORY"));
     });
+    ui.global::<Words>().set_cmd(cairn_text::keys("⌘").into());
     ui.global::<Words>()
         .on_say(|_, id| cairn_text::message(&id, &[]).unwrap_or_default().into());
     ui.global::<Words>().on_with(|_, id, args| {
@@ -2014,7 +2015,7 @@ mod tests {
         form.set_title("Renamed".into());
         form.invoke_save();
         assert_eq!(shown("title"), "Renamed");
-        assert!(form.get_said().contains("⌘Z"));
+        assert!(form.get_said().contains(&cairn_text::keys("⌘Z")));
         form.invoke_undo();
         assert_eq!(shown("title"), "Seen in the window");
         assert_eq!(form.get_title(), "Seen in the window");

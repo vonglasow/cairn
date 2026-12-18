@@ -112,15 +112,41 @@ pub fn message_in(lang: Lang, id: &str, args: &[(&str, &str)]) -> Option<String>
         }
     }
     let mut errors = vec![];
-    Some(
-        b.format_pattern(pattern, Some(&fa), &mut errors)
-            .into_owned(),
-    )
+    Some(keys(&b.format_pattern(pattern, Some(&fa), &mut errors)))
+}
+
+/// The text with the command key ⌘ drawn as this system draws it.
+pub fn keys(s: &str) -> String {
+    keys_in(s, cfg!(target_os = "macos"))
+}
+
+fn keys_in(s: &str, mac: bool) -> String {
+    match mac {
+        true => s.to_string(),
+        false => s.replace('⌘', "⌃"),
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keys_read_as_the_system_draws_them() {
+        let cases = [
+            ("⌘K", true, "⌘K"),
+            ("⌘K", false, "⌃K"),
+            (
+                "⌘⇧D to pair · ⌘Z brings back",
+                false,
+                "⌃⇧D to pair · ⌃Z brings back",
+            ),
+            ("⇧X", false, "⇧X"),
+        ];
+        for (s, mac, want) in cases {
+            assert_eq!(keys_in(s, mac), want, "{s}");
+        }
+    }
 
     fn ids(sources: &[&str]) -> std::collections::BTreeSet<String> {
         sources

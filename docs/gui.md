@@ -58,7 +58,8 @@ line or from an agent show by themselves.
 
 ## Keys
 
-<kbd>?</kbd> shows every key, by group: four columns in a wide window, three in a small one. In a small window, scroll to see the rest. A sheet or a list that is taller than the window scrolls too. The main keys:
+<kbd>?</kbd> shows every key, by group: four columns in a wide window, three in a small one. In a small window, scroll to see the rest. A sheet or a list that is taller than the window scrolls too.
+The window shows the keys of your system: <kbd>⌘</kbd> on macOS, <kbd>⌃</kbd> (Ctrl) on Linux and Windows. This guide writes <kbd>⌘</kbd>. The main keys:
 
 | Key | Action |
 |---|---|
