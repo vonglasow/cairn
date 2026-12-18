@@ -624,12 +624,12 @@ export component App inherits Window {
                     stalls := HorizontalLayout {
                         height: band-height;
                         for col[i] in band: HorizontalLayout {
-                            horizontal-stretch: widths[i + 4];
-                            Lane {
-                                            data: col;
+                            horizontal-stretch: col.off ? 0 : widths[i + 4];
+                            if !col.off: Lane {
+                                data: col;
                                 stalled: true;
                             }
-                            if i < band.length - 1: Gutter {
+                            if col.gutter: Gutter {
                                 moved(dx) => {
                                     resized(i + 4, dx, stalls.width - 24px);
                                 }

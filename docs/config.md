@@ -200,6 +200,28 @@ cairn config set workspace.name home      # the name the window shows
 A workspace wears a colour so two boards are told apart at a glance; not said,
 one is read off its name.
 
+### Its columns
+
+A board gives each column the name you choose. The column keeps its meaning:
+a task done goes to the column that means `done`, a blocked task to the
+column that means `blocked`.
+
+```sh
+cairn config set columns.todo.name Next --level board        # the board shows NEXT
+cairn config set columns.watching.on false --level board     # the board has no watching column
+cairn config set columns.watching.on true --level board      # bring it back
+```
+
+| Column | Rename | Delete |
+|---|---|---|
+| `backlog`, `todo`, `current`, `done` | yes | no: cairn puts tasks there itself |
+| `blocked`, `watching`, `paused` | yes | yes, when it holds no task |
+
+- A deleted column refuses a task: `column-deleted`.
+- A column that holds a task is not deleted: `column-not-empty`.
+- You type the meaning, never the name: `--column todo`.
+- In the window: *Settings › This board › Columns*.
+
 ## Every key
 
 The site lists every key, what it takes and the levels it permits, under

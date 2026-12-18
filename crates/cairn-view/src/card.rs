@@ -10,6 +10,21 @@ pub const COLUMNS: [&str; 4] = ["backlog", "todo", "current", "done"];
 /// The columns shown together in the band under the board: work that stopped.
 pub const STALLED: [&str; 3] = ["blocked", "watching", "paused"];
 
+/// Each column's name and whether the board keeps it, from the board's settings.
+pub fn named(
+    setting: impl Fn(&str) -> String,
+) -> std::collections::BTreeMap<&'static str, (String, bool)> {
+    COLUMNS
+        .iter()
+        .chain(&STALLED)
+        .map(|c| {
+            let name = setting(&format!("columns.{c}.name")).trim().to_string();
+            let name = if name.is_empty() { c.to_string() } else { name };
+            (*c, (name, setting(&format!("columns.{c}.on")) != "false"))
+        })
+        .collect()
+}
+
 const SOON: i64 = 7;
 
 /// A task as a card shows it, read from the node's answer.
@@ -453,6 +468,20 @@ pub fn conflict(c: &J, lang: Lang) -> (String, Vec<String>) {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_column_shows_the_name_the_board_gave_it_and_a_deleted_one_is_off() {
+        let set = |k: &str| match k {
+            "columns.todo.name" => " Next ".to_string(),
+            "columns.watching.on" => "false".to_string(),
+            _ => String::new(),
+        };
+        let got = named(set);
+        assert_eq!(got["todo"], ("Next".to_string(), true));
+        assert_eq!(got["backlog"], ("backlog".to_string(), true));
+        assert_eq!(got["watching"], ("watching".to_string(), false));
+        assert_eq!(got.len(), 7);
+    }
 
     fn card(n: u64, column: &str) -> Card {
         Card::of(&json!({"number": n, "title": format!("T{n}"), "column": column}))

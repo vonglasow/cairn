@@ -20,7 +20,8 @@ fn file(path: &str) -> Option<String> {
     std::fs::read_to_string(path).ok()
 }
 
-fn setting<'a>(shown: &'a J, key: &str) -> &'a str {
+/// The value in force for a key, in what `config.show` gives.
+pub(crate) fn setting<'a>(shown: &'a J, key: &str) -> &'a str {
     shown["settings"]
         .as_array()
         .and_then(|all| all.iter().find(|s| s["key"] == key))

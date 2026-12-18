@@ -133,6 +133,7 @@ struct Board {
     read_only: bool,
     series_list: J,
     objective_list: J,
+    columns: BTreeMap<&'static str, (String, bool)>,
 }
 
 fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
@@ -151,6 +152,7 @@ fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
     let known = node.ask(&Request::new("workspace.list"))?;
     let sync = node.ask(&Request::new("sync.show")).unwrap_or_default();
     let conflicts = node.ask(&Request::new("conflict.list")).unwrap_or_default();
+    let settings = node.ask(&Request::new("config.show")).unwrap_or_default();
     let list = |j: &J, k: &str| j[k].as_array().cloned().unwrap_or_default();
     let conflicted: Vec<u64> = list(&conflicts, "conflicts")
         .iter()
@@ -273,6 +275,7 @@ fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
         rings: BTreeMap::new(),
         series_list: series,
         objective_list: objectives,
+        columns: cairn_view::card::named(|k| look::setting(&settings, k).to_string()),
     })
 }
 
@@ -426,10 +429,13 @@ fn column(
     taken: &[u64],
     was: &ModelRc<CardData>,
 ) -> ColumnData {
+    let (named, on) = b.columns.get(name).cloned().unwrap_or_default();
     ColumnData {
         column: name.into(),
         ground: ground as i32,
-        name: name.to_uppercase().into(),
+        name: named.to_uppercase().into(),
+        off: !on,
+        gutter: false,
         count: cards.len() as i32,
         cards: refill(
             was,
@@ -491,7 +497,10 @@ fn show(ui: &App, b: &Board, colours: &Colours, screen: &Screen) -> Runs {
             )
         })
         .collect();
-    let band = columns.split_off(COLUMNS.len());
+    let mut band = columns.split_off(COLUMNS.len());
+    for i in 0..band.len() {
+        band[i].gutter = !band[i].off && band[i + 1..].iter().any(|l| !l.off);
+    }
     let backlog = columns.remove(0);
     let say = |k: &str| cairn_text::message(k, &[]).unwrap_or_default();
     let labels = ui.global::<Manage>().get_level() == "labels";
@@ -1324,7 +1333,11 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
                 "archive" => each(&taken, "task.archive", true),
                 "archive-column" => {
                     let Some(ui) = ui.upgrade() else { return };
-                    let shown = column.to_uppercase();
+                    let shown = std::iter::once(ui.get_backlog())
+                        .chain(ui.get_columns().iter())
+                        .chain(ui.get_band().iter())
+                        .find(|c| c.column == column)
+                        .map_or(column.to_uppercase(), |c| c.name.to_string());
                     let r = Request::new("task.archive").text("column", &column);
                     return question(
                         &ui,
@@ -1887,6 +1900,7 @@ mod tests {
             read_only: false,
             series_list: J::Null,
             objective_list: J::Null,
+            columns: cairn_view::card::named(|_| String::new()),
             workspaces: vec![
                 ("cairn".into(), "blue".into(), true, false),
                 ("garden".into(), "".into(), false, true),

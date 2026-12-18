@@ -2504,6 +2504,45 @@ fn a_setting_is_refused_with_its_reason() {
 }
 
 #[test]
+fn a_column_is_renamed_and_a_stopped_one_deleted_while_empty() {
+    let mut f = Fixture::new();
+    f.ok(new("One"));
+    f.ok(edit("1").text("column", "watching"));
+    let board = |k: &str, v: &str| {
+        Request::new("config.set")
+            .text("key", k)
+            .text("value", v)
+            .text("level", "board")
+    };
+    f.ok(board("columns.todo.name", "Next"));
+    assert_eq!(setting(&mut f, "columns.todo.name")["value"], "Next");
+    assert_eq!(
+        f.ask(board("columns.watching.on", "false")),
+        Err(Reason::ColumnNotEmpty)
+    );
+    assert_eq!(
+        f.ask(board("columns.todo.on", "false")),
+        Err(Reason::ConfigNotAKey)
+    );
+    f.ok(edit("1").text("column", "todo"));
+    f.ok(board("columns.watching.on", "false"));
+    assert_eq!(
+        f.ask(edit("1").text("column", "watching")),
+        Err(Reason::ColumnDeleted)
+    );
+    assert_eq!(
+        f.ask(mv("1").text("column", "watching")),
+        Err(Reason::ColumnDeleted)
+    );
+    assert_eq!(
+        f.ask(new("Two").text("column", "watching")),
+        Err(Reason::ColumnDeleted)
+    );
+    f.ok(board("columns.watching.on", "true"));
+    f.ok(mv("1").text("column", "watching"));
+}
+
+#[test]
 fn unset_lets_the_level_under_it_answer() {
     let mut f = Fixture::new();
     set(&mut f, "archive.days", "7");

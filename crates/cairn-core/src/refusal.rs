@@ -202,6 +202,8 @@ reasons! {
     NoNotesLeft = "no-notes-left" => Refused,
     ConfigEmptyGlobal = "config-empty-global" => Refused,
     ConfigNotSet = "config-not-set" => Refused,
+    ColumnNotEmpty = "column-not-empty" => Refused,
+    ColumnDeleted = "column-deleted" => Refused,
     NoSuchWorkspace = "no-such-workspace" => Refused,
     WorkspaceNotThere = "workspace-not-there" => Refused,
     WorkspaceKnown = "workspace-known" => Refused,
@@ -361,7 +363,7 @@ mod tests {
 
     #[test]
     fn every_reason_is_counted() {
-        assert_eq!(Reason::ALL.len(), 206);
+        assert_eq!(Reason::ALL.len(), 208);
         assert_eq!(Reason::NotThere.to_string(), "not-there");
     }
 }

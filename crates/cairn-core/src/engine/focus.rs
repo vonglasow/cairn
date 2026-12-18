@@ -201,7 +201,7 @@ pub(super) fn move_(e: &mut Engine, input: &In, cx: &mut Context) -> Result<Answ
         return Err(no(Reason::MovedBehindItself, ""));
     }
     let named = match input.text("column") {
-        Some(said) => Some(Column::from_word(said).ok_or_else(|| no(Reason::NotAState, said))?),
+        Some(said) => Some(super::settings::open_column(e, said)?),
         None => None,
     };
     if let (Some(c), Some(tg)) = (named, &target)

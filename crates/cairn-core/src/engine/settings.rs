@@ -1,8 +1,10 @@
 //! The settings in force: device, person and board, the most precise answering.
 
+use super::task::Tasks;
 use super::{Answer, Engine, In, Result};
 use crate::doc::{Board, Person};
 use crate::model::settings::{self, KEYS, Key, Level};
+use crate::model::words::Column;
 use crate::refusal::{Reason, Refusal};
 use loro::{LoroMap, ValueOrContainer};
 use serde_json::json;
@@ -160,6 +162,15 @@ pub(super) fn set(e: &mut Engine, input: &In) -> Result<Answer> {
     let value = key
         .read(input.text("value").unwrap_or_default())
         .map_err(|why| Refusal::new(why, key.name))?;
+    if let Some(c) = key
+        .name
+        .strip_prefix("columns.")
+        .and_then(|k| k.strip_suffix(".on"))
+        && value == "false"
+        && Tasks::of(e).0.iter().any(|t| t.column.as_str() == c)
+    {
+        return Err(Refusal::new(Reason::ColumnNotEmpty, c));
+    }
     match level {
         Level::Device => {}
         Level::Person => person_mut(e)?.insert(key.name, value.as_str())?,
@@ -182,4 +193,13 @@ pub(super) fn unset(e: &mut Engine, input: &In) -> Result<Answer> {
         Level::Board => e.board.settings().delete(key.name)?,
     }
     Ok(changed(key, &in_force(e, key).0, level, false))
+}
+
+/// The column a word names, refused when the board deleted it.
+pub(super) fn open_column(e: &Engine, said: &str) -> Result<Column> {
+    let c = Column::from_word(said).ok_or_else(|| Refusal::new(Reason::NotAState, said))?;
+    match value(e, &format!("columns.{said}.on")) == "false" {
+        true => Err(Refusal::new(Reason::ColumnDeleted, said)),
+        false => Ok(c),
+    }
 }

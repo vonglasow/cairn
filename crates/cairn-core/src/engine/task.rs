@@ -323,7 +323,7 @@ pub(super) fn apply(
         t.description = text::prose(&said).map_err(|e| text_no(e, &said))?;
     }
     if let Some(said) = input.text("column") {
-        let column = Column::from_word(said).ok_or_else(|| no(Reason::NotAState, said))?;
+        let column = super::settings::open_column(e, said)?;
         if column != t.column || at_creation {
             enter(tasks, t, column, input.req.confirmed, cx.now_ms)?;
         }

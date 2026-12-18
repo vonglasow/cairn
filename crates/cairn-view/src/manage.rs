@@ -26,10 +26,13 @@ pub struct Setting {
     pub section: String,
 }
 
-const SECTIONS: [&str; 7] = ["look", "tabs", "time", "archive", "backup", "agent", "sync"];
+const SECTIONS: [&str; 8] = [
+    "look", "tabs", "time", "archive", "backup", "agent", "sync", "columns",
+];
 
 fn section(key: &str) -> &'static str {
     match key.split('.').next().unwrap_or_default() {
+        "columns" => "columns",
         "pages" | "series" => "tabs",
         "time" | "focus" => "time",
         "archive" => "archive",

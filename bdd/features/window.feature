@@ -329,6 +329,27 @@ Feature: The window's board
       Then the switch "Series" is on
       And the setting "series.on" is "true"
 
+    @window-a-column-is-renamed-and-a-stopped-one-deleted
+    Scenario: the board shows the name given to a column, and a deleted column is gone
+      Given I added a task titled "Write the spec" with the state "todo"
+      And the setting "columns.todo.name" is "Next" on this board
+      And the setting "columns.watching.on" is "false" on this board
+      When I open the window
+      Then the column heads read "Backlog 0", "Next 1", "Current 0", "Done 0"
+      And the board says nothing of "WATCHING"
+
+    @window-a-column-holding-tasks-is-not-deleted
+    Scenario: a stopped column that holds a task is not deleted, and the window says why
+      Given I added a task titled "Release pipeline" with the state "watching"
+      When I open the window
+      And I press "cmd+,"
+      And I click the tab "This board"
+      And I click the field "Find a setting…"
+      And I type "watching"
+      And I click the switch "Column watching"
+      Then the switch "Column watching" is on
+      And the row "columns.watching.on" says "The column holds tasks"
+
     @gui-a-setting-of-words-is-a-list
     Scenario: a setting of a few words is a list of them, each said in the person's language
       When I open the window

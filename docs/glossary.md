@@ -18,7 +18,7 @@ for an agent and on these pages.
 |---|---|
 | **task** | a piece of work, with a number, in one column |
 | **number** | the short name of a task, an objective or a series: `#42`, `◇3`, `↻2` |
-| **column** | where a task stands: `backlog`, `todo`, `current`, `done`, and the band |
+| **column** | where a task stands: `backlog`, `todo`, `current`, `done`, and the band; a board may rename it |
 | **band** | the three columns of stopped work: `blocked`, `watching`, `paused` |
 | **order** | the place of a task in its column, the one you set |
 | **priority** | `low`, `normal`, `high` or `critical` |
