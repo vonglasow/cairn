@@ -31,6 +31,25 @@ fn an_unknown_word_is_a_usage_error() {
     );
 }
 
+#[test]
+fn a_closed_output_ends_quietly() {
+    for args in [
+        &["--json", "task", "nothing"][..],
+        &["completion", "zsh"],
+        &["--version"],
+    ] {
+        let (read, write) = std::io::pipe().unwrap();
+        drop(read);
+        let out = Command::new(env!("CARGO_BIN_EXE_cairn"))
+            .args(args)
+            .env("CAIRN_SOCKET", "cairn-closed-none.sock")
+            .stdout(write)
+            .output()
+            .unwrap();
+        assert_eq!(String::from_utf8(out.stderr).unwrap(), "", "{args:?}");
+    }
+}
+
 #[cfg(test)]
 mod node {
     use std::process::Command;

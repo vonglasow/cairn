@@ -222,6 +222,7 @@ A decision added, changed or undone is a line here, in the commit that does it.
 - A positional argument takes one value unless it repeats; `-` reads a text from standard input, once a run, as v1.
 - `--yes` is on the actions that lose work, sweep, or finish a task — v1's rule.
 - Answers go to standard output, refusals to standard error, as v1.
+- A closed standard output, as `| head` closes it, is not an error: the command ends with its usual code and says nothing.
 - `--version` says the platform too; the commit and the build day wait for the release build.
 - `--json` prints the answer, or the refusal as `{error, kind, reason}`, on standard output — v1's shape, so a script reads one stream; a clap usage error takes the same shape when `--json` is among the words.
 

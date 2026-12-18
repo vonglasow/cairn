@@ -175,6 +175,9 @@ mod tests {
                 .args(["-c", "user.name=a", "-c", "user.email=a@b", "-C"])
                 .arg(&repo)
                 .args(args)
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_INDEX_FILE")
+                .env_remove("GIT_WORK_TREE")
                 .output()
                 .unwrap();
             assert!(done.status.success(), "{done:?}");
@@ -192,6 +195,9 @@ mod tests {
                 )
                 .env("TMPDIR", dir)
                 .env("CAIRN_IDLE_SECONDS", "0")
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_INDEX_FILE")
+                .env_remove("GIT_WORK_TREE")
                 .stdin(std::process::Stdio::piped())
                 .stdout(std::process::Stdio::piped())
                 .spawn()

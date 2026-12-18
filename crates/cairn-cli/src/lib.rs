@@ -320,7 +320,7 @@ fn said(answered: Result<J, Refusal>, as_json: bool) -> ExitCode {
         let body = answered.unwrap_or_else(|r| {
             json!({"error": r.to_string(), "kind": r.reason.kind().as_str(), "reason": r.reason.as_str()})
         });
-        println!("{body}");
+        out(format!("{body}\n"));
         return ExitCode::from(code);
     }
     let style = Style {
@@ -330,7 +330,7 @@ fn said(answered: Result<J, Refusal>, as_json: bool) -> ExitCode {
     match answered {
         Ok(body) => {
             let tones = style.tones && std::io::stdout().is_terminal();
-            print!("{}", render(&body, &Style { tones, ..style }));
+            out(render(&body, &Style { tones, ..style }));
             ExitCode::SUCCESS
         }
         Err(r) => {
@@ -339,6 +339,14 @@ fn said(answered: Result<J, Refusal>, as_json: bool) -> ExitCode {
             ExitCode::from(r.reason.kind().exit_code())
         }
     }
+}
+
+/// Writes to the output; a closed output is not an error.
+fn out(text: impl AsRef<[u8]>) {
+    let mut stdout = std::io::stdout().lock();
+    let _ = stdout
+        .write_all(text.as_ref())
+        .and_then(|()| stdout.flush());
 }
 
 fn reach_line() -> Result<Line, Refusal> {
@@ -640,7 +648,7 @@ pub fn run(parts: &Parts) -> ExitCode {
         ),
         ("tray", _) => (parts.tray)(),
         ("anchor", None) => said(
-            (parts.anchor)(None, &|link| println!("{link}")).map(|()| json!({})),
+            (parts.anchor)(None, &|link| out(format!("{link}\n"))).map(|()| json!({})),
             as_json,
         ),
         ("anchor", Some((_, fm))) => {
@@ -676,7 +684,9 @@ pub fn run(parts: &Parts) -> ExitCode {
         }
         ("completion", _) => {
             if let Some(shell) = gm.get_one::<clap_complete::Shell>("shell") {
-                clap_complete::generate(*shell, &mut cli, "cairn", &mut std::io::stdout());
+                let mut script = Vec::new();
+                clap_complete::generate(*shell, &mut cli, "cairn", &mut script);
+                out(script);
             }
             ExitCode::SUCCESS
         }
