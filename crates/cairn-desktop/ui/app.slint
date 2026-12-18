@@ -13,10 +13,77 @@ export { Tray, TrayLine } from "tray.slint";
 export { Words, Theme, Pill, Fact, CardData, Cards, Tick, StepData, Other, DayData, Form, WorkspaceData, Swatch, KeyCap, PaletteRow, HelpGroup, HelpColumn, TreeRow, GoalLine, GoalTile, Offer, Fate, Goals, SubCard, GridRow, SeriesData, SeriesOccurrence, RuleRow, RuleSeg, Pages, FilterRow, Narrow, ThemeRow, SettingRow, LabelRow, BackupRow, Manage, ColumnData, TipRow, TimeCard, TimeDay, AgentData, AgentGroup, AgentOption, AgentQuestion, Agents } from "tokens.slint";
 export { Gallery } from "gallery.slint";
 
+/// The tools at the end of the header: filter, views and settings.
+component Tools inherits HorizontalLayout {
+    callback overlaid(string, length, length);
+    spacing: 8px;
+    adder := Chip {
+        y: (parent.height - 26px) / 2;
+        text: Words.say(Words.lang, "desktop-filter-add");
+        caps: "⇧F";
+        clicked => {
+            Narrow.open("");
+            root.overlaid("filter", adder.absolute-position.x, adder.absolute-position.y);
+        }
+    }
+    Chip {
+        y: (parent.height - 26px) / 2;
+        text: Words.say(Words.lang, "desktop-filter-save");
+        clicked => {
+            Narrow.name = "";
+            Narrow.of-view = false;
+            Narrow.place = min(Narrow.views.length + 1, 9);
+            root.overlaid("save", 0, 0);
+        }
+    }
+    Chip {
+        y: (parent.height - 26px) / 2;
+        text: Words.say(Words.lang, "desktop-filter-views") + " ▾";
+        clicked => {
+            Narrow.open("");
+            root.overlaid("filter", adder.absolute-position.x, adder.absolute-position.y);
+        }
+    }
+    Rectangle {
+        y: (parent.height - 28px) / 2;
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: gear.has-hover ? Theme.control : transparent;
+        accessible-role: button;
+        accessible-label: Words.say(Words.lang, "desktop-settings");
+        Path {
+            width: 16px;
+            height: 16px;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            stroke: Theme.low;
+            stroke-width: 1.6px;
+            commands: "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V 21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z";
+        }
+        gear := TouchArea {
+            clicked => {
+                Manage.opened("settings");
+            }
+        }
+    }
+}
+
 export component App inherits Window {
     in property <[string]> pages: ["tasks", "objectives", "time"];
     in property <[string]> counts;
     in property <length> title-inset: 16px;
+    property <length> filter-x;
+    property <length> filter-y;
+    property <length> one-line-need;
+    property <bool> two-lines: root.width < one-line-need;
+    function tool-opened(o: string, x: length, y: length) {
+        if o == "filter" {
+            filter-x = x;
+            filter-y = y;
+        }
+        overlay = o;
+    }
     callback dragged();
     callback zoomed();
     out property <image> logo: @image-url("../../../assets/logo/cairn-1024.png");
@@ -284,7 +351,7 @@ export component App inherits Window {
         transform-origin: { x: self.width * posed.px, y: self.height * posed.py };
     VerticalLayout {
         Rectangle {
-            height: 44px;
+            height: two-lines ? 80px : 44px;
             property <Posed> posed: Motion.playing ? Motion.top : Motion.rest;
             Rectangle {
                 y: posed.dy;
@@ -301,8 +368,13 @@ export component App inherits Window {
                     }
                 }
                 HorizontalLayout {
+                    y: 0px;
+                    height: 44px;
                     property <length> free: self.width - self.min-width;
                     changed free => {
+                        if !two-lines {
+                            one-line-need = self.min-width;
+                        }
                         if self.width > 0 {
                             Narrow.roomed(self.free / 1px);
                         }
@@ -420,55 +492,19 @@ export component App inherits Window {
                             Narrow.parted(i);
                         }
                     }
-                    adder := Chip {
-                        y: (parent.height - 26px) / 2;
-                        text: Words.say(Words.lang, "desktop-filter-add");
-                        caps: "⇧F";
-                        clicked => {
-                            Narrow.open("");
-                            overlay = "filter";
+                    if !two-lines: Tools {
+                        overlaid(o, x, y) => {
+                            root.tool-opened(o, x, y);
                         }
                     }
-                    Chip {
-                        y: (parent.height - 26px) / 2;
-                        text: Words.say(Words.lang, "desktop-filter-save");
-                        clicked => {
-                            Narrow.name = "";
-                            Narrow.of-view = false;
-                            Narrow.place = min(Narrow.views.length + 1, 9);
-                            overlay = "save";
-                        }
-                    }
-                    Chip {
-                        y: (parent.height - 26px) / 2;
-                        text: Words.say(Words.lang, "desktop-filter-views") + " ▾";
-                        clicked => {
-                            Narrow.open("");
-                            overlay = "filter";
-                        }
-                    }
-                    Rectangle {
-                        y: (parent.height - 28px) / 2;
-                        width: 28px;
-                        height: 28px;
-                        border-radius: 7px;
-                        background: gear.has-hover ? Theme.control : transparent;
-                        accessible-role: button;
-                        accessible-label: Words.say(Words.lang, "desktop-settings");
-                        Path {
-                            width: 16px;
-                            height: 16px;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            stroke: Theme.low;
-                            stroke-width: 1.6px;
-                            commands: "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V 21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z";
-                        }
-                        gear := TouchArea {
-                            clicked => {
-                                Manage.opened("settings");
-                            }
-                        }
+                }
+                if two-lines: Tools {
+                    x: parent.width - self.preferred-width - 12px;
+                    y: 40px;
+                    width: self.preferred-width;
+                    height: 36px;
+                    overlaid(o, x, y) => {
+                        root.tool-opened(o, x, y);
                     }
                 }
                 Rectangle {
@@ -1258,11 +1294,13 @@ export component App inherits Window {
                     width: agents-scroll.visible-width;
                     spacing: 14px;
                     alignment: start;
-                HorizontalLayout {
+                FlexboxLayout {
                     spacing: 14px;
+                    alignment: stretch;
+                    cross-axis-alignment: start;
                     for g in Agents.groups: VerticalLayout {
                         horizontal-stretch: 1;
-                        min-width: 240px;
+                        min-width: min(240px, agents-scroll.visible-width);
                         spacing: 10px;
                         alignment: start;
                         HorizontalLayout {
@@ -1303,11 +1341,11 @@ export component App inherits Window {
                             color: Theme.low;
                         }
                     }
-                    HorizontalLayout {
+                    FlexboxLayout {
                         spacing: 14px;
-                        alignment: start;
+                        cross-axis-alignment: start;
                         for a in Agents.apart.agents: AgentCard {
-                            width: 300px;
+                            width: min(300px, agents-scroll.visible-width);
                             data: a;
                         }
                     }
@@ -2154,8 +2192,8 @@ export component App inherits Window {
             }
         }
         Rectangle {
-            x: min(adder.absolute-position.x, root.width - 348px);
-            y: adder.absolute-position.y + 32px;
+            x: min(filter-x, root.width - 348px);
+            y: filter-y + 32px;
             width: 340px;
             height: min(menu.preferred-height, root.height - self.y - 12px);
             background: Theme.raised;

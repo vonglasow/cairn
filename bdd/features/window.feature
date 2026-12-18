@@ -701,6 +701,29 @@ Feature: The window's board
       When I click the tab "OBJECTIVES"
       Then the window says "Tokens: 1.24M in · 86k out · 1 session"
 
+    @window-agents-of-other-workspaces-wrap
+    Scenario: many agents of other workspaces wrap and each card shows whole
+      Given 7 agents of other workspaces are working
+      And a window of 900 by 600
+      When I open the window
+      And I click the tab "AGENTS"
+      Then every card is whole across the window
+
+    @window-nothing-passes-the-window
+    Scenario Outline: on each page, nothing passes the side of the window
+      Given I added an objective titled "Ship the packaging spec for the whole team this quarter"
+      And I added a task titled "Write the packaging spec with every case the team found" with the state "current" serving objective 1
+      And 4 agents of other workspaces are working
+      And a window of <wide> by 600
+      When I open the window
+      Then on each page, nothing passes the side of the window
+
+      Examples:
+        | wide |
+        | 1280 |
+        | 900  |
+        | 760  |
+
   Rule: A page turned off in the settings is not drawn
 
     @window-every-page-off-is-an-empty-window

@@ -6,6 +6,7 @@ cairn gui --workspace work    # the board of another workspace
 ```
 
 The window works on macOS, Linux and Windows. You can make it as small as one task. When the board does not fit, scroll it.
+Nothing goes past the side of the window. Cards, groups of agents and long text go on to the next line. When the header has no room, its tools (filter, views, settings) go on to a second line.
 Use the mouse first. The bar at the bottom shows the keys that work now.
 Under 800 pixels wide, it shows the keys only.
 

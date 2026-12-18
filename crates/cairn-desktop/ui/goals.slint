@@ -294,15 +294,21 @@ export component Objectives inherits HorizontalLayout {
         horizontal-stretch: 1;
         border-radius: 10px;
         background: Theme.raised;
-        if Goals.number != "": ScrollView {
+        min-width: 0px;
+        if Goals.number != "": detail := ScrollView {
+            width: parent.width;
+            height: parent.height;
             accessible-role: groupbox;
             accessible-label: Goals.title;
             VerticalLayout {
+                width: detail.visible-width;
                 padding: 20px;
                 spacing: 12px;
                 alignment: start;
-                HorizontalLayout {
+                FlexboxLayout {
                     spacing: 10px;
+                    alignment: stretch;
+                    cross-axis-alignment: center;
                     Text {
                         text: Goals.number;
                         color: Theme.low;
@@ -314,7 +320,7 @@ export component Objectives inherits HorizontalLayout {
                         color: Theme.text;
                         font-size: 20px;
                         font-weight: 600;
-                        overflow: elide;
+                        wrap: word-wrap;
                         horizontal-stretch: 1;
                         vertical-alignment: center;
                     }
@@ -325,20 +331,18 @@ export component Objectives inherits HorizontalLayout {
                         }
                     }
                 }
-                HorizontalLayout {
+                FlexboxLayout {
                     spacing: 6px;
+                    cross-axis-alignment: center;
                     Tag {
-                        y: (parent.height - 18px) / 2;
                         pill: Goals.state;
                     }
                     for l in Goals.labels: Tag {
-                        y: (parent.height - 18px) / 2;
                         pill: l;
                     }
                     Small {
                         text: Goals.facts;
-                        overflow: elide;
-                        horizontal-stretch: 1;
+                        wrap: word-wrap;
                         vertical-alignment: center;
                     }
                 }
@@ -360,16 +364,19 @@ export component Objectives inherits HorizontalLayout {
                         text: Goals.figures;
                         color: Theme.text;
                         font-size: 13px;
+                        wrap: word-wrap;
                     }
                     if Goals.tokens != "": Text {
                         text: Goals.tokens;
                         color: Theme.text;
                         font-size: 13px;
+                        wrap: word-wrap;
                     }
                 }
                 if Goals.note != "": Small {
                     text: Goals.note;
                     color: Theme.faint;
+                    wrap: word-wrap;
                 }
                 if Goals.proposed != "": Rectangle {
                     height: 34px;
@@ -385,10 +392,12 @@ export component Objectives inherits HorizontalLayout {
                 for w in Goals.waits: Small {
                     text: w;
                     color: Theme.text;
+                    wrap: word-wrap;
                 }
                 if Goals.notes != "": Small {
                     text: Words.with(Words.lang, "desktop-objective-notes-in", ["folder", Goals.notes]);
                     color: Theme.faint;
+                    wrap: char-wrap;
                 }
                 if Goals.tiles.length > 0: Lbl {
                     text: Words.say(Words.lang, "desktop-objective-under");

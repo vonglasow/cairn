@@ -1057,6 +1057,58 @@ fn whole_in_window(w: &mut Gui, title: String) {
     );
 }
 
+#[given(regex = r#"^(\d+) agents of other workspaces are working$"#)]
+fn agents_elsewhere(w: &mut Gui, count: u32) {
+    for i in 0..count {
+        w.ask(
+            Request::new("agent.report")
+                .text("session", &format!("elsewhere-{i}"))
+                .text("state", "working")
+                .text("agent", "codex"),
+        );
+    }
+}
+
+#[then("every card is whole across the window")]
+fn cards_across(w: &mut Gui) {
+    let wide = w.size.0;
+    let cards = ElementHandle::query_descendants(&w.ui().root_element())
+        .match_accessible_role(AccessibleRole::ListItem)
+        .find_all();
+    assert!(!cards.is_empty());
+    for c in cards {
+        let (x, width) = (c.absolute_position().x, c.size().width);
+        assert!(
+            x >= 0.0 && x + width <= wide,
+            "{:?}: {x} + {width} in {wide}",
+            c.accessible_label()
+        );
+    }
+}
+
+#[then("on each page, nothing passes the side of the window")]
+fn nothing_passes(w: &mut Gui) {
+    let wide = w.size.0;
+    let tabs = ["TASKS", "OBJECTIVES", "TIME", "AGENTS"].map(String::from);
+    for tab in tabs {
+        click_tab(w, tab.clone());
+        let out: Vec<String> = ElementHandle::query_descendants(&w.ui().root_element())
+            .find_all()
+            .into_iter()
+            .filter(|e| e.size().width > 0.0 && e.accessible_role().is_some())
+            .filter(|e| {
+                let x = e.absolute_position().x;
+                x < -0.5 || x + e.size().width > wide + 0.5
+            })
+            .map(|e| {
+                let (x, width) = (e.absolute_position().x, e.size().width);
+                format!("{:?} {:?} {x}+{width}", e.type_name(), e.accessible_label())
+            })
+            .collect();
+        assert!(out.is_empty(), "{tab} at {wide}: {out:?}");
+    }
+}
+
 fn desktop_entry(w: &Gui, name: &str) -> PathBuf {
     w.folder
         .join("data")
