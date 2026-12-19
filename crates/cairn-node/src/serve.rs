@@ -43,6 +43,7 @@ pub struct Node {
     reports: HashMap<String, agent::Report>,
     ended: HashMap<String, (J, u64, PathBuf)>,
     taking: HashMap<PathBuf, a::Taking>,
+    sessions: Vec<(std::ffi::OsString, Option<std::time::SystemTime>, u64)>,
 }
 
 /// A device met this long ago, or less, is here: two rounds.
@@ -88,6 +89,7 @@ impl Node {
             reports: HashMap::new(),
             ended: HashMap::new(),
             taking: HashMap::new(),
+            sessions: vec![],
         }
     }
 
@@ -102,6 +104,27 @@ impl Node {
         if let Ok(mut w) = self.shares.watchers.lock() {
             w.push(to);
         }
+    }
+
+    /// Tells the watchers when a Claude session file came, went or changed since the last look.
+    pub fn sessions_moved(&mut self) -> bool {
+        let folder = Places::of(&self.env.vars).claude.join("sessions");
+        let mut seen: Vec<_> = fs::read_dir(folder)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                let m = e.metadata().ok()?;
+                Some((e.file_name(), m.modified().ok(), m.len()))
+            })
+            .collect();
+        seen.sort();
+        let moved = seen != self.sessions;
+        if moved {
+            self.sessions = seen;
+            self.tell_that("agents");
+        }
+        moved
     }
 
     /// Answers one message; true when the node is to stop.
@@ -129,7 +152,14 @@ impl Node {
                 "workspace.sync" => self.sync_where(&req),
                 "workspace.check" => self.board(msg, req.clone()),
                 a if a.starts_with("workspace.") => self.workspace(msg, &req),
-                a if a.starts_with("agent.") => self.agent(msg, &req),
+                a if a.starts_with("agent.") => {
+                    let got = self.agent(msg, &req);
+                    let writes = !matches!(a, "agent.list" | "agent.terminals" | "agent.go");
+                    if got.is_ok() && writes && msg["again"] != true {
+                        self.tell_that("agents");
+                    }
+                    got
+                }
                 a if a.starts_with("device.") => self.device(&req),
                 _ => self.board(msg, req.clone()),
             }
@@ -429,7 +459,11 @@ impl Node {
     }
 
     fn tell(&self, folder: &Path) {
-        let changed = json!({"changed": folder.display().to_string()});
+        self.tell_that(&folder.display().to_string());
+    }
+
+    fn tell_that(&self, what: &str) {
+        let changed = json!({"changed": what});
         if let Ok(mut w) = self.shares.watchers.lock() {
             w.retain(|w| w.send(changed.clone()).is_ok());
         }
@@ -3975,5 +4009,15 @@ mod tests {
             listed.iter().all(|(s, _)| s != "c0d3x9" && s != "d1e2f3"),
             "{listed:?}"
         );
+        let (tx, rx) = std::sync::mpsc::channel();
+        node.watch(tx);
+        let report = json!({"session": "c0d3x9-codex", "state": "working", "seq": "4"});
+        node.answer(&json!({"ask": {"action": "agent.report", "args": report}, "cwd": w}));
+        assert_eq!(rx.try_recv().ok(), Some(json!({"changed": "agents"})));
+        node.sessions_moved();
+        assert!(!node.sessions_moved());
+        fs::write(claude.join("sessions").join("5.json"), "{}").unwrap();
+        assert!(node.sessions_moved());
+        assert_eq!(rx.try_recv().ok(), Some(json!({"changed": "agents"})));
     }
 }

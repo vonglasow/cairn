@@ -40,6 +40,8 @@ use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 fn colour(c: Rgba) -> Color {
@@ -1509,6 +1511,8 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
             redraw();
         }
     });
+    let heard = Heard::default();
+    listen_to(node.borrow().socket.clone(), Arc::clone(&heard.told));
     let timer = slint::Timer::default();
     let ui = ui.as_weak();
     timer.start(
@@ -1516,22 +1520,56 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
         Duration::from_secs(2),
         move || {
             if let Some(ui) = ui.upgrade() {
-                tick(&ui, &node, &held, &refresh);
+                tick(&ui, &node, &held, &refresh, &heard);
             }
         },
     );
     timer
 }
 
+/// Watches the node on a line of its own: each change it tells raises `told`.
+fn listen_to(socket: String, told: Arc<AtomicBool>) {
+    std::thread::spawn(move || {
+        loop {
+            if let Ok(mut line) = Line::connect(&socket)
+                && line.send(&serde_json::json!({"watch": true})).is_ok()
+            {
+                told.store(true, Ordering::Relaxed);
+                while let Ok(Some(_)) = line.receive() {
+                    told.store(true, Ordering::Relaxed);
+                }
+            }
+            std::thread::sleep(Duration::from_secs(2));
+        }
+    });
+}
+
+/// Ticks of the timer between two reads of the board when the node told nothing: a minute.
+const SLOW: u32 = 30;
+
+/// What the node told the window, and the ticks since the window read the board.
+#[derive(Default)]
+struct Heard {
+    told: Arc<AtomicBool>,
+    ticks: std::cell::Cell<u32>,
+}
+
 /// What the timer does each two seconds; nothing while the window is closed.
-fn tick(ui: &App, node: &RefCell<Node>, held: &RefCell<Held>, refresh: &dyn Fn()) {
+fn tick(ui: &App, node: &RefCell<Node>, held: &RefCell<Held>, refresh: &dyn Fn(), heard: &Heard) {
     if !ui.window().is_visible() {
         return;
     }
     if ui.get_overlay() == "task" {
         task::tick(ui, &mut node.borrow_mut(), &mut held.borrow_mut());
     }
-    refresh();
+    let ticks = heard.ticks.get() + 1;
+    match heard.told.swap(false, Ordering::Relaxed) || ticks >= SLOW {
+        true => {
+            heard.ticks.set(0);
+            refresh();
+        }
+        false => heard.ticks.set(ticks),
+    }
 }
 
 fn now_ms() -> u64 {
@@ -1741,7 +1779,7 @@ mod tests {
     }
 
     #[test]
-    fn a_window_closed_reads_nothing_on_the_timer() {
+    fn a_window_reads_the_board_when_the_node_tells_it_or_once_a_minute() {
         let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
         let _ = slint::platform::set_platform(Box::new(Pictures(window)));
         let ui = App::new().unwrap();
@@ -1753,13 +1791,21 @@ mod tests {
             shown: vec![],
         });
         let held = RefCell::new(Held::default());
+        let heard = Heard::default();
         let read = std::cell::Cell::new(0);
         let refresh = || read.set(read.get() + 1);
-        tick(&ui, &node, &held, &refresh);
+        heard.told.store(true, Ordering::Relaxed);
+        tick(&ui, &node, &held, &refresh, &heard);
         assert_eq!(read.get(), 0);
         ui.show().unwrap();
-        tick(&ui, &node, &held, &refresh);
+        tick(&ui, &node, &held, &refresh, &heard);
         assert_eq!(read.get(), 1);
+        for _ in 1..SLOW {
+            tick(&ui, &node, &held, &refresh, &heard);
+        }
+        assert_eq!(read.get(), 1);
+        tick(&ui, &node, &held, &refresh, &heard);
+        assert_eq!(read.get(), 2);
     }
 
     #[test]

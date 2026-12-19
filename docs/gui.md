@@ -10,8 +10,9 @@ Nothing goes past the side of the window. Cards, groups of agents and long text 
 Use the mouse first. The bar at the bottom shows the keys that work now.
 Under 800 pixels wide, it shows the keys only.
 
-The window reads the board again every two seconds. Changes from the command
-line or from an agent show by themselves.
+The window reads the board again when the node says it changed, and once a
+minute. Changes from the command line, from an agent or from another device
+show by themselves, in two seconds at most.
 
 ## The board
 

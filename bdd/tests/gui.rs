@@ -2486,7 +2486,7 @@ fn number(w: &Gui, title: &str) -> String {
 }
 
 fn looks_again(w: &Gui) {
-    let _ = w;
+    w.ui().invoke_reread();
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(3));
     slint::platform::update_timers_and_animations();
 }

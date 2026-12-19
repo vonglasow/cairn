@@ -151,6 +151,15 @@ pub fn run(socket_named: Option<String>) -> ExitCode {
     let node = Arc::new(Mutex::new(node));
     let reminding = Arc::clone(&node);
     std::thread::spawn(move || remind(&reminding));
+    let looking = Arc::clone(&node);
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            if let Ok(mut n) = looking.lock() {
+                n.sessions_moved();
+            }
+        }
+    });
     if name == cairn_ipc::own() {
         let lock = lock.with_extension("tray");
         std::thread::spawn(move || tray(lock));
