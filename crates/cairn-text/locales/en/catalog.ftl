@@ -19,6 +19,7 @@ task-new--link = the number of a task it is linked to; when changing, 3 or +3 ad
 task-new--reason = what is in its way and is not a task cairn holds
 task-new--deadline = the day it is wanted by, and an hour if wanted: 2026-09-01 14:00
 task-new--remind = a reminder before the deadline: 1d, 1h, 0 for at it
+task-new--until = hidden from the board until a day: +3d, 2027-06-21, or a time before the deadline: 15d; empty to show it again
 task-new--estimate = how long it should take
 task-new--spent = the time spent on it, the time in focus included; +30m adds time today, -15m takes some back
 task-new--objective = the number of an objective it serves; when changing, 4 or +4 adds one, -1 takes one away, =4 replaces them all
@@ -47,6 +48,7 @@ task-list--focus = keep only the tasks in focus
 task-list--no-focus = keep only the tasks not in focus
 task-list--archived = keep only the archived tasks, instead of the ones still on the board
 task-list--with-archived = keep both the tasks on the board and the ones taken off it
+task-list--waiting = keep only the tasks hidden until a day to come
 task-list--itself = keep to the tasks serving the objective named itself, leaving out those serving only its sub-objectives
 task-list--blocker = keep only the tasks this task is in the way of
 task-list--view = the name of a view, whose filters keep the tasks first; any filter beside it narrows further, and the tasks outside it touching one it keeps are named under outside
@@ -82,6 +84,7 @@ task-edit--link = the number of a task it is linked to; when changing, 3 or +3 a
 task-edit--reason = what is in its way and is not a task cairn holds
 task-edit--deadline = the day it is wanted by, and an hour if wanted: 2026-09-01 14:00
 task-edit--remind = a reminder before the deadline: 1d, 1h, 0 for at it
+task-edit--until = hidden from the board until a day: +3d, 2027-06-21, or a time before the deadline: 15d; empty to show it again
 task-edit--estimate = how long it should take
 task-edit--spent = the time spent on it, the time in focus included; +30m adds time today, -15m takes some back
 task-edit--objective = the number of an objective it serves; when changing, 4 or +4 adds one, -1 takes one away, =4 replaces them all

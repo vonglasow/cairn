@@ -206,4 +206,5 @@ refusal-no-such-device = Aucun de vos appareils n'a ce nom. cairn device list le
 refusal-device-is-this-one = C'est l'appareil que vous utilisez. Retirez-le depuis un autre appareil.
 refusal-not-an-hour = Ce n'est pas une heure. Donnez-la en HH:MM, de 00:00 à 23:59.
 refusal-reminder-without-deadline = Un rappel se compte depuis l'échéance. Donnez d'abord une échéance à la tâche.
+refusal-until-without-deadline = Une tâche cachée jusqu'à un temps avant son échéance a besoin d'une échéance. Donnez une échéance, ou un jour : +3d, 2027-06-21. Rien ne change.
 refusal-place-unreachable = cairn ne peut pas atteindre le lieu des sauvegardes. Vérifiez le lieu et son secret, ou gardez les sauvegardes sur cet ordinateur.

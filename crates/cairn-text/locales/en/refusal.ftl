@@ -206,4 +206,5 @@ refusal-no-such-device = No device of yours has this name. cairn device list nam
 refusal-device-is-this-one = This is the device you use. Remove it from another device.
 refusal-not-an-hour = This is not an hour. Give one as HH:MM, from 00:00 to 23:59.
 refusal-reminder-without-deadline = A reminder counts back from the deadline. Give the task a deadline first.
+refusal-until-without-deadline = A task hidden until a time before its deadline needs a deadline. Give a deadline, or a day: +3d, 2027-06-21. Nothing changes.
 refusal-place-unreachable = cairn cannot reach the place backups go to. Check the place and its secret, or keep the backups on this computer.

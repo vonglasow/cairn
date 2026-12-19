@@ -5818,16 +5818,35 @@ export component App inherits Window {
                                         }
                                     }
                                 }
-                                if Form.deadline != "": VerticalLayout {
-                                    spacing: 6px;
-                                    Lbl {
-                                        text: Words.say(Words.lang, "desktop-form-reminders");
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    if Form.deadline != "": VerticalLayout {
+                                        spacing: 6px;
+                                        horizontal-stretch: 1;
+                                        Lbl {
+                                            text: Words.say(Words.lang, "desktop-form-reminders");
+                                        }
+                                        Field {
+                                            label: Words.say(Words.lang, "desktop-form-reminders");
+                                            text <=> Form.reminders;
+                                            edited => {
+                                                Form.typed();
+                                            }
+                                        }
                                     }
-                                    Field {
-                                        label: Words.say(Words.lang, "desktop-form-reminders");
-                                        text <=> Form.reminders;
-                                        edited => {
-                                            Form.typed();
+                                    VerticalLayout {
+                                        spacing: 6px;
+                                        horizontal-stretch: 1;
+                                        Lbl {
+                                            text: Words.say(Words.lang, "desktop-form-until");
+                                        }
+                                        Field {
+                                            label: Words.say(Words.lang, "desktop-form-until");
+                                            hint: Words.say(Words.lang, "desktop-form-until-hint");
+                                            text <=> Form.until;
+                                            edited => {
+                                                Form.typed();
+                                            }
                                         }
                                     }
                                 }

@@ -122,6 +122,10 @@
         "title": {
           "description": "what the task is called; #label, !priority and ^deadline in it set them, \\# keeps the sign as text",
           "type": "string"
+        },
+        "until": {
+          "description": "hidden from the board until a day: +3d, 2027-06-21, or a time before the deadline: 15d; empty to show it again",
+          "type": "string"
         }
       },
       "required": [
@@ -196,6 +200,10 @@
         "view": {
           "description": "the name of a view, whose filters keep the tasks first; any filter beside it narrows further, and the tasks outside it touching one it keeps are named under outside",
           "type": "string"
+        },
+        "waiting": {
+          "description": "keep only the tasks hidden until a day to come",
+          "type": "boolean"
         }
       },
       "required": [],
@@ -375,6 +383,10 @@
         },
         "title": {
           "description": "what the task is called",
+          "type": "string"
+        },
+        "until": {
+          "description": "hidden from the board until a day: +3d, 2027-06-21, or a time before the deadline: 15d; empty to show it again",
           "type": "string"
         }
       },

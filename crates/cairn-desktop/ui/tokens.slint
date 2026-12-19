@@ -187,6 +187,7 @@ export global Form {
     in-out property <string> deadline;
     in-out property <string> estimate;
     in-out property <string> reminders;
+    in-out property <string> until;
     in-out property <string> spent;
     in-out property <string> reason;
     in-out property <string> description;
@@ -718,6 +719,7 @@ export struct ColumnData {
     cards: [CardData],
     off: bool,
     gutter: bool,
+    waits: string,
 }
 
 export global Moved {

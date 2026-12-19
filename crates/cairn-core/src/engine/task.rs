@@ -182,7 +182,7 @@ impl Tasks {
     }
 }
 
-const FIELDS: [&str; 17] = [
+const FIELDS: [&str; 18] = [
     "steps",
     "title",
     "desc",
@@ -197,6 +197,7 @@ const FIELDS: [&str; 17] = [
     "reason",
     "deadline",
     "remind",
+    "until",
     "estimate",
     "spent",
     "objective",
@@ -452,6 +453,26 @@ pub(super) fn apply(
     if !t.reminders.is_empty() && t.deadline.is_none() {
         return Err(no(Reason::ReminderWithoutDeadline, ""));
     }
+    if let Some(said) = input.text("until") {
+        let said = said.trim();
+        let whole = |unit: &str, s: u64| {
+            let n = said.strip_suffix(unit)?;
+            n.bytes()
+                .all(|b| b.is_ascii_digit())
+                .then(|| n.parse::<u64>().ok())?
+                .map(|n| n * s)
+        };
+        t.until = match whole("w", 604_800).or_else(|| whole("d", 86_400)) {
+            Some(secs) => secs.to_string(),
+            None if said.is_empty() => String::new(),
+            None => Day::read(said, Day::of_ms(cx.now_ms, &cx.zone))
+                .map_err(|_| no(Reason::NotADay, said))?
+                .to_string(),
+        };
+    }
+    if t.until.parse::<u64>().is_ok() && t.deadline.is_none() {
+        return Err(no(Reason::UntilWithoutDeadline, ""));
+    }
     if let Some(said) = input.text("estimate") {
         t.estimate = duration(said)?;
     }
@@ -536,6 +557,14 @@ pub(super) fn shape(tasks: &Tasks, t: &Task) -> J {
     if let (false, Some(o)) = (t.reminders.is_empty(), body.as_object_mut()) {
         let said: Vec<String> = t.reminders.iter().map(|r| before(*r)).collect();
         o.insert("reminders".into(), json!(said));
+    }
+    if let (Some(back), Some(o)) = (t.back(), body.as_object_mut()) {
+        let said = match t.until.parse::<u64>() {
+            Ok(secs) => before(secs),
+            Err(_) => t.until.clone(),
+        };
+        o.insert("until".into(), json!(said));
+        o.insert("back".into(), json!(back.to_string()));
     }
     if let (Some(c), Some(o)) = (t.dropped, body.as_object_mut()) {
         o.insert(

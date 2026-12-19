@@ -1,4 +1,4 @@
-import { Words, Theme, Cards, ColumnData, Motion, Posed } from "tokens.slint";
+import { Words, Theme, Cards, ColumnData, Motion, Posed, Narrow } from "tokens.slint";
 import { Heading } from "atoms.slint";
 import { Card } from "molecules.slint";
 
@@ -23,6 +23,23 @@ export component Column inherits VerticalLayout {
             horizontal-stretch: 1;
             text: data.name;
             font-size: stalled ? 12px : 12.5px;
+        }
+        if data.waits != "": Text {
+            text: data.waits;
+            font-size: 11px;
+            color: Theme.accent;
+            vertical-alignment: center;
+            accessible-role: button;
+            accessible-label: data.waits;
+            accessible-action-default => {
+                Narrow.chose("waiting", "");
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    Narrow.chose("waiting", "");
+                }
+            }
         }
         Text {
             text: data.count;

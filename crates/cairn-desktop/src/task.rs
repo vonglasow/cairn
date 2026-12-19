@@ -185,6 +185,7 @@ impl Opened {
             ("spent", s.get_spent()),
             ("reason", s.get_reason()),
             ("desc", s.get_description()),
+            ("until", s.get_until()),
         ] {
             put(&mut self.now, name, &[v.to_string()]);
         }
@@ -271,6 +272,7 @@ impl Opened {
         s.set_deadline(first(f, "deadline").into());
         s.set_estimate(first(f, "estimate").into());
         s.set_reminders(field(f, "remind").join(" ").into());
+        s.set_until(first(f, "until").into());
         s.set_spent(first(f, "spent").into());
         s.set_reason(first(f, "reason").into());
         s.set_description(first(f, "desc").into());

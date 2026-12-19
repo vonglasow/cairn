@@ -125,6 +125,10 @@ expression: "cairn_mcp::tool(task_new)"
       "title": {
         "description": "what the task is called; #label, !priority and ^deadline in it set them, \\# keeps the sign as text",
         "type": "string"
+      },
+      "until": {
+        "description": "hidden from the board until a day: +3d, 2027-06-21, or a time before the deadline: 15d; empty to show it again",
+        "type": "string"
       }
     },
     "required": [

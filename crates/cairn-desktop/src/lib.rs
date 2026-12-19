@@ -134,6 +134,7 @@ struct Board {
     series_list: J,
     objective_list: J,
     columns: BTreeMap<&'static str, (String, bool)>,
+    waiting: BTreeMap<String, (i64, String)>,
 }
 
 fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
@@ -276,6 +277,13 @@ fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
         series_list: series,
         objective_list: objectives,
         columns: cairn_view::card::named(|k| look::setting(&settings, k).to_string()),
+        waiting: list(&tasks, "waiting")
+            .iter()
+            .map(|w| {
+                let s = |k: &str| w[k].as_str().unwrap_or("").to_string();
+                (s("column"), (w["count"].as_i64().unwrap_or(0), s("back")))
+            })
+            .collect(),
     })
 }
 
@@ -436,6 +444,18 @@ fn column(
         name: named.to_uppercase().into(),
         off: !on,
         gutter: false,
+        waits: b
+            .waiting
+            .get(name)
+            .map(|(n, back)| {
+                cairn_text::message(
+                    "desktop-column-waits",
+                    &[("count", &n.to_string()), ("day", back)],
+                )
+                .unwrap_or_default()
+            })
+            .unwrap_or_default()
+            .into(),
         count: cards.len() as i32,
         cards: refill(
             was,
@@ -1901,6 +1921,7 @@ mod tests {
             series_list: J::Null,
             objective_list: J::Null,
             columns: cairn_view::card::named(|_| String::new()),
+            waiting: BTreeMap::new(),
             workspaces: vec![
                 ("cairn".into(), "blue".into(), true, false),
                 ("garden".into(), "".into(), false, true),

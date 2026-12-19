@@ -274,6 +274,7 @@ reasons! {
     DeviceIsThisOne = "device-is-this-one" => Refused,
     NotAnHour = "not-an-hour" => Refused,
     ReminderWithoutDeadline = "reminder-without-deadline" => Refused,
+    UntilWithoutDeadline = "until-without-deadline" => Refused,
     PlaceUnreachable = "place-unreachable" => Unreachable,
     GitOff = "git-off" => Refused,
     WorktreeOfWhat = "worktree-of-what" => Refused,
@@ -363,7 +364,7 @@ mod tests {
 
     #[test]
     fn every_reason_is_counted() {
-        assert_eq!(Reason::ALL.len(), 208);
+        assert_eq!(Reason::ALL.len(), 209);
         assert_eq!(Reason::NotThere.to_string(), "not-there");
     }
 }

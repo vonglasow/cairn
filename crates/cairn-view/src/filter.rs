@@ -5,7 +5,7 @@ use cairn_core::engine::Request;
 use serde_json::Value as J;
 
 /// The kinds of filter, in the order the menu lists them.
-pub const KINDS: [&str; 8] = [
+pub const KINDS: [&str; 9] = [
     "column",
     "priority",
     "label",
@@ -14,6 +14,7 @@ pub const KINDS: [&str; 8] = [
     "unblocked",
     "focus",
     "archived",
+    "waiting",
 ];
 
 /// What the person searched and the filters set.
@@ -37,11 +38,13 @@ pub struct Filters {
     pub focus: bool,
     /// The archived tasks in place of the others.
     pub archived: bool,
+    /// The tasks hidden until a day to come, in place of the others.
+    pub waiting: bool,
 }
 
 /// Whether a kind holds one value, a set of values or none.
 pub fn chooses(kind: &str) -> bool {
-    !matches!(kind, "unblocked" | "focus" | "archived")
+    !matches!(kind, "unblocked" | "focus" | "archived" | "waiting")
 }
 
 /// Whether a kind narrows the objectives too, or means nothing to one.
@@ -61,7 +64,10 @@ impl Filters {
             "" => Request::new("task.list"),
             s => Request::new("task.list").text("filter", s),
         };
-        self.narrow(r)
+        match self.waiting {
+            true => self.narrow(r).yes("waiting"),
+            false => self.narrow(r),
+        }
     }
 
     fn narrow(&self, mut r: Request) -> Request {
@@ -146,6 +152,7 @@ impl Filters {
             (self.unblocked, "unblocked"),
             (self.focus, "focus"),
             (self.archived, "archived"),
+            (self.waiting, "waiting"),
         ] {
             if on {
                 out.push((flag, String::new()));
@@ -192,6 +199,7 @@ impl Filters {
             "unblocked" => self.unblocked = !self.unblocked,
             "focus" => self.focus = !self.focus,
             "archived" => self.archived = !self.archived,
+            "waiting" => self.waiting = !self.waiting,
             _ => {}
         }
     }
@@ -280,6 +288,7 @@ impl Filters {
             unblocked: holds["unblocked"] == true,
             focus: text("focus").as_deref() == Some("in"),
             archived: holds["archived"] == true,
+            waiting: false,
         }
     }
 }
@@ -429,6 +438,7 @@ mod tests {
             ("", "unblocked", false),
             ("", "focus", false),
             ("", "archived", false),
+            ("", "waiting", false),
         ];
         for (search, kind, want) in cases {
             let mut f = Filters {
@@ -465,6 +475,18 @@ mod tests {
     }
     use cairn_core::engine::Value;
     use serde_json::json;
+
+    #[test]
+    fn the_tasks_hidden_until_a_day_are_listed_on_their_own_and_kept_out_of_a_view() {
+        let mut f = Filters::default();
+        f.toggle("waiting", "");
+        assert_eq!(
+            args(&f.request()),
+            [("waiting".to_string(), "true".to_string())]
+        );
+        assert_eq!(f.pills(), [("waiting", String::new())]);
+        assert!(!args(&f.saved("later")).iter().any(|(k, _)| k == "waiting"));
+    }
 
     fn args(r: &Request) -> Vec<(String, String)> {
         r.args

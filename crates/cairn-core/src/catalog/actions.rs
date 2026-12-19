@@ -98,6 +98,14 @@ pub static ACTIONS: &[Action] = &[
                 one_of: &[],
             },
             Arg {
+                name: "until",
+                kind: ArgKind::Text,
+                positional: false,
+                required: false,
+                repeats: false,
+                one_of: &[],
+            },
+            Arg {
                 name: "estimate",
                 kind: ArgKind::Duration,
                 positional: false,
@@ -251,6 +259,14 @@ pub static ACTIONS: &[Action] = &[
             },
             Arg {
                 name: "with-archived",
+                kind: ArgKind::Bool,
+                positional: false,
+                required: false,
+                repeats: false,
+                one_of: &[],
+            },
+            Arg {
+                name: "waiting",
                 kind: ArgKind::Bool,
                 positional: false,
                 required: false,
@@ -498,6 +514,14 @@ pub static ACTIONS: &[Action] = &[
                 positional: false,
                 required: false,
                 repeats: true,
+                one_of: &[],
+            },
+            Arg {
+                name: "until",
+                kind: ArgKind::Text,
+                positional: false,
+                required: false,
+                repeats: false,
                 one_of: &[],
             },
             Arg {

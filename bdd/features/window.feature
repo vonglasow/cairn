@@ -669,6 +669,28 @@ Feature: The window's board
       And I press "ctrl+u"
       Then the field "title" reads "!"
 
+    @window-a-task-hidden-until-a-day-waits-off-the-board
+    Scenario: a task hidden until a day is off the board, counted in its column, and shown by a click
+      Given I added a task titled "Renew the domain" due "+30d" hidden until "15d"
+      And I added a task titled "Write the spec"
+      When I open the window
+      Then the board says nothing of "Renew the domain"
+      And the column "BACKLOG" says "1" waits
+      When I click what waits in the column "BACKLOG"
+      Then the card "Renew the domain" is drawn whole
+      And the board says nothing of "Write the spec"
+      And the board shows the pill "Hidden until a day"
+
+    @window-the-form-hides-a-task-until-a-day
+    Scenario: the form hides a task until a day
+      Given I added a task titled "Call the bank"
+      When I open the window
+      And I double-click the card "Call the bank"
+      And I set the field "Hidden until" to "+3d"
+      And I press "esc"
+      Then the board says nothing of "Call the bank"
+      And the column "BACKLOG" says "1" waits
+
     @gui-a-new-task-left-asks-first
     Scenario: a new task left asks first, kept as a draft or thrown away, and Cancel keeps nothing
       When I open the window

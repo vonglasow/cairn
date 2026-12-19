@@ -439,12 +439,13 @@ mod tests {
                     .text("steps", "[ ] b\n[x] a")
             )
         );
-        let timed = json!({"number": 4, "deadline": "2026-11-27", "hour": "14:00", "reminders": ["1d", "1h"]});
+        let timed = json!({"number": 4, "deadline": "2026-11-27", "hour": "14:00", "reminders": ["1d", "1h"], "until": "15d"});
         let at = Form::filled(a, Lang::En, &timed);
         let field =
             |f: &Form, n: &str| f.fields.iter().find(|x| x.name == n).unwrap().value.clone();
         assert_eq!(field(&at, "deadline"), ["2026-11-27 14:00"]);
         assert_eq!(field(&at, "remind"), ["1d", "1h"]);
+        assert_eq!(field(&at, "until"), ["15d"]);
         now.set("label", &[]);
         let cleared = now.changes(&was).unwrap();
         assert_eq!(

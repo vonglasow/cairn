@@ -382,6 +382,11 @@ desktop-filter-due = Échéance avant
 desktop-filter-unblocked = Débloquées
 desktop-filter-focus = En focus
 desktop-filter-archived = Archivées
+desktop-filter-waiting = Cachées jusqu'à un jour
+desktop-column-waits = { $count } { $count ->
+    [one] attend
+   *[other] attendent
+} · retour le { $day }
 desktop-filter-today = Aujourd'hui, { $day }
 desktop-filter-week = Dans une semaine, { $day }
 desktop-filter-month = Dans un mois, { $day }
@@ -962,6 +967,8 @@ desktop-conflict-says = Deux appareils ont changé cette tâche contre une règl
 desktop-devices-here = { $name } · présent
 desktop-read-only = Lecture seule : un cairn plus récent a écrit ce tableau. Mettez cairn à jour pour le changer.
 desktop-form-reminders = Rappels avant l'échéance : 1d 1h, 0 pour à l'heure
+desktop-form-until = Cachée jusqu'au
+desktop-form-until-hint = +3d, 2027-06-21, ou 15d avant l'échéance
 desktop-tray-none = Pas de focus
 desktop-tray-since = En focus depuis { $time }
 desktop-tray-current = En cours

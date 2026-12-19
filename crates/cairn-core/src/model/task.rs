@@ -69,6 +69,8 @@ pub struct Task {
     pub dropped: Option<Column>,
     /// Why it was given up; kept when it comes back.
     pub dropped_why: String,
+    /// Hidden from the board until a day, or seconds before its deadline; empty for never.
+    pub until: String,
 }
 
 type Result<T> = std::result::Result<T, Refusal>;
@@ -80,6 +82,14 @@ fn word<T: Copy + Default>(m: &loro::LoroMap, key: &str, from: fn(&str) -> Optio
 }
 
 impl Task {
+    /// The day it comes back on the board, when it is hidden until one.
+    pub fn back(&self) -> Option<Day> {
+        match self.until.parse::<u64>() {
+            Ok(secs) => self.deadline.map(|d| d.plus(-((secs / 86_400) as i64))),
+            Err(_) => Day::parse(&self.until),
+        }
+    }
+
     /// The task the board holds under this id.
     pub fn read(board: &Board, id: &str) -> Option<Task> {
         let m = board.find_task(id)?;
@@ -134,6 +144,7 @@ impl Task {
             day: Board::str(&m, "day").and_then(|d| Day::parse(&d)),
             dropped: Board::str(&m, "dropped").and_then(|w| Column::from_word(&w)),
             dropped_why: Board::str(&m, "dropped_why").unwrap_or_default(),
+            until: Board::str(&m, "until").unwrap_or_default(),
         })
     }
 
@@ -157,6 +168,7 @@ impl Task {
             ("reason", &self.reason, &was.reason),
             ("series", &self.series, &was.series),
             ("dropped_why", &self.dropped_why, &was.dropped_why),
+            ("until", &self.until, &was.until),
         ];
         for (k, now, then) in texts {
             if now != then || before.is_none() {
@@ -304,6 +316,7 @@ mod tests {
             day: Day::parse("2026-11-30"),
             dropped: Some(Column::Current),
             dropped_why: "not needed".into(),
+            until: "1296000".into(),
         }
     }
 

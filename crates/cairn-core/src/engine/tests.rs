@@ -466,6 +466,51 @@ fn numbers(f: &mut Fixture) -> Vec<u64> {
 }
 
 #[test]
+fn a_task_hidden_until_a_day_waits_off_the_list_and_is_never_lost() {
+    let mut f = Fixture::new();
+    let today = crate::input::day::Day::of_ms(NOW, &f.zone);
+    f.ok(new("Renew the domain")
+        .text("deadline", "+30d")
+        .text("until", "15d"));
+    f.ok(new("Call the bank").text("until", "+3d"));
+    f.ok(new("Write the spec"));
+    let listed = |f: &mut Fixture, r: Request| -> Vec<u64> {
+        f.ok(r)["tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["number"].as_u64().unwrap())
+            .collect()
+    };
+    assert_eq!(listed(&mut f, Request::new("task.list")), [3]);
+    assert_eq!(
+        f.ok(Request::new("task.list"))["waiting"],
+        json!([{"column": "backlog", "count": 2, "back": today.plus(3).to_string()}])
+    );
+    assert_eq!(
+        listed(&mut f, Request::new("task.list").yes("waiting")),
+        [1, 2]
+    );
+    assert_eq!(
+        listed(&mut f, Request::new("task.list").text("number", "1")),
+        [1]
+    );
+    let shown = f.ok(Request::new("task.show").text("number", "1"));
+    assert_eq!(shown["until"], "15d");
+    assert_eq!(shown["back"], today.plus(15).to_string());
+    f.ok(edit("2").text("until", ""));
+    assert_eq!(listed(&mut f, Request::new("task.list")), [2, 3]);
+    assert_eq!(
+        f.ask(new("No deadline").text("until", "15d")),
+        Err(Reason::UntilWithoutDeadline)
+    );
+    assert_eq!(
+        f.ask(new("Odd").text("until", "soon")),
+        Err(Reason::NotADay)
+    );
+}
+
+#[test]
 fn a_task_moves_first_last_or_after_another() {
     let mut f = Fixture::new();
     f.made(&["One", "Two", "Three", "Four"]);

@@ -342,7 +342,7 @@ pub(super) fn list(e: &mut Engine, input: &In, cx: &mut Context) -> Result<Answe
     let tasks = Tasks::of(e);
     let focus = focus_of(e, cx);
     let blocker_id = blocker.and_then(|b| tasks.id_of(b).ok());
-    let kept = ordered(&tasks, |t| {
+    let base = |t: &Task| {
         n.keeps(&tasks, &focus, t)
             && seen
                 .as_ref()
@@ -350,7 +350,22 @@ pub(super) fn list(e: &mut Engine, input: &In, cx: &mut Context) -> Result<Answe
             && occurrences.as_ref().is_none_or(|o| o.contains(&t.id))
             && blocker.is_none_or(|_| blocker_id.as_ref().is_some_and(|b| t.blockers.contains(b)))
             && (numbers.is_empty() || t.number.is_some_and(|x| numbers.contains(&x)))
+    };
+    let today = Day::of_ms(cx.now_ms, &cx.zone);
+    let waits = |t: &Task| t.back().is_some_and(|b| b > today);
+    let waiting = input.named("waiting");
+    let kept = ordered(&tasks, |t| {
+        base(t) && (!numbers.is_empty() || waits(t) == waiting)
     });
+    let mut away: BTreeMap<Column, (usize, Day)> = BTreeMap::new();
+    if numbers.is_empty() && !waiting {
+        for t in ordered(&tasks, |t| base(t) && waits(t)) {
+            let back = t.back().unwrap_or(today);
+            let e = away.entry(t.column).or_insert((0, back));
+            e.0 += 1;
+            e.1 = e.1.min(back);
+        }
+    }
     let unknown: Vec<u64> = numbers
         .iter()
         .filter(|x| tasks.numbered(**x).is_err())
@@ -382,6 +397,13 @@ pub(super) fn list(e: &mut Engine, input: &In, cx: &mut Context) -> Result<Answe
     }
     if !unknown.is_empty() {
         insert(&mut body, "unknown", json!(unknown));
+    }
+    if !away.is_empty() {
+        let away: Vec<J> = away
+            .iter()
+            .map(|(c, (n, back))| json!({"column": c.as_str(), "count": n, "back": back.to_string()}))
+            .collect();
+        insert(&mut body, "waiting", json!(away));
     }
     if let Some(s) = seen {
         insert(&mut body, "view", json!(s.name));

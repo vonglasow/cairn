@@ -343,6 +343,49 @@ fn right_click_column(w: &mut Gui, name: String) {
     window.dispatch_event(WindowEvent::PointerReleased { position, button });
 }
 
+#[given(regex = r#"^I added a task titled "([^"]+)" due "([^"]+)" hidden until "([^"]+)"$"#)]
+fn added_hidden(w: &mut Gui, title: String, deadline: String, until: String) {
+    w.ask(
+        Request::new("task.new")
+            .text("title", &title)
+            .text("deadline", &deadline)
+            .text("until", &until),
+    );
+}
+
+#[when(regex = r#"^I click what waits in the column "([^"]+)"$"#)]
+fn click_waits(w: &mut Gui, name: String) {
+    let lane = one(w, AccessibleRole::List, &name);
+    let waits = ElementHandle::query_descendants(&lane)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .into_iter()
+        .find(|b| b.accessible_label().is_some_and(|l| l.contains("back")))
+        .unwrap_or_else(|| unreachable!("nothing waits in {name:?}"));
+    let (at, size) = (waits.absolute_position(), waits.size());
+    clicks_at(
+        w,
+        slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0),
+        1,
+    );
+}
+
+#[then(regex = r#"^the column "([^"]+)" says "([^"]+)" waits?$"#)]
+fn column_says_waits(w: &mut Gui, name: String, count: String) {
+    let lane = one(w, AccessibleRole::List, &name);
+    let said: Vec<String> = ElementHandle::query_descendants(&lane)
+        .match_accessible_role(AccessibleRole::Button)
+        .find_all()
+        .iter()
+        .filter_map(|b| b.accessible_label().map(|l| l.to_string()))
+        .collect();
+    assert!(
+        said.iter()
+            .any(|l| l.starts_with(&format!("{count} wait")) && l.contains("back")),
+        "{said:?}"
+    );
+}
+
 #[given(regex = r#"^I click the column "([^"]+)"$"#)]
 #[when(regex = r#"^I click the column "([^"]+)"$"#)]
 #[then(regex = r#"^I click the column "([^"]+)"$"#)]

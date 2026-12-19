@@ -382,6 +382,11 @@ desktop-filter-due = Due by
 desktop-filter-unblocked = Unblocked
 desktop-filter-focus = In focus
 desktop-filter-archived = Archived
+desktop-filter-waiting = Hidden until a day
+desktop-column-waits = { $count } { $count ->
+    [one] waits
+   *[other] wait
+} · back { $day }
 desktop-filter-today = Today, { $day }
 desktop-filter-week = In a week, { $day }
 desktop-filter-month = In a month, { $day }
@@ -962,6 +967,8 @@ desktop-conflict-says = Two devices changed this task against a rule. Choose a w
 desktop-devices-here = { $name } · here
 desktop-read-only = Read only: a newer cairn wrote this board. Update cairn to change it.
 desktop-form-reminders = Reminders before the deadline: 1d 1h, 0 for at it
+desktop-form-until = Hidden until
+desktop-form-until-hint = +3d, 2027-06-21, or 15d before the deadline
 desktop-tray-none = No focus
 desktop-tray-since = In focus since { $time }
 desktop-tray-current = Current

@@ -19,6 +19,7 @@ task-new--link = le numéro d'une tâche liée ; pour changer, 3 ou +3 en ajoute
 task-new--reason = ce qui la bloque et n'est pas une tâche de cairn
 task-new--deadline = le jour où elle est attendue, et une heure si voulue : 2026-09-01 14:00
 task-new--remind = un rappel avant l'échéance : 1d, 1h, 0 pour à l'heure
+task-new--until = cachée du tableau jusqu'à un jour : +3d, 2027-06-21, ou un temps avant l'échéance : 15d ; vide pour la montrer de nouveau
 task-new--estimate = le temps qu'elle devrait prendre
 task-new--spent = le temps passé dessus, temps de focus compris ; +30m ajoute du temps aujourd'hui, -15m en retire
 task-new--objective = le numéro d'un objectif qu'elle sert ; pour changer, 4 ou +4 en ajoute un, -1 en retire un, =4 les remplace tous
@@ -47,6 +48,7 @@ task-list--focus = garder seulement les tâches en focus
 task-list--no-focus = garder seulement les tâches hors focus
 task-list--archived = garder seulement les tâches archivées, au lieu de celles encore sur le tableau
 task-list--with-archived = garder les tâches du tableau et celles qui en sont retirées
+task-list--waiting = garder seulement les tâches cachées jusqu'à un jour à venir
 task-list--itself = garder les tâches qui servent l'objectif nommé lui-même, sans celles qui servent seulement ses sous-objectifs
 task-list--blocker = garder seulement les tâches que cette tâche bloque
 task-list--view = le nom d'une vue, dont les filtres gardent d'abord les tâches ; un filtre à côté réduit encore, et les tâches hors d'elle qui touchent une tâche gardée sont nommées sous outside
@@ -82,6 +84,7 @@ task-edit--link = le numéro d'une tâche liée ; pour changer, 3 ou +3 en ajout
 task-edit--reason = ce qui la bloque et n'est pas une tâche de cairn
 task-edit--deadline = le jour où elle est attendue, et une heure si voulue : 2026-09-01 14:00
 task-edit--remind = un rappel avant l'échéance : 1d, 1h, 0 pour à l'heure
+task-edit--until = cachée du tableau jusqu'à un jour : +3d, 2027-06-21, ou un temps avant l'échéance : 15d ; vide pour la montrer de nouveau
 task-edit--estimate = le temps qu'elle devrait prendre
 task-edit--spent = le temps passé dessus, temps de focus compris ; +30m ajoute du temps aujourd'hui, -15m en retire
 task-edit--objective = le numéro d'un objectif qu'elle sert ; pour changer, 4 ou +4 en ajoute un, -1 en retire un, =4 les remplace tous
