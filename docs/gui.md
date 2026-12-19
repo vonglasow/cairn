@@ -159,6 +159,9 @@ at the right: progress, time, sub-objectives, notes and tasks. See
 - **Time**: a day, a week or a month (<kbd>1</kbd>, <kbd>2</kbd>,
   <kbd>3</kbd>), with the time of each task. Type `#42 45m` at the foot to add
   time. See [the timesheet](trace.md#how-long-the-work-took).
+  Today and the days to come show what falls on them: each deadline (⚑) and
+  each occurrence of a series still to make (↻), with its hour. Double-click
+  a deadline to open its task.
 - **Series**: each series with its rule, next days and occurrences.
   <kbd>e</kbd> edits, <kbd>s</kbd> skips the next, <kbd>x</kbd> stops,
   <kbd>r</kbd> resumes, <kbd>⌫</kbd> deletes. See [series](series.md).

@@ -264,6 +264,19 @@ pub struct Worked {
     pub total: u64,
     /// Its tasks, in the order the timesheet names them.
     pub tasks: Vec<Spent>,
+    /// What falls on it when it is to come: deadlines first, then occurrences.
+    pub ahead: Vec<Ahead>,
+}
+
+/// A deadline or an occurrence that falls on a day to come.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ahead {
+    /// The task whose deadline it is; none for an occurrence still to make.
+    pub number: Option<u64>,
+    /// Its title.
+    pub title: String,
+    /// Its hour, empty for none.
+    pub hour: String,
 }
 
 /// A timesheet answer with only the tasks kept, each day's minutes counted again.
@@ -294,6 +307,22 @@ pub fn worked(sheet: &J, (from, until): (Day, Day)) -> Vec<Worked> {
                 .iter()
                 .find(|j| j["day"].as_str().and_then(Day::parse) == Some(d));
             let (_, m, n) = d.ymd();
+            let coming = sheet["coming"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|j| j["day"].as_str().and_then(Day::parse) == Some(d));
+            let each = |key: &str, number: bool| {
+                coming
+                    .and_then(|j| j[key].as_array())
+                    .into_iter()
+                    .flatten()
+                    .map(move |a| Ahead {
+                        number: a["number"].as_u64().filter(|_| number),
+                        title: a["title"].as_str().unwrap_or_default().to_string(),
+                        hour: a["hour"].as_str().unwrap_or_default().to_string(),
+                    })
+            };
             let name = d.long().split(' ').next().unwrap_or_default().to_string();
             Worked {
                 day: d,
@@ -309,6 +338,9 @@ pub fn worked(sheet: &J, (from, until): (Day, Day)) -> Vec<Worked> {
                         minutes: t["minutes"].as_u64().unwrap_or_default(),
                         deleted: t["deleted"] == true,
                     })
+                    .collect(),
+                ahead: each("deadlines", true)
+                    .chain(each("occurrences", false))
                     .collect(),
             }
         })
@@ -437,6 +469,26 @@ mod tests {
             calendar(day("2026-11-18")),
             (day("2026-10-26"), day("2026-12-06"))
         );
+        let coming = json!({"days": [], "coming": [{"day": "2026-11-20",
+            "deadlines": [{"number": 4, "title": "Invoice", "hour": "14:00"}],
+            "occurrences": [{"series": 2, "title": "Stand-up", "hour": "10:30"}]}]});
+        let days = worked(&coming, span(day("2026-11-18"), Scale::Week));
+        assert_eq!(
+            days[4].ahead,
+            vec![
+                Ahead {
+                    number: Some(4),
+                    title: "Invoice".into(),
+                    hour: "14:00".into()
+                },
+                Ahead {
+                    number: None,
+                    title: "Stand-up".into(),
+                    hour: "10:30".into()
+                },
+            ]
+        );
+        assert!(days[3].ahead.is_empty());
         let cases = [((3, 4), (3, 0)), ((4, 4), (4, 0)), ((6, 4), (3, 3))];
         for ((n, room), want) in cases {
             assert_eq!(cut(n, room), want, "{n} in {room}");

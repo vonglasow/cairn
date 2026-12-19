@@ -430,6 +430,20 @@ Feature: The desktop board
       And I double-click "Write the spec" in the month's day "2026-09-29"
       Then "Write the spec" is open to be edited
 
+    @gui-the-days-to-come-show-what-falls-on-them
+    Scenario: a day to come shows its deadlines and the occurrences still to make, and a double-click opens the task
+      Given today is "2099-09-30"
+      And recurrence is on in the window
+      And I added a task titled "Send the invoice"
+      And I edited task 1 with the deadline "2099-10-02"
+      And I added a task titled "Water the plants" coming back "every 3 days" from "2099-09-30"
+      When I open the window
+      And I click the tab "TIME"
+      And I click "Month" on the time page
+      Then the month's day "2099-10-03" shows "Water the plants"
+      When I double-click "Send the invoice" in the month's day "2099-10-02"
+      Then "Send the invoice" is open to be edited
+
     @gui-the-time-month-is-chosen-from-the-twelve
     Scenario: the month and the year of the time page are buttons opening the grids the date picker has
       Given today is "2026-09-16"

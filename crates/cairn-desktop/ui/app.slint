@@ -3,14 +3,14 @@ import "../../../assets/fonts/Figtree-Regular.ttf";
 import "../../../assets/fonts/Figtree-Medium.ttf";
 import "../../../assets/fonts/Figtree-SemiBold.ttf";
 import "../../../assets/fonts/symbols.ttf";
-import { Words, Theme, Agents, Cards, Goals, DayData, Other, Form, WorkspaceData, Pill, Swatch, KeyCap, PaletteRow, HelpColumn, Pages, Narrow, Manage, ColumnData, Moved, Motion, Posed, TimeDay } from "tokens.slint";
+import { Words, Theme, Agents, Cards, Goals, DayData, Other, Form, WorkspaceData, Pill, Swatch, KeyCap, PaletteRow, HelpColumn, Pages, Narrow, Manage, ColumnData, Moved, Motion, Posed, TimeDay, AheadLine } from "tokens.slint";
 import { Gutter, Chip, Small, Heading, Field, Button, Page, Cap, Lbl, Tab, Mover, Grip, Tag, Switch, Slider, Select, Backdrop, Cross } from "atoms.slint";
 import { Sheet, Key, Chooser, StepRow, OtherRow, Adder, Throwing, Card, AgentCard, Cells, RulePicker } from "molecules.slint";
 import { Lane } from "organisms.slint";
 import { Objectives, GoalForm, GoalDelete } from "goals.slint";
 export { Motion, Posed, Flown, Speck, Stone, IntroRow } from "tokens.slint";
 export { Tray, TrayLine } from "tray.slint";
-export { Words, Theme, Pill, Fact, CardData, Cards, Tick, StepData, Other, DayData, Form, WorkspaceData, Swatch, KeyCap, PaletteRow, HelpGroup, HelpColumn, TreeRow, GoalLine, GoalTile, Offer, Fate, Goals, SubCard, GridRow, SeriesData, SeriesOccurrence, RuleRow, RuleSeg, Pages, FilterRow, Narrow, ThemeRow, SettingRow, LabelRow, BackupRow, Manage, ColumnData, TipRow, TimeCard, TimeDay, AgentData, AgentGroup, AgentOption, AgentQuestion, Agents } from "tokens.slint";
+export { Words, Theme, Pill, Fact, CardData, Cards, Tick, StepData, Other, DayData, Form, WorkspaceData, Swatch, KeyCap, PaletteRow, HelpGroup, HelpColumn, TreeRow, GoalLine, GoalTile, Offer, Fate, Goals, SubCard, GridRow, SeriesData, SeriesOccurrence, RuleRow, RuleSeg, Pages, FilterRow, Narrow, ThemeRow, SettingRow, LabelRow, BackupRow, Manage, ColumnData, TipRow, TimeCard, TimeDay, AheadLine, AgentData, AgentGroup, AgentOption, AgentQuestion, Agents } from "tokens.slint";
 export { Gallery } from "gallery.slint";
 
 /// The tools at the end of the header: filter, views and settings.
@@ -810,6 +810,37 @@ export component App inherits Window {
                                         }
                                     }
                                 }
+                                for a in d.ahead: Rectangle {
+                                    height: 20px;
+                                    accessible-role: button;
+                                    accessible-label: a.title;
+                                    HorizontalLayout {
+                                        spacing: 4px;
+                                        Small {
+                                            text: a.mark;
+                                            color: a.number != "" ? Theme.accent : Theme.low;
+                                            vertical-alignment: center;
+                                        }
+                                        if a.hour != "": Small {
+                                            text: a.hour;
+                                            vertical-alignment: center;
+                                        }
+                                        Small {
+                                            horizontal-stretch: 1;
+                                            text: a.title;
+                                            color: Theme.text;
+                                            overflow: elide;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    TouchArea {
+                                        double-clicked => {
+                                            if a.number != "" {
+                                                Cards.open(a.number);
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -866,6 +897,37 @@ export component App inherits Window {
                                 TouchArea {
                                     double-clicked => {
                                         Cards.open(d.cards[k].card.number);
+                                    }
+                                }
+                            }
+                            for a in d.ahead: Rectangle {
+                                height: 15px;
+                                accessible-role: button;
+                                accessible-label: a.title;
+                                HorizontalLayout {
+                                    spacing: 4px;
+                                    Small {
+                                        text: a.mark;
+                                        color: a.number != "" ? Theme.accent : Theme.low;
+                                        vertical-alignment: center;
+                                    }
+                                    if a.hour != "": Small {
+                                        text: a.hour;
+                                        vertical-alignment: center;
+                                    }
+                                    Small {
+                                        horizontal-stretch: 1;
+                                        text: a.title;
+                                        color: Theme.text;
+                                        overflow: elide;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                                TouchArea {
+                                    double-clicked => {
+                                        if a.number != "" {
+                                            Cards.open(a.number);
+                                        }
                                     }
                                 }
                             }

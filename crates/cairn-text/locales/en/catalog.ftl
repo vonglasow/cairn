@@ -549,12 +549,12 @@ trace-list--by = keep only what this author did: a name, a login, an agent, a Cl
 trace-list--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 timesheet-show-short = Say how long the work took, day by day
-timesheet-show-does = Say how long the work took, day by day and task by task: the time each task was in focus, the minutes several shared split between them, and what was added by hand — each to the minute begun, the day the sum of those, with no ceiling.
+timesheet-show-does = Say how long the work took, day by day and task by task: the time each task was in focus, the minutes several shared split between them, and what was added by hand — each to the minute begun, the day the sum of those, with no ceiling. A span that reaches past today also says, for each day to come, the deadlines of the open tasks and the occurrences of a series still to make.
 timesheet-show-example =
     { -bin } timesheet show
     { -bin } timesheet show --filter "since:2026-09-01 until:2026-09-07"
 timesheet-show--since = the first day to say; today when left out
-timesheet-show--until = the last day to say; today when left out
+timesheet-show--until = the last day to say; today when left out; a day to come adds what falls on it
 timesheet-show--filter = keep only what the expression names: key:value, -key:value for not, a|b for or, a key alone for a flag, a word to search; the reference lists the keys of this command
 
 timesheet-add-short = Add time spent on a task without it being in focus

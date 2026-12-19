@@ -89,6 +89,14 @@ added by hand, and a focus left on too long is taken back the same way.
 - **No ceiling and no categories.** cairn says the real time, every hour of it.
   Bringing a day to what a sheet accepts is done when the sheet is filled in.
 
+**A span that reaches past today also says what falls on its days to come**:
+`coming` lists, for each such day, the deadlines of the open tasks and the
+occurrences of a series still to make, each with its hour.
+
+```sh
+cairn timesheet show --filter "until:+7d" --json
+```
+
 A task's time spent is the sum of its days: the time it was in focus and the
 time added by hand.
 

@@ -222,16 +222,20 @@ fn today(e: &Engine) -> Day {
     Day::of_ms(e.now_ms, &e.zone)
 }
 
-fn day_named(e: &Engine, input: &In, name: &str) -> Result<Day> {
+fn day_said(e: &Engine, input: &In, name: &str) -> Result<Day> {
     let Some(said) = input.text(name) else {
         return Ok(today(e));
     };
-    let on = Day::read(said, today(e)).map_err(|err| match err {
+    Day::read(said, today(e)).map_err(|err| match err {
         DayError::NotADay => no(Reason::NotADay, said),
         DayError::NotFromToday => no(Reason::NotADayFromToday, said),
-    })?;
+    })
+}
+
+fn day_named(e: &Engine, input: &In, name: &str) -> Result<Day> {
+    let on = day_said(e, input, name)?;
     match on > today(e) {
-        true => Err(no(Reason::DayToCome, said)),
+        true => Err(no(Reason::DayToCome, input.text(name).unwrap_or_default())),
         false => Ok(on),
     }
 }
@@ -287,9 +291,42 @@ fn sheet(e: &Engine, person: &str, first: Day, last: Day) -> Answer {
 }
 
 pub(super) fn show(e: &mut Engine, input: &In, cx: &mut Context) -> Result<Answer> {
-    let first = day_named(e, input, "since")?;
-    let last = day_named(e, input, "until")?;
-    Ok(sheet(e, &cx.person, first, last))
+    let first = day_said(e, input, "since")?;
+    let last = day_said(e, input, "until")?;
+    let now = today(e);
+    let mut answer = sheet(e, &cx.person, first, last.min(now));
+    let ahead = coming(e, now, (first.max(now), last));
+    if let (false, Some(o)) = (ahead.is_empty(), answer.body.as_object_mut()) {
+        o.insert("coming".into(), J::Array(ahead));
+    }
+    Ok(answer)
+}
+
+/// What falls on each day to come: the deadlines of open tasks and the occurrences still to make.
+fn coming(e: &Engine, today: Day, (from, until): (Day, Day)) -> Vec<J> {
+    let tasks = Tasks::of(e);
+    let mut made = super::series::coming(e, today, (from, until));
+    let mut out = vec![];
+    let mut on = from;
+    while on <= until {
+        let deadlines: Vec<J> = tasks
+            .0
+            .iter()
+            .filter(|t| t.deadline == Some(on) && !t.archived && t.column != Column::Done)
+            .map(|t| {
+                json!({"number": t.number, "title": t.title,
+                "hour": t.hour.map(day::write_hour).unwrap_or_default()})
+            })
+            .collect();
+        let occurrences: Vec<J> = made.extract_if(.., |m| m.0 == on).map(|m| m.1).collect();
+        if !deadlines.is_empty() || !occurrences.is_empty() {
+            out.push(
+                json!({"day": on.to_string(), "deadlines": deadlines, "occurrences": occurrences}),
+            );
+        }
+        on = on.plus(1);
+    }
+    out
 }
 
 fn length(said: &str) -> Result<i64> {

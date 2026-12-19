@@ -549,12 +549,12 @@ trace-list--by = garder seulement ce qu'a fait cet auteur : un nom, un identifia
 trace-list--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 timesheet-show-short = Dire combien de temps le travail a pris, jour par jour
-timesheet-show-does = Dire combien de temps le travail a pris, jour par jour et tâche par tâche : le temps où chaque tâche était en focus, les minutes que plusieurs ont partagées réparties entre elles, et ce qui a été ajouté à la main — chacun à la minute commencée, le jour étant leur somme, sans plafond.
+timesheet-show-does = Dire combien de temps le travail a pris, jour par jour et tâche par tâche : le temps où chaque tâche était en focus, les minutes que plusieurs ont partagées réparties entre elles, et ce qui a été ajouté à la main — chacun à la minute commencée, le jour étant leur somme, sans plafond. Une période qui va au-delà d'aujourd'hui dit aussi, pour chaque jour à venir, les échéances des tâches ouvertes et les occurrences d'une série encore à faire.
 timesheet-show-example =
     { -bin } timesheet show
     { -bin } timesheet show --filter "since:2026-09-01 until:2026-09-07"
 timesheet-show--since = le premier jour à dire ; aujourd'hui s'il n'est pas dit
-timesheet-show--until = le dernier jour à dire ; aujourd'hui s'il n'est pas dit
+timesheet-show--until = le dernier jour à dire ; aujourd'hui s'il est omis ; un jour à venir ajoute ce qui tombe ce jour-là
 timesheet-show--filter = garder seulement ce que nomme l'expression : clé:valeur, -clé:valeur pour non, a|b pour ou, une clé seule pour un drapeau, un mot à chercher ; la référence liste les clés de cette commande
 
 timesheet-add-short = Ajouter du temps passé sur une tâche sans qu'elle soit en focus

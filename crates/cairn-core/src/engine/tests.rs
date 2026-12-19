@@ -1793,6 +1793,39 @@ fn add_time(n: &str, time: &str) -> Request {
 }
 
 #[test]
+fn the_days_to_come_say_their_deadlines_and_the_occurrences_still_to_make() {
+    let mut f = series_on();
+    let today = crate::input::day::Day::of_ms(NOW, &f.zone);
+    let d = |n: i64| today.plus(n).to_string();
+    f.ok(new("Send the invoice").text("deadline", &format!("{} 14:00", d(2))));
+    f.ok(new("Done already")
+        .text("deadline", &d(2))
+        .text("column", "done"));
+    f.ok(every("Water the plants", "every 3 days"));
+    let got = f.ok(sheet(&d(-1), &d(4)))["coming"].clone();
+    let on = |day: &str| {
+        got.as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["day"] == day)
+            .cloned()
+    };
+    assert_eq!(
+        on(&d(2)).unwrap()["deadlines"],
+        json!([{"number": 1, "title": "Send the invoice", "hour": "14:00"}])
+    );
+    assert_eq!(
+        on(&d(0)).unwrap()["deadlines"],
+        json!([{"number": 3, "title": "Water the plants", "hour": ""}])
+    );
+    assert_eq!(
+        on(&d(3)).unwrap()["occurrences"],
+        json!([{"series": 1, "title": "Water the plants", "hour": ""}])
+    );
+    assert!(on(&d(-1)).is_none() && on(&d(1)).is_none(), "{got}");
+}
+
+#[test]
 fn focus_counts_time_until_midnight() {
     let mut f = Fixture::new();
     f.made(&["Write", "Read"]);
@@ -1882,7 +1915,6 @@ fn time_is_added_by_hand_to_a_day_and_taken_back() {
             Reason::DayToCome,
         ),
         (add_time("9", "1h"), Reason::NoSuchTask),
-        (sheet("2026-11-19", "2026-11-19"), Reason::DayToCome),
     ] {
         assert_eq!(f.ask(r), Err(want));
     }

@@ -1289,6 +1289,15 @@ fn double_click_in_day(w: &mut Gui, title: String, day: String) {
     press_at(w, &line, 2);
 }
 
+#[then(regex = r#"^the month's day "([^"]+)" shows "([^"]+)"$"#)]
+fn day_shows(w: &mut Gui, day: String, title: String) {
+    let cell = one(w, AccessibleRole::Button, &day);
+    let found = ElementHandle::query_descendants(&cell)
+        .match_predicate(move |e| e.accessible_label().is_some_and(|l| l == title))
+        .find_first();
+    assert!(found.is_some(), "the day {day} shows no such line");
+}
+
 #[then(regex = r#"^every card in "([^"]+)" is the same height$"#)]
 fn cards_same_height(w: &mut Gui, column: String) {
     let lane = one(w, AccessibleRole::List, &column);

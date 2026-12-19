@@ -268,6 +268,41 @@ fn every(e: &Engine) -> Vec<One> {
         .collect()
 }
 
+/// The occurrences still to make from `from` to `until`: day, series, title, hour.
+pub(super) fn coming(e: &Engine, today: Day, (from, until): (Day, Day)) -> Vec<(Day, J)> {
+    if !on(e) {
+        return vec![];
+    }
+    let tasks = Tasks::of(e);
+    let mut out = vec![];
+    for o in every(e).iter().filter(|o| o.active() && !o.ended()) {
+        let days = match o.rule.after_done() {
+            true if o.opened(&tasks).is_empty() => o.due_from(today).into_iter().collect(),
+            true => vec![],
+            false => {
+                let after = o.last().map_or(today.plus(-1), |l| l.max(today.plus(-1)));
+                let mut days = vec![];
+                let mut at = after;
+                while let Some(d) = o.rule.next(at, o.s.start).filter(|d| *d <= until) {
+                    if !o.room(days.len()) {
+                        break;
+                    }
+                    days.push(d);
+                    at = d;
+                }
+                days
+            }
+        };
+        out.extend(days.into_iter().filter(|d| *d >= from).map(|d| {
+            (
+                d,
+                json!({"series": o.s.number, "title": o.s.title, "hour": o.rule.at()}),
+            )
+        }));
+    }
+    out
+}
+
 /// Every series as an export files it.
 pub(super) fn filed(e: &Engine) -> Vec<J> {
     let tasks = Tasks::of(e);

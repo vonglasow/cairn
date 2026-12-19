@@ -2122,7 +2122,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Say how long the work took, day by day and task by task: the time each task was in focus, the minutes several shared split between them, and what was added by hand — each to the minute begun, the day the sum of those, with no ceiling.",
+    "description": "Say how long the work took, day by day and task by task: the time each task was in focus, the minutes several shared split between them, and what was added by hand — each to the minute begun, the day the sum of those, with no ceiling. A span that reaches past today also says, for each day to come, the deadlines of the open tasks and the occurrences of a series still to make.",
     "inputSchema": {
       "properties": {
         "filter": {

@@ -430,6 +430,13 @@ export struct TimeCard {
     share: float,
 }
 
+export struct AheadLine {
+    mark: string,
+    hour: string,
+    title: string,
+    number: string,
+}
+
 export struct TimeDay {
     day: string,
     head: string,
@@ -438,6 +445,7 @@ export struct TimeDay {
     inside: bool,
     cards: [TimeCard],
     lines: [string],
+    ahead: [AheadLine],
     more: string,
 }
 

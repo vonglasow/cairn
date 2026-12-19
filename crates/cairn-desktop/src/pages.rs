@@ -1,7 +1,8 @@
 //! The pages beside the board: time and series, read from the node; the objectives in `goals`.
 
 use crate::ui::{
-    App, CardData, GridRow, Pages, SeriesData, SeriesOccurrence, SubCard, TimeCard, TimeDay,
+    AheadLine, App, CardData, GridRow, Pages, SeriesData, SeriesOccurrence, SubCard, TimeCard,
+    TimeDay,
 };
 use crate::{Held, Node};
 use cairn_core::engine::Request;
@@ -107,21 +108,8 @@ fn ask_fates(ui: &App, s: &J) {
     ui.set_overlay("fates".into());
 }
 
-/// The timesheet of the span the time page shows, up to today.
-fn sheet(
-    node: &mut Node,
-    held: &Held,
-    (from, until): (Day, Day),
-    today: Day,
-) -> Result<J, Refusal> {
-    if today.days_until(from) > 0 {
-        return Ok(J::Null);
-    }
-    let until = if today.days_until(until) > 0 {
-        today
-    } else {
-        until
-    };
+/// The timesheet of the span the time page shows, with what falls on its days to come.
+fn sheet(node: &mut Node, held: &Held, (from, until): (Day, Day)) -> Result<J, Refusal> {
     let s = node.ask(
         &Request::new("timesheet.show")
             .text("since", &from.to_string())
@@ -151,12 +139,7 @@ pub fn counts(ui: &App, node: &mut Node, held: &Held, today: Day) -> Result<(), 
                 "time" => {
                     let shown = span(held.day.unwrap_or(today), held.scale);
                     let n = grid(
-                        &sheet(
-                            node,
-                            held,
-                            span(held.day.unwrap_or(today), held.scale),
-                            today,
-                        )?,
+                        &sheet(node, held, span(held.day.unwrap_or(today), held.scale))?,
                         held.scale,
                         shown,
                     )
@@ -208,7 +191,14 @@ fn days(p: &Pages, held: &Held, s: &J, drawn: (Day, Day), (today, of): (Day, Day
     p.set_days(model(
         days.iter()
             .map(|d| {
-                let (shown, more) = cut(d.tasks.len(), 3);
+                let (shown, more) = cut(d.tasks.len() + d.ahead.len(), 3);
+                let (spent, ahead) = match held.scale {
+                    Scale::Month => (
+                        shown.min(d.tasks.len()),
+                        shown.saturating_sub(d.tasks.len()),
+                    ),
+                    _ => (shown.min(d.tasks.len()), d.ahead.len()),
+                };
                 TimeDay {
                     day: d.day.to_string().into(),
                     head: match held.scale {
@@ -237,8 +227,27 @@ fn days(p: &Pages, held: &Held, s: &J, drawn: (Day, Day), (today, of): (Day, Day
                             })
                             .collect(),
                     ),
+                    ahead: model(
+                        d.ahead[..ahead]
+                            .iter()
+                            .map(|a| AheadLine {
+                                mark: match a.number {
+                                    Some(_) => "⚑",
+                                    None => "↻",
+                                }
+                                .into(),
+                                hour: a.hour.clone().into(),
+                                title: a.title.clone().into(),
+                                number: a
+                                    .number
+                                    .map(|n| format!("#{n}"))
+                                    .unwrap_or_default()
+                                    .into(),
+                            })
+                            .collect(),
+                    ),
                     lines: model(
-                        d.tasks[..shown]
+                        d.tasks[..spent]
                             .iter()
                             .map(|t| format!("{}  {}", t.title, said(t.minutes)).into())
                             .collect(),
@@ -267,7 +276,7 @@ pub fn show(ui: &App, node: &mut Node, held: &mut Held, today: Day) -> Result<()
                 (true, Scale::Month) => calendar(of),
                 _ => (from, until),
             };
-            let s = sheet(node, held, drawn, today)?;
+            let s = sheet(node, held, drawn)?;
             if week {
                 days(&p, held, &s, drawn, (today, of));
             }
