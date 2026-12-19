@@ -464,6 +464,38 @@ pub fn conflict(c: &J, lang: Lang) -> (String, Vec<String>) {
     (rule, ways)
 }
 
+/// A row of the list of conflicts: its first task, that task's title, and the rule broken.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Conflicted {
+    /// The first task of the conflict.
+    pub number: u64,
+    /// Its title, when a card shows it.
+    pub title: String,
+    /// The rule broken, as the form says it.
+    pub rule: String,
+}
+
+/// Every conflict of `conflict.list`, one row each, the title read from the cards.
+pub fn conflicts(list: &J, cards: &[Card], lang: Lang) -> Vec<Conflicted> {
+    list["conflicts"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|c| {
+            let number = numbers(c, "tasks").first().copied().unwrap_or_default();
+            Conflicted {
+                number,
+                title: cards
+                    .iter()
+                    .find(|k| k.number == number)
+                    .map(|k| k.title.clone())
+                    .unwrap_or_default(),
+                rule: conflict(c, lang).0,
+            }
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -657,6 +689,37 @@ mod tests {
                 "{c}"
             );
         }
+    }
+
+    #[test]
+    fn the_list_of_conflicts_names_the_first_task_of_each_and_its_rule() {
+        let cards = [Card {
+            number: 3,
+            title: "Fractional rank".into(),
+            ..Card::default()
+        }];
+        let list = json!({"conflicts": [
+            {"rule": "blocking-cycle", "tasks": [3, 9], "ways": []},
+            {"rule": "serves-deleted", "tasks": [4], "ways": [
+                {"action": "task.edit", "args": {"number": "4", "objective": ["-2"]}}
+            ]},
+        ]});
+        let rows: Vec<(u64, String, String)> = conflicts(&list, &cards, Lang::En)
+            .into_iter()
+            .map(|c| (c.number, c.title, c.rule))
+            .collect();
+        let row = |n: u64, t: &str, r: &str| (n, t.to_string(), r.to_string());
+        assert_eq!(
+            rows,
+            [
+                row(
+                    3,
+                    "Fractional rank",
+                    "Conflict: #3 and #9 wait on each other."
+                ),
+                row(4, "", "Conflict: #4 serves ◇2, deleted."),
+            ]
+        );
     }
 
     #[test]

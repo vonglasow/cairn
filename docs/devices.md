@@ -7,9 +7,10 @@ cairn device list                 # your devices, this one marked
 ```
 
 In the window, open **Devices** (<kbd>⌘⇧D</kbd>): from the **Options** menu,
-the palette, **Add a device…** in the sync state, or **Settings › This
-device**. It shows the link as a QR code and as text, with the time left,
-and your devices with when each last synced. **Copy** (⌘C) puts the link on
+the palette, or **Settings › This device**. It lists your devices, with when
+each last synced, and **Remove…** for each other device. **Add a device…**
+shows the link as a QR code and as text, with the time left; **Add a
+device…** in the sync state shows it at once. **Copy** (⌘C) puts the link on
 the clipboard. On the other device, paste it in **Join with a link** and
 press ⏎ or **Join**. Text that is not a cairn link is refused under the field.
 
@@ -181,7 +182,8 @@ cairn recovery new
 ```
 
 In the window: **Settings › Me › Recovery › Make new words…**. The words
-are shown once. Making new words stops the old ones: only the words made
+are shown once. **Copy** (⌘C) puts them on the clipboard; **I wrote them
+down** closes them. Making new words stops the old ones: only the words made
 last work. `cairn recovery show` says when they were made.
 
 To check the words you wrote down, type them when `cairn recovery check`
@@ -283,9 +285,10 @@ refused with `other-words`; a device with no server, with `no-server`.
 Two devices apart can each make a change that is right alone and wrong
 together: #3 waits on #9 here, #9 waits on #3 there. cairn keeps both, and
 says so: `cairn conflict list` names each conflict, its tasks and the ways
-out, and `task show` names the conflicts of its task. In the window, a card
-in a conflict carries ⚠, and its form says the rule broken with one button
-per way out. Nothing is chosen for you; a way out is an ordinary change,
+out, and `task show` names the conflicts of its task. In the window, the
+sync state counts the conflicts: click it to list them, each with its task,
+the rule broken and **Open**. A card in a conflict carries ⚠, and its form
+says the rule broken with one button per way out. Nothing is chosen for you; a way out is an ordinary change,
 made from any device.
 
 | Rule | What happened |

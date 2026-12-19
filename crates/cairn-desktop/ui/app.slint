@@ -3,7 +3,7 @@ import "../../../assets/fonts/Figtree-Regular.ttf";
 import "../../../assets/fonts/Figtree-Medium.ttf";
 import "../../../assets/fonts/Figtree-SemiBold.ttf";
 import "../../../assets/fonts/symbols.ttf";
-import { Words, Theme, Agents, Cards, Goals, DayData, Other, Form, WorkspaceData, Pill, Swatch, KeyCap, PaletteRow, HelpColumn, Pages, Narrow, Manage, ColumnData, Moved, Motion, Posed, TimeDay, AheadLine } from "tokens.slint";
+import { Words, Theme, Agents, Cards, Goals, DayData, Other, Form, WorkspaceData, Pill, Swatch, KeyCap, PaletteRow, HelpColumn, Pages, Narrow, Manage, ColumnData, Moved, Motion, Posed, TimeDay, AheadLine, ConflictRow } from "tokens.slint";
 import { Gutter, Chip, Small, Heading, Field, Button, Page, Cap, Lbl, Tab, Mover, Grip, Tag, Switch, Slider, Select, Backdrop, Cross } from "atoms.slint";
 import { Sheet, Key, Chooser, StepRow, OtherRow, Adder, Throwing, Card, AgentCard, Cells, RulePicker } from "molecules.slint";
 import { Lane } from "organisms.slint";
@@ -127,6 +127,8 @@ export component App inherits Window {
     in property <string> sync-state;
     in property <string> sync-says;
     in property <[string]> sync-lines;
+    in property <[ConflictRow]> conflicts;
+    in property <string> conflicts-says;
     in property <[Other]> here;
     in property <bool> read-only;
     in property <[KeyCap]> bar;
@@ -293,7 +295,11 @@ export component App inherits Window {
                 Manage.settle(Manage.clash-keep, Manage.clash-as);
                 return accept;
             }
-            if overlay == "devices" && e.text == "c" && (e.modifiers.meta || e.modifiers.control) {
+            if overlay == "words" && e.text == "c" && (e.modifiers.meta || e.modifiers.control) {
+                Manage.copy-words();
+                return accept;
+            }
+            if overlay == "devices" && Manage.ticket != "" && e.text == "c" && (e.modifiers.meta || e.modifiers.control) {
                 Manage.copy-ticket();
                 return accept;
             }
@@ -1493,7 +1499,7 @@ export component App inherits Window {
                         }
                     }
                 }
-                if sync-state != "" && sync-state != "alone": Rectangle {
+                if (sync-state != "" && sync-state != "alone") || conflicts.length > 0: Rectangle {
                     property <bool> held;
                     width: badge.preferred-width;
                     accessible-role: text;
@@ -1513,8 +1519,21 @@ export component App inherits Window {
                             font-size: 12px;
                             vertical-alignment: center;
                         }
+                        if conflicts.length > 0: Text {
+                            text: "· ⚠ " + conflicts-says;
+                            color: Theme.late;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                        }
                     }
-                    hover := TouchArea { }
+                    hover := TouchArea {
+                        mouse-cursor: conflicts.length > 0 ? pointer : default;
+                        clicked => {
+                            if conflicts.length > 0 {
+                                overlay = "conflicts";
+                            }
+                        }
+                    }
                     if hover.has-hover || held: Rectangle {
                         x: parent.width - self.width;
                         y: -self.height;
@@ -1544,7 +1563,7 @@ export component App inherits Window {
                                 Chip {
                                     text: Words.say(Words.lang, "desktop-devices-add-button");
                                     clicked => {
-                                        Manage.opened("devices");
+                                        Manage.pair();
                                     }
                                 }
                             }
@@ -3658,31 +3677,73 @@ export component App inherits Window {
                 font-family: "monospace";
             }
         }
+        if Manage.done != "": Small {
+            text: Manage.done;
+        }
         HorizontalLayout {
+            alignment: end;
             spacing: 8px;
-            alignment: start;
-            Switch {
-                label: Words.say(Words.lang, "desktop-words-wrote");
-                on: Manage.wrote;
-                flipped => {
-                    Manage.wrote = !Manage.wrote;
+            Button {
+                text: Words.say(Words.lang, "desktop-words-copy");
+                key: Words.cmd + "C";
+                clicked => {
+                    Manage.copy-words();
                 }
             }
-            Text {
+            Button {
+                primary: true;
                 text: Words.say(Words.lang, "desktop-words-wrote");
-                color: Theme.text;
-                vertical-alignment: center;
+                clicked => {
+                    overlay = "settings";
+                }
             }
+        }
+    }
+    if overlay == "conflicts": Sheet {
+        closed => {
+            overlay = "";
+        }
+        title: Words.with(Words.lang, "desktop-conflicts", [
+                "count", "" + conflicts.length]);
+        wide: 680px;
+        for c in conflicts: HorizontalLayout {
+            accessible-role: list-item;
+            accessible-label: "#" + c.number + " " + c.title;
+            spacing: 12px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                Text {
+                    text: "#" + c.number + "  " + c.title;
+                    color: Theme.text;
+                    overflow: elide;
+                }
+                Small {
+                    text: c.rule;
+                    wrap: word-wrap;
+                }
+            }
+            HorizontalLayout {
+                alignment: end;
+                Button {
+                    text: Words.say(Words.lang, "desktop-conflicts-open");
+                    clicked => {
+                        overlay = "";
+                        Cards.open(c.number);
+                    }
+                }
+            }
+        }
+        Small {
+            text: Words.say(Words.lang, "desktop-conflicts-says");
+            wrap: word-wrap;
         }
         HorizontalLayout {
             alignment: end;
             Button {
-                primary: Manage.wrote;
-                text: Words.say(Words.lang, "desktop-words-done");
+                text: Words.say(Words.lang, "desktop-close");
+                key: "esc";
                 clicked => {
-                    if Manage.wrote {
-                        overlay = "settings";
-                    }
+                    overlay = "";
                 }
             }
         }
@@ -3694,6 +3755,53 @@ export component App inherits Window {
         title: Words.say(Words.lang, "desktop-devices");
         wide: 680px;
         HorizontalLayout {
+            Text {
+                text: Words.say(Words.lang, "desktop-devices-yours");
+                color: Theme.low;
+                font-size: 12px;
+                font-weight: 600;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            if Manage.ticket == "": Button {
+                primary: true;
+                text: Words.say(Words.lang, "desktop-devices-add-button");
+                clicked => {
+                    Manage.pair();
+                }
+            }
+        }
+        for d in Manage.devices: HorizontalLayout {
+            accessible-role: list-item;
+            accessible-label: d.name;
+            spacing: 12px;
+            Text {
+                text: d.name;
+                color: Theme.text;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Small {
+                width: 160px;
+                vertical-alignment: center;
+                text: d.says;
+            }
+            HorizontalLayout {
+                width: 96px;
+                alignment: end;
+                if !d.this: Chip {
+                    text: Words.say(Words.lang, "desktop-device-remove");
+                    clicked => {
+                        Manage.device-remove(d.name);
+                    }
+                }
+            }
+        }
+        if Manage.devices.length > 1: Small {
+            text: Words.say(Words.lang, "desktop-devices-remove-says");
+            wrap: word-wrap;
+        }
+        if Manage.ticket != "": HorizontalLayout {
             spacing: 24px;
             VerticalLayout {
                 spacing: 6px;
@@ -3750,27 +3858,6 @@ export component App inherits Window {
                         clicked => {
                             Manage.pair();
                         }
-                    }
-                }
-                Text {
-                    height: 30px;
-                    text: Words.say(Words.lang, "desktop-devices-yours");
-                    color: Theme.low;
-                    font-size: 12px;
-                    font-weight: 600;
-                    vertical-alignment: bottom;
-                }
-                for d in Manage.devices: HorizontalLayout {
-                    accessible-role: list-item;
-                    accessible-label: d.name;
-                    spacing: 12px;
-                    Text {
-                        text: d.name;
-                        color: Theme.text;
-                        horizontal-stretch: 1;
-                    }
-                    Small {
-                        text: d.says;
                     }
                 }
             }

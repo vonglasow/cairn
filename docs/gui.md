@@ -41,7 +41,8 @@ show by themselves, in two seconds at most.
 - **Read only**: a bar shows when a newer cairn wrote the board. Update cairn
   to change it.
 - **Conflict**: ⚠ on a card shows a rule that two devices broke. Open the
-  task to choose a way out.
+  task to choose a way out. The sync state counts the conflicts; click it to
+  list them.
 
 ## The mouse
 

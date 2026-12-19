@@ -24,7 +24,7 @@ mod task;
 pub mod tray;
 
 pub use ui::{App, Cards, Form, Manage, Motion, Narrow, Pages, Theme, ThemeRow};
-use ui::{CardData, ColumnData, Fact, Other, Pill, Swatch, Words, WorkspaceData};
+use ui::{CardData, ColumnData, ConflictRow, Fact, Other, Pill, Swatch, Words, WorkspaceData};
 
 use cairn_core::engine::Request;
 use cairn_core::refusal::{Reason, Refusal};
@@ -137,6 +137,7 @@ struct Board {
     objective_list: J,
     columns: BTreeMap<&'static str, (String, bool)>,
     waiting: BTreeMap<String, (i64, String)>,
+    conflicts: Vec<cairn_view::card::Conflicted>,
 }
 
 fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
@@ -162,7 +163,7 @@ fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
         .flat_map(|c| list(c, "tasks"))
         .filter_map(|n| n.as_u64())
         .collect();
-    Ok(Board {
+    let mut b = Board {
         read_only: ws["read_only"] == true,
         cards: list(&tasks, "tasks")
             .iter()
@@ -286,7 +287,10 @@ fn read(node: &mut Node, filters: &Filters) -> Result<Board, Refusal> {
                 (s("column"), (w["count"].as_i64().unwrap_or(0), s("back")))
             })
             .collect(),
-    })
+        conflicts: vec![],
+    };
+    b.conflicts = cairn_view::card::conflicts(&conflicts, &b.cards, cairn_text::spoken());
+    Ok(b)
 }
 
 fn menu(c: Option<&Card>) -> Vec<Other> {
@@ -601,8 +605,28 @@ fn show(ui: &App, b: &Board, colours: &Colours, screen: &Screen) -> Runs {
     ui.set_workspace(b.workspace.clone().into());
     ui.set_workspace_label(worn(&b.workspace, &b.colour));
     synced(ui, &b.sync);
+    conflicted(ui, &b.conflicts);
     ui.set_read_only(b.read_only);
     runs
+}
+
+/// Fills the list of conflicts and what the sync badge says of them.
+fn conflicted(ui: &App, all: &[cairn_view::card::Conflicted]) {
+    let count = all.len().to_string();
+    ui.set_conflicts_says(
+        cairn_text::message("desktop-conflicts-badge", &[("count", &count)])
+            .unwrap_or_default()
+            .into(),
+    );
+    let rows: Vec<ConflictRow> = all
+        .iter()
+        .map(|c| ConflictRow {
+            number: c.number.to_string().into(),
+            title: c.title.as_str().into(),
+            rule: c.rule.as_str().into(),
+        })
+        .collect();
+    ui.set_conflicts(ModelRc::new(VecModel::from(rows)));
 }
 
 /// Fills the sync badge of the key bar and the lines its panel shows.
@@ -1968,6 +1992,7 @@ mod tests {
             objective_list: J::Null,
             columns: cairn_view::card::named(|_| String::new()),
             waiting: BTreeMap::new(),
+            conflicts: vec![],
             workspaces: vec![
                 ("cairn".into(), "blue".into(), true, false),
                 ("garden".into(), "".into(), false, true),
@@ -2371,6 +2396,8 @@ mod tests {
         m.invoke_opened("devices".into());
         assert_eq!(ui.get_overlay(), "devices");
         assert_eq!(m.get_devices().row_count(), 1);
+        assert!(m.get_ticket().is_empty());
+        m.invoke_pair();
         assert!(m.get_ticket().starts_with("cairn://join/"));
         assert!(m.get_ticket_left().contains("10:00"));
         assert!(m.get_ticket_code().size().width > 20);
@@ -2381,6 +2408,7 @@ mod tests {
         assert_eq!(m.get_said_of(), "join");
         m.invoke_opened("devices".into());
         assert!(m.get_join_typed().is_empty());
+        assert!(m.get_ticket().is_empty());
         m.invoke_recovered("".into(), "abandon".into());
         assert!(m.get_said().contains("not-the-words"), "{}", m.get_said());
         m.set_level("person".into());

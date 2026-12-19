@@ -877,7 +877,6 @@ desktop-recovery-new = Faire de nouveaux mots…
 desktop-words = Notez ces 24 mots
 desktop-words-says = Ils sont montrés une fois. Sur un nouvel appareil, ils rendent vos espaces. Qui les a peut les ouvrir. Les mots faits avant ne servent plus.
 desktop-words-wrote = Je les ai notés
-desktop-words-done = Terminé
 desktop-section-lock = Verrou
 desktop-lock-password = Mot de passe
 desktop-lock-password-of = Mot de passe de { $workspace }
@@ -964,6 +963,16 @@ desktop-conflict-unblock = { $task } n'attend plus { $other }
 desktop-conflict-unserve = { $task } ne sert plus { $objective }
 desktop-conflict-restore = Restaurer { $task }
 desktop-conflict-says = Deux appareils ont changé cette tâche contre une règle. Choisissez une sortie ; rien n'est choisi pour vous.
+desktop-devices-remove-says = Retirer… : cet appareil cesse de se synchroniser tout de suite. Ce qu'il contient reste sur lui.
+desktop-words-copy = Copier
+desktop-words-copied = Les mots sont copiés.
+desktop-conflicts = Conflits · { $count }
+desktop-conflicts-badge = { $count ->
+    [one] 1 conflit
+   *[other] { $count } conflits
+}
+desktop-conflicts-says = Rien n'est perdu : cairn garde les deux côtés jusqu'à votre choix. Ouvrez une tâche pour choisir une sortie.
+desktop-conflicts-open = Ouvrir
 desktop-devices-here = { $name } · présent
 desktop-read-only = Lecture seule : un cairn plus récent a écrit ce tableau. Mettez cairn à jour pour le changer.
 desktop-form-reminders = Rappels avant l'échéance : 1d 1h, 0 pour à l'heure

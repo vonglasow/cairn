@@ -151,6 +151,7 @@ pub(crate) fn fill(
         }
         "devices" => {
             m.set_join_typed(SharedString::new());
+            m.set_ticket(SharedString::new());
             m.set_devices(model(device_rows(node)));
         }
         "clash" => {
@@ -445,7 +446,7 @@ fn wire_devices(ui: &App, node: Rc<RefCell<Node>>, act: Act) {
                             .map(|w| w.as_str().unwrap_or_default().into())
                             .collect(),
                     ));
-                    m.set_wrote(false);
+                    m.set_done(SharedString::new());
                     ui.set_overlay("words".into());
                 }
                 Err(no) => m.set_said(refusal(&no, &Style::default()).trim_end().into()),
@@ -541,6 +542,17 @@ fn wire_devices(ui: &App, node: Rc<RefCell<Node>>, act: Act) {
                     ui.set_overlay("locked".into());
                 }
                 Err(no) => m.set_said(refusal(&no, &Style::default()).trim_end().into()),
+            }
+        }
+    });
+    m.on_copy_words({
+        let ui = ui.as_weak();
+        move || {
+            let Some(ui) = ui.upgrade() else { return };
+            let m = ui.global::<Manage>();
+            let words: Vec<String> = m.get_words().iter().map(String::from).collect();
+            if crate::agents::copy(&words.join(" ")) {
+                m.set_done(say("desktop-words-copied", &[]).into());
             }
         }
     });
@@ -744,9 +756,6 @@ pub fn wire(
             match (what.as_str(), labels) {
                 ("settings", true) => act(vec![], "labels"),
                 _ => act(vec![], &what),
-            }
-            if let Some(ui) = ui.upgrade().filter(|_| what == "devices") {
-                ui.global::<Manage>().invoke_pair();
             }
         }
     });

@@ -877,7 +877,6 @@ desktop-recovery-new = Make new words…
 desktop-words = Write down these 24 words
 desktop-words-says = They are shown once. On a new device, they give back your workspaces. Anyone who has them can open them. The words made before stop working.
 desktop-words-wrote = I wrote them down
-desktop-words-done = Done
 desktop-section-lock = Lock
 desktop-lock-password = Password
 desktop-lock-password-of = Password of { $workspace }
@@ -964,6 +963,16 @@ desktop-conflict-unblock = { $task } no longer waits on { $other }
 desktop-conflict-unserve = { $task } no longer serves { $objective }
 desktop-conflict-restore = Restore { $task }
 desktop-conflict-says = Two devices changed this task against a rule. Choose a way out; nothing is chosen for you.
+desktop-devices-remove-says = Remove…: that device stops syncing at once. What it holds stays on it.
+desktop-words-copy = Copy
+desktop-words-copied = The words are copied.
+desktop-conflicts = Conflicts · { $count }
+desktop-conflicts-badge = { $count ->
+    [one] 1 conflict
+   *[other] { $count } conflicts
+}
+desktop-conflicts-says = Nothing is lost: cairn keeps both sides until you choose. Open a task to choose a way out.
+desktop-conflicts-open = Open
 desktop-devices-here = { $name } · here
 desktop-read-only = Read only: a newer cairn wrote this board. Update cairn to change it.
 desktop-form-reminders = Reminders before the deadline: 1d 1h, 0 for at it

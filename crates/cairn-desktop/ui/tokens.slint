@@ -430,6 +430,13 @@ export struct TimeCard {
     share: float,
 }
 
+/// A conflict of the board, as the list of conflicts shows it.
+export struct ConflictRow {
+    number: string,
+    title: string,
+    rule: string,
+}
+
 export struct AheadLine {
     mark: string,
     hour: string,
@@ -660,7 +667,7 @@ export global Manage {
     callback copy-ticket();
     in property <string> recovery-made;
     in property <[string]> words;
-    in-out property <bool> wrote;
+    callback copy-words();
     callback recovery-new();
     in property <bool> password;
     callback password-set(string);
