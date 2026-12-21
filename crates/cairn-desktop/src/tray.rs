@@ -46,7 +46,7 @@ fn listed(filter: &str) -> Request {
 }
 
 /// The hour a moment of the node falls at here.
-fn hour(moment: &str) -> String {
+pub(crate) fn hour(moment: &str) -> String {
     moment
         .parse::<jiff::Timestamp>()
         .map(|t| {

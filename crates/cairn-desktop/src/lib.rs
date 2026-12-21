@@ -688,6 +688,8 @@ type Runs = Vec<(String, Vec<u64>)>;
 struct Held {
     since: u64,
     board: Option<Board>,
+    read_at: Option<String>,
+    behind: bool,
     screen: Screen,
     runs: Runs,
     asked: Vec<Request>,
@@ -1183,7 +1185,12 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
                         b.cards = cairn_view::filter::parted(&b.tree, root, part, &b.cards);
                     }
                     b.rings = agents::look(&ui, &mut node.borrow_mut(), &mut held.borrow_mut());
-                    held.borrow_mut().board = Some(b);
+                    {
+                        let h = &mut held.borrow_mut();
+                        h.board = Some(b);
+                        h.read_at = Some(tray::hour(&jiff::Timestamp::now().to_string()));
+                        h.behind = false;
+                    }
                     ui.set_refused(SharedString::new());
                     if ui.get_overlay() == "damaged" {
                         ui.set_overlay(SharedString::new());
@@ -1221,7 +1228,11 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
                     let colours = held.borrow().colours.clone();
                     let _ = manage::fill(&ui, &mut node.borrow_mut(), &colours, "damaged");
                 }
-                Err(r) => ui.set_refused(refusal(&r, &Style::default()).trim_end().into()),
+                Err(r) => {
+                    let h = &mut held.borrow_mut();
+                    h.behind = h.read_at.is_some();
+                    ui.set_refused(behind(&r, h.read_at.as_deref()).into());
+                }
             }
         }
     };
@@ -1544,6 +1555,12 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
     });
     let heard = Heard::default();
     listen_to(node.borrow().socket.clone(), Arc::clone(&heard.told));
+    {
+        use slint::winit_030::WinitWindowAccessor;
+        let told = Arc::clone(&heard.told);
+        ui.window()
+            .on_winit_window_event(move |_, e| woke(&told, e));
+    }
     let timer = slint::Timer::default();
     let ui = ui.as_weak();
     timer.start(
@@ -1591,7 +1608,7 @@ struct Heard {
     ticks: std::cell::Cell<u32>,
 }
 
-/// What the timer does each two seconds; nothing while the window is closed.
+/// What the timer does each two seconds, reading at each while the board is behind; nothing while the window is closed.
 fn tick(ui: &App, node: &RefCell<Node>, held: &RefCell<Held>, refresh: &dyn Fn(), heard: &Heard) {
     if !ui.window().is_visible() {
         return;
@@ -1600,12 +1617,38 @@ fn tick(ui: &App, node: &RefCell<Node>, held: &RefCell<Held>, refresh: &dyn Fn()
         task::tick(ui, &mut node.borrow_mut(), &mut held.borrow_mut());
     }
     let ticks = heard.ticks.get() + 1;
-    match heard.told.swap(false, Ordering::Relaxed) || ticks >= SLOW {
+    match heard.told.swap(false, Ordering::Relaxed) || ticks >= SLOW || held.borrow().behind {
         true => {
             heard.ticks.set(0);
             refresh();
         }
         false => heard.ticks.set(ticks),
+    }
+}
+
+/// Tells the timer to read the board again when the window becomes the active one.
+fn woke(
+    told: &AtomicBool,
+    e: &slint::winit_030::winit::event::WindowEvent,
+) -> slint::winit_030::EventResult {
+    if matches!(
+        e,
+        slint::winit_030::winit::event::WindowEvent::Focused(true)
+    ) {
+        told.store(true, Ordering::Relaxed);
+    }
+    slint::winit_030::EventResult::Propagate
+}
+
+/// What the window says when it cannot read the board: why, and since when the board shown is behind, once it read one.
+fn behind(no: &Refusal, at: Option<&str>) -> String {
+    let why = refusal(no, &Style::default()).trim_end().to_string();
+    match at {
+        Some(at) => {
+            let said = cairn_text::message("desktop-board-behind", &[("at", at)]);
+            format!("{}\n{why}", said.unwrap_or_default())
+        }
+        None => why,
     }
 }
 
@@ -1843,6 +1886,33 @@ mod tests {
         assert_eq!(read.get(), 1);
         tick(&ui, &node, &held, &refresh, &heard);
         assert_eq!(read.get(), 2);
+        held.borrow_mut().behind = true;
+        tick(&ui, &node, &held, &refresh, &heard);
+        assert_eq!(read.get(), 3);
+    }
+
+    #[test]
+    fn a_window_made_active_reads_the_board_again() {
+        use slint::winit_030::winit::event::WindowEvent as Event;
+        let told = AtomicBool::new(false);
+        woke(&told, &Event::Focused(false));
+        assert!(!told.load(Ordering::Relaxed));
+        woke(&told, &Event::Focused(true));
+        assert!(told.load(Ordering::Relaxed));
+    }
+
+    #[test]
+    fn a_board_read_no_more_says_since_when() {
+        let no = Refusal::new(Reason::NodeUnreachable, "gone");
+        assert_eq!(
+            behind(&no, None),
+            refusal(&no, &Style::default()).trim_end()
+        );
+        let said = behind(&no, Some("18:42"));
+        assert!(
+            said.contains("not up to date") && said.contains("18:42"),
+            "{said}"
+        );
     }
 
     #[test]

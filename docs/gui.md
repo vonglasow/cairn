@@ -12,7 +12,12 @@ Under 800 pixels wide, it shows the keys only.
 
 The window reads the board again when the node says it changed, and once a
 minute. Changes from the command line, from an agent or from another device
-show by themselves, in two seconds at most.
+show by themselves, in two seconds at most. The window also reads the board
+when it becomes the active window.
+
+When the window cannot read the board, a red band says so. It gives the
+hour of the last read, and why the read failed. The window tries again every
+2 seconds, and removes the band when a read succeeds.
 
 ## The board
 

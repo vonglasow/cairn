@@ -855,6 +855,7 @@ desktop-welcome-note = A link comes from Settings › This device › Add a devi
 desktop-joining = Joining
 desktop-joining-says = By a direct link. The board opens when its tasks are here.
 desktop-refused = Refused
+desktop-board-behind = This board is not up to date: cairn read it last at { $at } and cannot read it now. cairn tries again every 2 seconds.
 desktop-ok = OK
 desktop-device-joined = { $device } joined this board · just now
 desktop-sync-up-to-date = Up to date

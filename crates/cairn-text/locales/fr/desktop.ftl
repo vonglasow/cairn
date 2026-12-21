@@ -855,6 +855,7 @@ desktop-welcome-note = Un lien vient de Réglages › Cet appareil › Ajouter u
 desktop-joining = Connexion
 desktop-joining-says = Par un lien direct. Le tableau s'ouvre quand ses tâches sont là.
 desktop-refused = Refusé
+desktop-board-behind = Ce tableau n’est pas à jour : cairn l’a lu pour la dernière fois à { $at } et ne peut pas le lire maintenant. cairn essaie de nouveau toutes les 2 secondes.
 desktop-ok = OK
 desktop-device-joined = { $device } a rejoint ce tableau · à l'instant
 desktop-sync-up-to-date = À jour
