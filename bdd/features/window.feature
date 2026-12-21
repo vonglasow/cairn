@@ -713,6 +713,20 @@ Feature: The window's board
       And I press "cmd+n"
       Then the window is on the form
 
+    @gui-a-new-task-left-keeps-its-form
+    Scenario: a new task left can be edited on, as it is
+      When I open the window
+      And I press "cmd+n"
+      And I type "Plan the week"
+      And I click outside the panel
+      And I choose "Keep editing"
+      Then the window is on the form
+      And the field "title" reads "Plan the week"
+      When I click outside the panel
+      And I press "esc"
+      Then the window is on the form
+      And the field "title" reads "Plan the week"
+
     @gui-a-name-typed-is-not-thrown-away-unasked
     Scenario: a click outside a panel holding a name typed asks first
       When I open the window

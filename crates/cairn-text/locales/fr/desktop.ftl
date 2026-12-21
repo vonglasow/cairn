@@ -121,6 +121,7 @@ desktop-form-day-hint = 2026-12-01, +3d ou +2w, puis ⏎
 desktop-form-saved = Enregistré · ⌘Z revient en arrière
 desktop-throw-away = Jeter ce qui a été tapé ?
 desktop-throw = Jeter
+desktop-keep-editing = Continuer à modifier
 desktop-keep-draft = Garder en brouillon
 desktop-keep-it = Le garder
 desktop-form-new = Nouvelle tâche

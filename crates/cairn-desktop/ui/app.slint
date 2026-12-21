@@ -6280,6 +6280,12 @@ export component App inherits Window {
                             horizontal-stretch: 1;
                         }
                         if Form.leaving: Button {
+                            text: Words.say(Words.lang, "desktop-keep-editing");
+                            clicked => {
+                                Form.leaving = false;
+                            }
+                        }
+                        if Form.leaving: Button {
                             text: Words.say(Words.lang, "desktop-keep-draft");
                             clicked => {
                                 Form.leaving = false;

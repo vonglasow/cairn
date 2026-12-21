@@ -56,7 +56,7 @@ show by themselves, in two seconds at most.
 | Right-click below a column | The board menu: new task in this column, search, archived, help, backups, labels, trash, export, import |
 | Drag a gutter | Resize columns or the band. Double-click: take the size back |
 | Drag a panel | Move it. Drag its corner to resize it |
-| Click outside a panel | Close it. A new task with a title asks: keep as a draft, or throw away |
+| Click outside a panel | Close it. A new task with a title asks: keep editing, keep as a draft, or throw away |
 
 ## Keys
 
