@@ -109,18 +109,15 @@ fn a_session(w: &mut Gui, name: String, task: u64) {
 #[when("a store of my own, somewhere that is not the default place")]
 #[then("a store of my own, somewhere that is not the default place")]
 fn a_store(w: &mut Gui) {
-    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let id = format!("cairn-bdd-{}-{n}", std::process::id());
     let base = tempfile::Builder::new()
         .prefix("cairn-bdd-")
         .tempdir()
         .unwrap();
     w.folder = base.path().join("board");
     w.base = Some(base);
-    w.socket = format!("{id}.sock");
+    w.socket = place(w).join("node.sock").display().to_string();
     spawn_node(w);
-    w.relayed = format!("{id}-window.sock");
+    w.relayed = place(w).join("window.sock").display().to_string();
     relay(&w.relayed, &w.socket, &w.relay);
 }
 

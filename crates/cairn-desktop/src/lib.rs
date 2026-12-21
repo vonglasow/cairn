@@ -2030,7 +2030,7 @@ mod tests {
             .map(|d| d.join(&name))
             .find(|b| b.is_file())
             .unwrap();
-        let socket = format!("cairn-desktop-{id}.sock");
+        let socket = folder_kept.path().join("n.sock").display().to_string();
         let home = folder.with_extension("home");
         let started = std::process::Command::new(&bin)
             .args(["node", "--socket", &socket])

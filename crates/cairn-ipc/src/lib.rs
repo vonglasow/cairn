@@ -63,6 +63,9 @@ fn private(_: &Path, _: u32) -> io::Result<()> {
 }
 
 fn name(socket: &str) -> io::Result<Name<'static>> {
+    if Path::new(socket).is_absolute() {
+        return socket.to_string().to_fs_name::<GenericFilePath>();
+    }
     let uid = own_uid();
     if let (Some(at), Some(uid)) = (place(std::env::consts::OS, socket, uid), uid) {
         if let Some(folder) = at.parent() {
@@ -430,6 +433,34 @@ mod tests {
         let last = vec!["Reminder".to_string(), "#3 Call".to_string()];
         assert_eq!(said("macos"), ("osascript".into(), last.clone()));
         assert_eq!(said("linux"), ("notify-send".into(), last));
+    }
+
+    #[test]
+    fn a_socket_named_by_a_path_is_made_at_that_path() {
+        let kept = tempfile::tempdir().unwrap();
+        let at = kept.path().join("n.sock");
+        let socket = at.display().to_string();
+        std::thread::spawn({
+            let socket = socket.clone();
+            move || {
+                serve(&socket, |mut l| {
+                    while let Ok(Some(m)) = l.receive() {
+                        let _ = l.send(&m);
+                    }
+                })
+            }
+        });
+        let mut line = loop {
+            if let Ok(l) = Line::connect(&socket) {
+                break l;
+            }
+            std::thread::yield_now();
+        };
+        assert_eq!(
+            line.ask(&json!({"said": "hi"})).unwrap(),
+            json!({"said": "hi"})
+        );
+        assert!(at.exists());
     }
 
     #[test]

@@ -55,7 +55,7 @@ mod node {
         let folder = folder_kept
             .path()
             .join(format!("cairn-mcp-{}", std::process::id()));
-        let socket = format!("cairn-mcp-{}.sock", std::process::id());
+        let socket = folder_kept.path().join("n.sock").display().to_string();
         let home = folder_kept.path().join("home");
         let started = std::process::Command::new(&node)
             .args(["node", "--socket", &socket])

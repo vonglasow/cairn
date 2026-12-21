@@ -88,7 +88,8 @@ mod node {
 
     #[test]
     fn node_status_starts_the_node_and_node_stop_stops_it() {
-        let socket = format!("cairn-cli-{}.sock", std::process::id());
+        let home = tempfile::tempdir().unwrap();
+        let socket = home.path().join("n.sock").display().to_string();
         let cairn_bin = std::path::Path::new(env!("CARGO_BIN_EXE_cairn"));
         let node = cairn_bin.to_path_buf();
         assert!(
@@ -96,12 +97,11 @@ mod node {
             "build the workspace: {} is missing",
             node.display()
         );
-        let home = tempfile::tempdir().unwrap();
         let out = cairn(&["node", "status", "--json"], &socket, &node, home.path());
         assert!(out.status.success());
         let status: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
         assert_eq!(status["socket"], socket);
-        assert!(holds(home.path(), &format!("{socket}.lock")));
+        assert!(holds(home.path(), "n.sock.lock"));
         let to = home.path().display().to_string();
         let report = |node: &std::path::Path| {
             let out = cairn(
@@ -127,9 +127,9 @@ mod node {
 
     #[test]
     fn no_node_is_said_as_such() {
-        let socket = format!("cairn-none-{}.sock", std::process::id());
         let none = std::path::Path::new("/nowhere/cairn-node");
         let home = tempfile::tempdir().unwrap();
+        let socket = home.path().join("n.sock").display().to_string();
         let out = cairn(&["node", "stop"], &socket, none, home.path());
         assert!(out.status.success());
         let out = cairn(&["--json", "node", "status"], &socket, none, home.path());
@@ -164,8 +164,8 @@ mod node {
 
     #[test]
     fn fixtures_fill_an_empty_board_once() {
-        let socket = format!("cairn-fix-{}.sock", std::process::id());
         let folder_kept = tempfile::tempdir().unwrap();
+        let socket = folder_kept.path().join("n.sock").display().to_string();
         let folder = folder_kept
             .path()
             .join(format!("cairn-fix-{}", std::process::id()));
@@ -246,8 +246,8 @@ mod node {
 
     #[test]
     fn a_migration_is_refused_until_agreed_and_found() {
-        let socket = format!("cairn-mig-{}.sock", std::process::id());
         let folder_kept = tempfile::tempdir().unwrap();
+        let socket = folder_kept.path().join("n.sock").display().to_string();
         let folder = folder_kept
             .path()
             .join(format!("cairn-mig-{}", std::process::id()));

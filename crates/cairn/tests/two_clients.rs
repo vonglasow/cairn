@@ -38,8 +38,8 @@ mod node {
 
     #[test]
     fn two_clients_share_one_node_and_its_board() {
-        let socket = format!("cairn-test-{}.sock", std::process::id());
         let folder_kept = tempfile::tempdir().unwrap();
+        let socket = folder_kept.path().join("n.sock").display().to_string();
         let folder = folder_kept
             .path()
             .join(format!("cairn-node-{}", std::process::id()));
@@ -115,9 +115,9 @@ mod node {
     #[test]
     fn a_node_whose_binary_is_built_anew_gives_way_to_the_new_one() {
         let id = std::process::id();
-        let socket = format!("cairn-anew-{id}.sock");
-        let _stops = Stops(socket.clone());
         let dir_kept = tempfile::tempdir().unwrap();
+        let socket = dir_kept.path().join("n.sock").display().to_string();
+        let _stops = Stops(socket.clone());
         let dir = dir_kept.path().join(format!("cairn-anew-{id}"));
         std::fs::create_dir_all(&dir).unwrap();
         let bin = dir.join(Path::new(BIN).file_name().unwrap());

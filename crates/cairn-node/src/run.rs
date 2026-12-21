@@ -107,6 +107,9 @@ fn reminded(bin: &Path, folder: &Path, d: &cairn_core::engine::reminders::Due) -
 }
 
 fn lock_at(data: &Path, name: &str) -> PathBuf {
+    let name = Path::new(name)
+        .file_name()
+        .map_or(name.into(), |n| n.to_string_lossy());
     data.join("cairn").join(format!("{name}.lock"))
 }
 
