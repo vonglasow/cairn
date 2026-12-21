@@ -208,7 +208,7 @@ task-move--column = the column to move it into first, in the same act
 task-move--also = another one taken in the same act as the number — every one of them, or none
 
 task-focus-short = Put a task in focus, or say which ones are
-task-focus-does = Put a task in focus alongside whatever else is being worked on, or name every task in focus. Several can be at once. A task waiting in backlog, todo or paused goes into current, at its head, as it takes the focus; one blocked or watching stays where it is, and one done is refused. Each task in focus says how long its session has been up; focusing one already in focus renews its session once it is past the length the configuration gives.
+task-focus-does = Put a task in focus alongside whatever else is being worked on, or name every task in focus. Several can be at once. A task in backlog, todo, paused or watching goes into current, at its head, as it takes the focus; one blocked is refused while a reason or an open task stops it, and one done is refused. Each task in focus says how long its session has been up; focusing one already in focus renews its session once it is past the length the configuration gives.
 task-focus-example =
     { -bin } task focus 3
     { -bin } task focus

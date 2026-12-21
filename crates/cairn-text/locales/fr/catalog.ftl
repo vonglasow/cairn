@@ -208,7 +208,7 @@ task-move--column = la colonne où la mettre d'abord, dans le même acte
 task-move--also = une autre prise dans le même acte que le numéro — toutes, ou aucune
 
 task-focus-short = Mettre une tâche en focus, ou dire lesquelles le sont
-task-focus-does = Mettre une tâche en focus à côté de ce qui est déjà en cours, ou nommer chaque tâche en focus. Plusieurs peuvent l'être à la fois. Une tâche qui attend en backlog, todo ou paused passe en tête de current en prenant le focus ; une tâche blocked ou watching reste où elle est, et une tâche done est refusée. Chaque tâche en focus dit depuis quand dure sa session ; remettre en focus une tâche qui l'est déjà renouvelle sa session une fois passée la durée que donne la configuration.
+task-focus-does = Mettre une tâche en focus à côté de ce qui est déjà en cours, ou nommer chaque tâche en focus. Plusieurs peuvent l'être à la fois. Une tâche en backlog, todo, paused ou watching passe en tête de current en prenant le focus ; une tâche blocked est refusée tant qu'une raison ou une tâche ouverte l'arrête, et une tâche done est refusée. Chaque tâche en focus dit depuis quand dure sa session ; remettre en focus une tâche qui l'est déjà renouvelle sa session une fois passée la durée que donne la configuration.
 task-focus-example =
     { -bin } task focus 3
     { -bin } task focus

@@ -27,9 +27,9 @@ start.
 ## Attaching — "let's work on cairn#123"
 
 1. `task_focus` with the number. The hook ties the session to the task, and
-   a task waiting in `backlog`, `todo` or `paused` moves into `current` with
-   it. Do not move it yourself; a task in `blocked` or `watching` stays where
-   it is: say so, and ask whether to move it.
+   a task in `backlog`, `todo`, `paused` or `watching` moves into `current`
+   with it. Do not move it yourself. A task in `blocked` is refused while a
+   reason or an open task stops it: say so, and ask whether to unblock it.
    Read the answer: the task must be `in_focus` and its `column` `current`
    before any work starts. The hook says it too when it is not. Work on
    nothing until it is, or until the person says why not.

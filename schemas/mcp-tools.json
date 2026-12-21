@@ -738,7 +738,7 @@
       "openWorldHint": false,
       "readOnlyHint": false
     },
-    "description": "Put a task in focus alongside whatever else is being worked on, or name every task in focus. Several can be at once. A task waiting in backlog, todo or paused goes into current, at its head, as it takes the focus; one blocked or watching stays where it is, and one done is refused. Each task in focus says how long its session has been up; focusing one already in focus renews its session once it is past the length the configuration gives.",
+    "description": "Put a task in focus alongside whatever else is being worked on, or name every task in focus. Several can be at once. A task in backlog, todo, paused or watching goes into current, at its head, as it takes the focus; one blocked is refused while a reason or an open task stops it, and one done is refused. Each task in focus says how long its session has been up; focusing one already in focus renews its session once it is past the length the configuration gives.",
     "inputSchema": {
       "properties": {
         "also": {
