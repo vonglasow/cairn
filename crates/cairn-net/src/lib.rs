@@ -144,32 +144,52 @@ pub struct Ticket {
 
 const JOIN: &str = "cairn://join/";
 
-fn hex(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02x}")).collect()
+/// The relays iroh gives by default, in an order both ends of a link agree on.
+fn relays() -> Vec<iroh::RelayUrl> {
+    let mut all: Vec<iroh::RelayUrl> = iroh::defaults::prod::default_relay_map().urls();
+    all.sort();
+    all
 }
 
 impl Ticket {
-    /// The ticket as a link a person copies or scans.
+    /// The ticket as a link a person copies or scans: its bytes in base64url, a default relay as one byte.
     pub fn link(&self) -> String {
-        let mut l = format!("{JOIN}{}?c={}", self.addr.id, hex(&self.code));
+        let mut b = self.addr.id.as_bytes().to_vec();
+        b.extend(self.code);
+        let known = relays();
         for a in &self.addr.addrs {
             match a {
-                TransportAddr::Relay(r) => l.push_str(&format!("&r={r}")),
-                TransportAddr::Ip(ip) => l.push_str(&format!("&a={ip}")),
+                TransportAddr::Relay(r) => match known.iter().position(|k| k == r) {
+                    Some(at) => b.extend([0, at as u8]),
+                    None => {
+                        let r = r.to_string();
+                        b.extend([1, r.len() as u8]);
+                        b.extend(r.as_bytes());
+                    }
+                },
+                TransportAddr::Ip(std::net::SocketAddr::V4(ip)) => {
+                    b.push(4);
+                    b.extend(ip.ip().octets());
+                    b.extend(ip.port().to_be_bytes());
+                }
+                TransportAddr::Ip(std::net::SocketAddr::V6(ip)) => {
+                    b.push(6);
+                    b.extend(ip.ip().octets());
+                    b.extend(ip.port().to_be_bytes());
+                }
                 _ => {}
             }
         }
-        l
+        format!("{JOIN}{}", data_encoding::BASE64URL_NOPAD.encode(&b))
     }
 
-    /// Reads a link back into a ticket.
+    /// Reads a link back into a ticket, of the short form or of the old one.
     pub fn read(link: &str) -> Result<Ticket, NetError> {
         let bad = || NetError(format!("not a cairn link: {link}"));
-        let (id, query) = link
-            .trim()
-            .strip_prefix(JOIN)
-            .and_then(|r| r.split_once('?'))
-            .ok_or_else(bad)?;
+        let rest = link.trim().strip_prefix(JOIN).ok_or_else(bad)?;
+        let Some((id, query)) = rest.split_once('?') else {
+            return Ticket::of_bytes(rest).ok_or_else(bad);
+        };
         let id: EndpointId = id.parse().map_err(|_| bad())?;
         let mut code = None;
         let mut addrs = Vec::new();
@@ -190,6 +210,46 @@ impl Ticket {
         Ok(Ticket {
             addr: EndpointAddr::from_parts(id, addrs),
             code: code.ok_or_else(bad)?,
+        })
+    }
+
+    fn of_bytes(text: &str) -> Option<Ticket> {
+        let b = data_encoding::BASE64URL_NOPAD
+            .decode(text.as_bytes())
+            .ok()?;
+        let id = EndpointId::from_bytes(b.get(..32)?.try_into().ok()?).ok()?;
+        let code: [u8; 16] = b.get(32..48)?.try_into().ok()?;
+        let (mut rest, known, mut addrs) = (b.get(48..)?, relays(), Vec::new());
+        let port = |p: &[u8]| u16::from_be_bytes([p[0], p[1]]);
+        while let Some((&kind, tail)) = rest.split_first() {
+            let (addr, used) = match kind {
+                0 => (
+                    TransportAddr::Relay(known.get(*tail.first()? as usize)?.clone()),
+                    1,
+                ),
+                1 => {
+                    let n = *tail.first()? as usize;
+                    let url = std::str::from_utf8(tail.get(1..1 + n)?).ok()?;
+                    (TransportAddr::Relay(url.parse().ok()?), 1 + n)
+                }
+                4 => {
+                    let ip: [u8; 4] = tail.get(..4)?.try_into().ok()?;
+                    let at = std::net::SocketAddr::from((ip, port(tail.get(4..6)?)));
+                    (TransportAddr::Ip(at), 6)
+                }
+                6 => {
+                    let ip: [u8; 16] = tail.get(..16)?.try_into().ok()?;
+                    let at = std::net::SocketAddr::from((ip, port(tail.get(16..18)?)));
+                    (TransportAddr::Ip(at), 18)
+                }
+                _ => return None,
+            };
+            addrs.push(addr);
+            rest = tail.get(used..)?;
+        }
+        Some(Ticket {
+            addr: EndpointAddr::from_parts(id, addrs),
+            code,
         })
     }
 }
@@ -356,6 +416,43 @@ mod tests {
         );
         a.close().await;
         b.close().await;
+    }
+
+    fn ticket(addrs: &[&str]) -> Ticket {
+        let addrs = addrs.iter().map(|a| match a.parse() {
+            Ok(ip) => TransportAddr::Ip(ip),
+            Err(_) => TransportAddr::Relay(a.parse().unwrap()),
+        });
+        Ticket {
+            addr: EndpointAddr::from_parts(SecretKey::from_bytes(&[3; 32]).public(), addrs),
+            code: [7; 16],
+        }
+    }
+
+    #[test]
+    fn a_link_is_short_and_one_of_the_old_form_is_still_read() {
+        let relay =
+            iroh::defaults::prod::default_relay_map().urls::<Vec<iroh::RelayUrl>>()[0].to_string();
+        let usual = ticket(&[&relay, "192.168.1.20:51234", "10.0.0.4:51234"]);
+        let link = usual.link();
+        assert!(link.len() < 100, "{} {link}", link.len());
+        assert_eq!(Ticket::read(&link).unwrap(), usual);
+        let all = ticket(&[
+            &relay,
+            "https://relay.example.org./",
+            "192.168.1.20:51234",
+            "[fe80::1]:51234",
+        ]);
+        assert_eq!(Ticket::read(&all.link()).unwrap(), all);
+        let old = format!(
+            "cairn://join/{}?c={}&r={relay}&r=https://relay.example.org./&a=192.168.1.20:51234&a=[fe80::1]:51234",
+            all.addr.id,
+            "07".repeat(16)
+        );
+        assert_eq!(Ticket::read(&old).unwrap(), all);
+        for bad in ["cairn://join/AAAA", "cairn://join/", "https://example.org"] {
+            assert!(Ticket::read(bad).is_err(), "{bad}");
+        }
     }
 
     #[tokio::test]

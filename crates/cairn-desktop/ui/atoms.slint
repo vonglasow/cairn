@@ -360,11 +360,13 @@ export component Lbl inherits Text {
 }
 
 export component Tab inherits Rectangle {
-    in property <string> name;
+    in property <string> said;
     in property <string> key;
+    in property <bool> on;
+    callback chosen();
     accessible-role: tab;
-    accessible-label: Words.say(Words.lang, "desktop-form-" + name);
-    accessible-item-selected: Form.tab == name;
+    accessible-label: said;
+    accessible-item-selected: on;
     accessible-item-selectable: true;
     height: 30px;
     HorizontalLayout {
@@ -372,8 +374,8 @@ export component Tab inherits Rectangle {
         padding-right: 12px;
         spacing: 6px;
         Text {
-            text: Words.say(Words.lang, "desktop-form-" + name);
-            color: Form.tab == name ? Theme.text : Theme.low;
+            text: said;
+            color: on ? Theme.text : Theme.low;
             font-weight: 500;
             vertical-alignment: center;
         }
@@ -387,11 +389,11 @@ export component Tab inherits Rectangle {
     Rectangle {
         y: parent.height - 2px;
         height: 2px;
-        background: Form.tab == name ? Theme.accent : transparent;
+        background: on ? Theme.accent : transparent;
     }
     TouchArea {
         clicked => {
-            Form.tab = name;
+            root.chosen();
         }
     }
 }

@@ -21,7 +21,7 @@ the task that needs it.
 |---|---|
 | `cairn-core` | loro, serde, serde_json, ulid, thiserror, jiff (time zone rules, no I/O) |
 | `cairn-crypto` | openmls, ed25519-dalek, curve25519-dalek (the recovery seal), chacha20poly1305, argon2 (the password), sha2, bip39, keyring (and keyring-core, its mock store to test), getrandom, thiserror; tempfile to test |
-| `cairn-net` | crypto, iroh, iroh-gossip, iroh-blobs, tokio, thiserror |
+| `cairn-net` | crypto, iroh, iroh-gossip, iroh-blobs, tokio, thiserror, data-encoding (the short link) |
 | `cairn-ipc` | core (types), interprocess, serde_json, tokio |
 | `cairn-text` | core (types), fluent-bundle, anstyle, serde_json; insta to test |
 | `cairn-view` | core (types), text, serde, serde-saphyr, thiserror |

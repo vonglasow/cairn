@@ -710,6 +710,7 @@ pub fn wire(
             if let Some(ui) = ui.upgrade() {
                 let m = ui.global::<Manage>();
                 m.set_done(SharedString::new());
+                m.set_devices_tab("add".into());
                 if what == "labels" {
                     m.set_level("labels".into());
                     m.set_label_at(-1);

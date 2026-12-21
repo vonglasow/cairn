@@ -3765,6 +3765,7 @@ export component App inherits Window {
                 primary: true;
                 text: Words.say(Words.lang, "desktop-devices-add-button");
                 clicked => {
+                    Manage.devices-tab = "add";
                     Manage.pair();
                 }
             }
@@ -3799,7 +3800,22 @@ export component App inherits Window {
             text: Words.say(Words.lang, "desktop-devices-remove-says");
             wrap: word-wrap;
         }
-        if Manage.ticket != "": HorizontalLayout {
+        HorizontalLayout {
+            spacing: 4px;
+            alignment: start;
+            for t in ["add", "join"]: Tab {
+                said: Words.say(Words.lang, "desktop-devices-tab-" + t);
+                on: Manage.devices-tab == t;
+                chosen => {
+                    Manage.devices-tab = t;
+                }
+            }
+        }
+        Rectangle {
+            height: 1px;
+            background: Theme.rule;
+        }
+        if Manage.devices-tab == "add" && Manage.ticket != "": HorizontalLayout {
             spacing: 24px;
             VerticalLayout {
                 spacing: 6px;
@@ -3860,20 +3876,10 @@ export component App inherits Window {
                 }
             }
         }
-        Rectangle {
-            height: 1px;
-            background: Theme.rule;
-        }
-        Text {
-            text: Words.say(Words.lang, "desktop-devices-join");
-            color: Theme.low;
-            font-size: 12px;
-            font-weight: 600;
-        }
-        Small {
+        if Manage.devices-tab == "join": Small {
             text: Words.say(Words.lang, "desktop-devices-join-says");
         }
-        Field {
+        if Manage.devices-tab == "join": Field {
             label: Words.say(Words.lang, "desktop-devices-join");
             hint: Words.say(Words.lang, "desktop-devices-join-hint");
             text <=> Manage.join-typed;
@@ -5741,16 +5747,28 @@ export component App inherits Window {
                         spacing: 4px;
                         alignment: start;
                         Tab {
-                            name: "details";
+                            said: Words.say(Words.lang, "desktop-form-details");
                             key: Words.cmd + "D";
+                            on: Form.tab == "details";
+                            chosen => {
+                                Form.tab = "details";
+                            }
                         }
                         Tab {
-                            name: "trace";
+                            said: Words.say(Words.lang, "desktop-form-trace");
                             key: Words.cmd + "T";
+                            on: Form.tab == "trace";
+                            chosen => {
+                                Form.tab = "trace";
+                            }
                         }
                         Tab {
-                            name: "notes";
+                            said: Words.say(Words.lang, "desktop-form-notes");
                             key: Words.cmd + "J";
+                            on: Form.tab == "notes";
+                            chosen => {
+                                Form.tab = "notes";
+                            }
                         }
                     }
                     Rectangle {

@@ -1217,6 +1217,17 @@ Feature: The window's board
       And I click "Bring back" in the menu
       Then task 1 is in the column "todo"
 
+  Rule: The devices sheet adds a device on one tab and joins one on the other
+
+    @gui-the-devices-sheet-has-two-tabs
+    Scenario: the devices sheet opens on Add a device, and Join a device takes a link
+      When I open the window
+      And I press "cmd+shift+d"
+      Then the window offers the tab "Add a device"
+      When I click the tab "Join a device"
+      Then the window says "Paste the link that another device of yours made"
+      And the field "Join with a link" reads ""
+
   Rule: A device with no board yet opens on a welcome
 
     @gui-welcome-a-new-device

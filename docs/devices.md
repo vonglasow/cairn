@@ -8,11 +8,16 @@ cairn device list                 # your devices, this one marked
 
 In the window, open **Devices** (<kbd>⌘⇧D</kbd>): from the **Options** menu,
 the palette, or **Settings › This device**. It lists your devices, with when
-each last synced, and **Remove…** for each other device. **Add a device…**
-shows the link as a QR code and as text, with the time left; **Add a
-device…** in the sync state shows it at once. **Copy** (⌘C) puts the link on
-the clipboard. On the other device, paste it in **Join with a link** and
-press ⏎ or **Join**. Text that is not a cairn link is refused under the field.
+each last synced, and **Remove…** for each other device. Under the list, two
+tabs:
+
+| Tab | What it does |
+|---|---|
+| **Add a device** | **Add a device…** shows the link as a QR code and as text, with the time left. **Copy** (⌘C) puts the link on the clipboard. **New code** makes another one. |
+| **Join a device** | Paste the link of another device in **Join with a link**, and press ⏎ or **Join**. Text that is not a cairn link is refused under the field. |
+
+The sheet opens on **Add a device**. **Add a device…** in the sync state
+shows the link at once.
 
 A link works once, and for ten minutes. A link used or expired is refused
 (`ticket-spent`): make a new one with **New code**. Text that is not a cairn
@@ -20,6 +25,8 @@ link is refused (`not-a-ticket`).
 
 The link carries where your device listens: its addresses on the local
 network, and a relay for when the two devices are not on the same network.
+It is about 100 characters long. A link made by an older cairn is still
+read. An older cairn cannot read a link of this form: update both devices.
 The two devices then speak directly to each other, with no account and no
 server of cairn between them. Each device remembers where the others listen.
 

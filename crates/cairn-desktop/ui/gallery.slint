@@ -1,4 +1,4 @@
-import { Theme, CardData, ColumnData, StepData, Other, Pill } from "tokens.slint";
+import { Theme, CardData, ColumnData, StepData, Other, Pill, Form, Words } from "tokens.slint";
 import { Chip, Field, Button, Page, Cap, Tab, Small, Heading, Lbl } from "atoms.slint";
 import { Sheet, Card, Key, Chooser, StepRow, OtherRow, Adder } from "molecules.slint";
 import { Lane } from "organisms.slint";
@@ -38,7 +38,7 @@ export component Gallery inherits Window {
         if shown == "cap": Cap { text: root.text; }
         if shown == "page": Page { name: root.text; }
         if shown == "page-chosen": Page { name: root.text; chosen: true; }
-        if shown == "tab": Tab { name: root.text; key: root.more; }
+        if shown == "tab": Tab { said: Words.say(Words.lang, "desktop-form-" + root.text); key: root.more; on: Form.tab == root.text; }
         if shown == "field": Field { label: root.text; hint: root.more; }
         if shown == "key": Key { key: root.more; does: root.text; }
         if shown == "card": Card { data: root.card; column: "current"; }
