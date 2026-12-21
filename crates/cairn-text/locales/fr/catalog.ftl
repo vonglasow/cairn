@@ -786,6 +786,7 @@ node-status-example = { -bin } node status
 node-stop-short = Arrêter le nœud
 node-stop-does = Arrêter le nœud de cette personne. Toute surface le relance.
 node-stop-example = { -bin } node stop
+node-stop--all = fermer aussi les fenêtres et le systray : cairn quitte
 workspace-link-short = Lier un dossier de projet à un workspace
 workspace-link-does = Lier un dossier de projet à un workspace : cairn lancé dans ce dossier, ou en dessous, utilise ce workspace.
 workspace-link-example = { -bin } workspace link work ~/code/cairn

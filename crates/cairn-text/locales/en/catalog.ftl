@@ -786,6 +786,7 @@ node-status-example = { -bin } node status
 node-stop-short = Stop the node
 node-stop-does = Stop the node of this person. Any surface starts it again.
 node-stop-example = { -bin } node stop
+node-stop--all = close the windows and the systray too: cairn quits
 workspace-link-short = Link a project folder to a workspace
 workspace-link-does = Link a project folder to a workspace: a run of cairn in that folder, or under it, uses this workspace.
 workspace-link-example = { -bin } workspace link work ~/code/cairn

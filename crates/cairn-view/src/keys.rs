@@ -111,6 +111,7 @@ pub const KEYS: &[Key] = &[
     key(&[], "", "reset-sizes", "window"),
     key(&["cmd+k"], "⌘K", "palette", "window"),
     key(&["?"], "?", "help", "window"),
+    key(&["cmd+w"], "⌘W", "hide", "window"),
     key(&["cmd+q"], "⌘Q", "quit", "window"),
 ];
 

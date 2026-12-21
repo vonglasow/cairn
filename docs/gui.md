@@ -92,6 +92,8 @@ The window shows the keys of your system: <kbd>⌘</kbd> on macOS, <kbd>⌃</kbd
 | <kbd>⌘,</kbd> | Settings |
 | <kbd>⌘⇧D</kbd> | [Devices](devices.md) |
 | <kbd>esc</kbd> | Release the card, close the panel |
+| <kbd>⌘W</kbd> | Hide the window in the systray. The node stays |
+| <kbd>⌘Q</kbd> | Quit cairn: every window, the systray and the node stop |
 
 In a text field, the keys of a terminal work on macOS:
 
@@ -236,6 +238,7 @@ focus, it shows **No focus**. Click it:
 - **Current**: the tasks in `current`. Choose one to put it in focus.
 - **Leave the focus**: no task stays in focus.
 - **Open the window**.
+- **Quit cairn**: every window, the systray and the node stop.
 
 The item shows while the node runs, also with the window closed. It reads
 the board again every 20 seconds. Run it by hand with `cairn tray`.

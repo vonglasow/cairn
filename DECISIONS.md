@@ -516,3 +516,4 @@ A decision added, changed or undone is a line here, in the commit that does it.
 - A socket named by an absolute path is a file at that path, on every system: tests put theirs in their own temporary folder, so a node they kill leaves nothing in /tmp. The node's lock keeps the socket's file name only, in the data folder.
 - A session's short id is the last 6 characters of its id: OpenCode and Codex ids start with a time, so their heads are the same for sessions started near each other; the tail of every id is random.
 - The OpenCode plugin reports nothing once OpenCode stops it: a Stop reminder can start a run after the session is done, and the Agents page would read it working.
+- To quit cairn stops the node and tells each window and the systray to quit, through the line they watch; ⌘W only hides the window. A command line or an MCP server starts the node again when it asks.

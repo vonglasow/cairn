@@ -124,6 +124,7 @@ fn shown() -> Result<(), slint::PlatformError> {
     t.set_current_head(say("desktop-tray-current", &[]).into());
     t.set_leave(say("desktop-tray-leave", &[]).into());
     t.set_open(say("desktop-tray-open", &[]).into());
+    t.set_quit(say("desktop-tray-quit", &[]).into());
     let node = Rc::new(RefCell::new(Node {
         socket: cairn_ipc::socket(),
         line: None,
@@ -174,6 +175,14 @@ fn shown() -> Result<(), slint::PlatformError> {
             let _ = std::process::Command::new(bin).arg("gui").spawn();
         }
     });
+    t.on_quitted({
+        let node = node.clone();
+        move || {
+            node.borrow_mut().ask(&Request::new("node.stop").yes("all"));
+            let _ = slint::quit_event_loop();
+        }
+    });
+    crate::listen_to(cairn_ipc::socket(), Default::default());
     let lost = Rc::new(RefCell::new(0u32));
     let tick = {
         let (weak, node, lost) = (t.as_weak(), node.clone(), lost.clone());

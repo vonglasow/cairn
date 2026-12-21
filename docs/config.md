@@ -58,6 +58,7 @@ new one.
 ```sh
 cairn node status   # the node, and the boards it holds open
 cairn node stop     # stop it; the next command starts it again
+cairn node stop --all   # stop it, and close the windows and the systray
 ```
 
 Days are counted in the time zone of the computer, summer time included:

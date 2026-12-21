@@ -3040,7 +3040,12 @@
     },
     "description": "Stop the node of this person. Any surface starts it again.",
     "inputSchema": {
-      "properties": {},
+      "properties": {
+        "all": {
+          "description": "close the windows and the systray too: cairn quits",
+          "type": "boolean"
+        }
+      },
       "required": [],
       "type": "object"
     },

@@ -1221,7 +1221,7 @@ Feature: The window's board
       And I press "?"
       Then the sheet "this help" stands inside the window
       When I scroll down over the sheet "this help"
-      Then "quit" shows inside the sheet "this help"
+      Then "quit cairn" shows inside the sheet "this help"
 
     @window-a-long-sheet-scrolls-in-a-small-window
     Scenario: a long sheet in a small window fits it, and scrolls to its end

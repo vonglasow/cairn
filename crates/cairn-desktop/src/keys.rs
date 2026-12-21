@@ -332,9 +332,10 @@ pub fn wire(
                 }
                 ("palette", _) => wait(ui, Waiting::Nothing),
                 ("help", _) => ui.set_overlay("help".into()),
-                ("quit", _) => {
+                ("hide", _) => {
                     let _ = slint::quit_event_loop();
                 }
+                ("quit", _) => ui.invoke_quit(),
                 _ => {}
             }
         })

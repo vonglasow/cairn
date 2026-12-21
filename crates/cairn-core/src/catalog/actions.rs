@@ -3876,7 +3876,14 @@ pub static ACTIONS: &[Action] = &[
     },
     Action {
         name: "node.stop",
-        args: &[],
+        args: &[Arg {
+            name: "all",
+            kind: ArgKind::Bool,
+            positional: false,
+            required: false,
+            repeats: false,
+            one_of: &[],
+        }],
         access: Access::Write,
         again: Again::NothingMore,
         needs: Needs::NoBoard,

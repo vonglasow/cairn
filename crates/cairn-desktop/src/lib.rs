@@ -1535,6 +1535,13 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
             redraw();
         }
     });
+    ui.on_quit({
+        let node = node.clone();
+        move || {
+            let _ = node.borrow_mut().ask(&Request::new("node.stop").yes("all"));
+            let _ = slint::quit_event_loop();
+        }
+    });
     let heard = Heard::default();
     listen_to(node.borrow().socket.clone(), Arc::clone(&heard.told));
     let timer = slint::Timer::default();
@@ -1551,7 +1558,7 @@ fn wire(ui: &App, node: Rc<RefCell<Node>>, colours: &Colours) -> slint::Timer {
     timer
 }
 
-/// Watches the node on a line of its own: each change it tells raises `told`.
+/// Watches the node on a line of its own: each change it tells raises `told`; told to quit, it quits.
 fn listen_to(socket: String, told: Arc<AtomicBool>) {
     std::thread::spawn(move || {
         loop {
@@ -1559,7 +1566,13 @@ fn listen_to(socket: String, told: Arc<AtomicBool>) {
                 && line.send(&serde_json::json!({"watch": true})).is_ok()
             {
                 told.store(true, Ordering::Relaxed);
-                while let Ok(Some(_)) = line.receive() {
+                while let Ok(Some(said)) = line.receive() {
+                    if said["quit"] == true {
+                        let _ = slint::invoke_from_event_loop(|| {
+                            let _ = slint::quit_event_loop();
+                        });
+                        return;
+                    }
                     told.store(true, Ordering::Relaxed);
                 }
             }
@@ -2597,7 +2610,9 @@ mod tests {
         let mut node = windows.node(workspace);
         let listed = node.ask(&Request::new("workspace.list")).unwrap();
         assert_eq!(listed["workspaces"][0]["here"], true);
-        node.ask(&Request::new("node.stop")).unwrap();
+        assert!(ui.invoke_pressed("w".into(), true, false));
+        assert!(node.ask(&Request::new("node.status")).is_ok());
+        assert!(ui.invoke_pressed("q".into(), true, false));
         stops.1.wait().unwrap();
         assert!(node.ask(&Request::new("no.such")).is_err());
     }

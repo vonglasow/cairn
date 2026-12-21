@@ -142,7 +142,15 @@ impl Node {
             match req.action.as_str() {
                 "upgrade" => self.upgrade(),
                 "node.status" => Ok(("NodeStatus", self.status())),
-                "node.stop" => Ok(("NodeStopped", json!({"stopped": true}))),
+                "node.stop" => {
+                    if matches!(
+                        req.args.get("all"),
+                        Some(cairn_core::engine::Value::Bool(true))
+                    ) {
+                        self.tell(json!({"quit": true}));
+                    }
+                    Ok(("NodeStopped", json!({"stopped": true})))
+                }
                 "sync.show" => self.sync_state(),
                 a if a.starts_with("recovery.") => self.recovery(&req),
                 "plugin.show" | "plugin.write" => self.plugin(&req),
@@ -458,14 +466,17 @@ impl Node {
         Ok(self.person.clone().unwrap_or_default())
     }
 
-    fn tell(&self, folder: &Path) {
+    fn tell_of(&self, folder: &Path) {
         self.tell_that(&folder.display().to_string());
     }
 
     fn tell_that(&self, what: &str) {
-        let changed = json!({"changed": what});
+        self.tell(json!({"changed": what}));
+    }
+
+    fn tell(&self, said: J) {
         if let Ok(mut w) = self.shares.watchers.lock() {
-            w.retain(|w| w.send(changed.clone()).is_ok());
+            w.retain(|w| w.send(said.clone()).is_ok());
         }
     }
 
@@ -1199,7 +1210,7 @@ impl Node {
                 _ => {
                     self.stores.remove(&ws.folder);
                     let body = b.restore(n, &made)?;
-                    self.tell(&ws.folder);
+                    self.tell_of(&ws.folder);
                     ("Restored", body)
                 }
             };
@@ -1345,7 +1356,7 @@ impl Node {
         if writes {
             store.save()?;
             store::save_person(&self.env.data, &store.engine.person_doc)?;
-            self.tell(&ws.folder);
+            self.tell_of(&ws.folder);
             if let Some(net) = &self.net {
                 net.poke();
             }
@@ -4049,5 +4060,19 @@ mod tests {
         fs::write(claude.join("sessions").join("5.json"), "{}").unwrap();
         assert!(node.sessions_moved());
         assert_eq!(rx.try_recv().ok(), Some(json!({"changed": "agents"})));
+    }
+
+    #[test]
+    fn a_node_stopped_with_all_tells_the_windows_to_quit() {
+        let kept = tempfile::tempdir().unwrap();
+        let mut node = device(kept.path(), "s");
+        let (tx, rx) = std::sync::mpsc::channel();
+        node.watch(tx);
+        let (_, stop) = node.answer(&json!({"ask": {"action": "node.stop", "args": {}}}));
+        assert!(stop && rx.try_recv().is_err());
+        let (_, stop) =
+            node.answer(&json!({"ask": {"action": "node.stop", "args": {"all": true}}}));
+        assert!(stop);
+        assert_eq!(rx.try_recv().ok(), Some(json!({"quit": true})));
     }
 }

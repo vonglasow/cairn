@@ -12,9 +12,11 @@ export component Tray inherits SystemTrayIcon {
     in property <[TrayLine]> current;
     in property <string> leave;
     in property <string> open;
+    in property <string> quit;
     callback chose(int);
     callback left(int);
     callback opened();
+    callback quitted();
     title: root.said;
     tooltip: "cairn";
     icon: @image-url("../../../assets/logo/cairn-edge-32.png");
@@ -51,6 +53,13 @@ export component Tray inherits SystemTrayIcon {
             title: root.open;
             activated => {
                 root.opened();
+            }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: root.quit;
+            activated => {
+                root.quitted();
             }
         }
     }
