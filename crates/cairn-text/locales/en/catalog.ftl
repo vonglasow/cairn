@@ -865,7 +865,7 @@ agent-report--message = what it does, in a few words
 agent-go-short = Bring the terminal of a Claude session to the front
 agent-go-does = Bring the terminal a running Claude session runs in to the front: iTerm2, Terminal and Ghostty on macOS, kitty on Linux. Any other terminal, an editor or Claude Desktop is refused with the command that resumes the session in a terminal of one's own.
 agent-go-example = { -bin } agent go a3f9c1
-agent-go--session = the session, by its id or its first 6 characters
+agent-go--session = the session, by its id or its last 6 characters
 
 agent-start-short = Start a Claude session in a terminal
 agent-start-does = Start claude in a new tab or window of a terminal installed, in a folder. With a task, claude is asked to work on it, and the cairn skill ties the session to it.
@@ -884,7 +884,7 @@ agent-tie-does = Tie a running Claude session to a task, as its hook does when i
 agent-tie-example =
     { -bin } agent tie a3f9c1 --task 12
     { -bin } agent tie a3f9c1 --title "Look into the pod restarts"
-agent-tie--session = the session, by its id or its first 6 characters
+agent-tie--session = the session, by its id or its last 6 characters
 agent-tie--task = the task to tie it to
 agent-tie--title = the title of a task made to tie it to
 

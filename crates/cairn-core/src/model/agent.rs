@@ -178,9 +178,9 @@ pub fn newer(kept: Option<u64>, seq: u64) -> bool {
     kept.is_none_or(|k| seq > k)
 }
 
-/// A session's id cut to its first 6 characters.
+/// A session's id cut to its last 6 characters: the head of some ids is a time.
 pub fn short_of(id: &str) -> &str {
-    id.get(..6).unwrap_or(id)
+    id.get(id.len().saturating_sub(6)..).unwrap_or(id)
 }
 
 /// The share of the window a number of tokens fills, in percent: of the larger once past the smaller.
@@ -670,7 +670,14 @@ mod tests {
         ] {
             assert_eq!(model_said(id), want, "{id}");
         }
-        assert_eq!((short_of("a3f9"), short_of("a3f9c1d2")), ("a3f9", "a3f9c1"));
+        for (id, want) in [
+            ("a3f9", "a3f9"),
+            ("a3f9c1d2", "f9c1d2"),
+            ("ses_d916b3f50ffdeJS4K4zjtj8ZoB", "tj8ZoB"),
+            ("ses_d916b3f50ffeiThax4n5VXOdCH", "VXOdCH"),
+        ] {
+            assert_eq!(short_of(id), want, "{id}");
+        }
     }
 
     #[test]

@@ -76,7 +76,7 @@ impl Places {
         found
     }
 
-    /// The running session an id, or its first 6 characters, names.
+    /// The running session an id, or its last 6 characters, names.
     pub fn named(&self, m: &dyn Machine, id: &str) -> Result<a::Session, Refusal> {
         self.running(m)
             .into_iter()

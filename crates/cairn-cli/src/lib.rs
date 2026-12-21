@@ -459,8 +459,8 @@ fn agents(line: &mut Line, workspace: Option<&str>) -> Result<(), Refusal> {
     let failed = |e: std::io::Error| Refusal::new(Reason::NotWritten, e.to_string());
     let write = written;
     let (claude, asks) = (folder.join("claude"), folder.join("asks"));
-    write(asks.join("a3f9c1d2-waiting.json"), ASKED)?;
-    write(asks.join("e1b2c3d4-questions.json"), QUESTIONS)?;
+    write(asks.join("waiting-a3f9c1d2.json"), ASKED)?;
+    write(asks.join("questions-e1b2c3d4.json"), QUESTIONS)?;
     let now = std::time::SystemTime::now();
     let ms = |ago: u64| {
         now.duration_since(std::time::UNIX_EPOCH)
@@ -469,7 +469,7 @@ fn agents(line: &mut Line, workspace: Option<&str>) -> Result<(), Refusal> {
     };
     let sessions = [
         (
-            "a3f9c1d2-waiting",
+            "waiting-a3f9c1d2",
             "packaging",
             "busy",
             "permission",
@@ -483,7 +483,7 @@ fn agents(line: &mut Line, workspace: Option<&str>) -> Result<(), Refusal> {
             2,
         ),
         (
-            "7be210aa-working",
+            "working-7be210aa",
             "overrun",
             "busy",
             "",
@@ -497,7 +497,7 @@ fn agents(line: &mut Line, workspace: Option<&str>) -> Result<(), Refusal> {
             16,
         ),
         (
-            "5d0e44bb-working",
+            "working-5d0e44bb",
             "overrun-review",
             "busy",
             "",
@@ -525,7 +525,7 @@ fn agents(line: &mut Line, workspace: Option<&str>) -> Result<(), Refusal> {
             1,
         ),
         (
-            "e1b2c3d4-questions",
+            "questions-e1b2c3d4",
             "migration-plan",
             "busy",
             "question",
@@ -539,7 +539,7 @@ fn agents(line: &mut Line, workspace: Option<&str>) -> Result<(), Refusal> {
             3,
         ),
         (
-            "91e0aadd-idle",
+            "idle-91e0aadd",
             "helm-chart",
             "idle",
             "",

@@ -3153,7 +3153,7 @@
     "inputSchema": {
       "properties": {
         "session": {
-          "description": "the session, by its id or its first 6 characters",
+          "description": "the session, by its id or its last 6 characters",
           "type": "string"
         }
       },
@@ -3235,7 +3235,7 @@
     "inputSchema": {
       "properties": {
         "session": {
-          "description": "the session, by its id or its first 6 characters",
+          "description": "the session, by its id or its last 6 characters",
           "type": "string"
         },
         "task": {

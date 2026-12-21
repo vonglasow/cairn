@@ -3690,10 +3690,10 @@ mod tests {
         fs::create_dir_all(claude.join("sessions")).unwrap();
         fs::create_dir_all(claude.join("projects").join("w")).unwrap();
         let sessions = [
-            (1, "a3f9c1d2-term", "busy", "permission", ""),
-            (2, "b5d0e44b-desk", "idle", "", "claude-desktop"),
-            (3, "c04d77cc-gone", "busy", "", ""),
-            (4, "e5f6a7b8-else", "idle", "", ""),
+            (1, "1-term-a3f9c1", "busy", "permission", ""),
+            (2, "2-desk-b5d0e4", "idle", "", "claude-desktop"),
+            (3, "3-gone-c04d77", "busy", "", ""),
+            (4, "4-else-e5f6a7", "idle", "", ""),
         ];
         let garden = data.join("garden").display().to_string();
         for (pid, id, status, waiting, entry) in sessions {
@@ -3712,7 +3712,7 @@ mod tests {
             claude
                 .join("projects")
                 .join("w")
-                .join("a3f9c1d2-term.jsonl"),
+                .join("1-term-a3f9c1.jsonl"),
             format!("{said}\n"),
         )
         .unwrap();
@@ -3844,7 +3844,7 @@ mod tests {
         );
         assert_eq!(
             body(ask("agent.go", json!({"session": "a3f9c1"}), false))["id"],
-            "a3f9c1d2-term"
+            "1-term-a3f9c1"
         );
         assert_eq!(
             reason(ask(
@@ -3872,7 +3872,7 @@ mod tests {
             body(ask("agent.terminals", json!({}), false))["terminals"],
             json!(["Terminal"])
         );
-        let request = json!({"session_id": "a3f9c1d2-term", "tool_name": "Bash", "tool_input": {"command": "make test"}}).to_string();
+        let request = json!({"session_id": "1-term-a3f9c1", "tool_name": "Bash", "tool_input": {"command": "make test"}}).to_string();
         assert_eq!(
             body(ask("agent.ask", json!({"request": request}), false)),
             json!({})
@@ -3899,7 +3899,7 @@ mod tests {
         assert_eq!(
             reason(ask(
                 "agent.answer",
-                json!({"session": "a3f9c1d2-term", "answer": "maybe"}),
+                json!({"session": "1-term-a3f9c1", "answer": "maybe"}),
                 false
             )),
             "not-understood"
@@ -3920,7 +3920,7 @@ mod tests {
         assert_eq!(
             reason(ask(
                 "agent.answer",
-                json!({"session": "a3f9c1d2-term", "answer": "allow"}),
+                json!({"session": "1-term-a3f9c1", "answer": "allow"}),
                 false
             )),
             "asks-nothing"
@@ -3934,7 +3934,7 @@ mod tests {
             ]
         );
         let folder = data.join("p");
-        let s = json!({"pid": 2, "sessionId": "d1e2f3a4-path", "cwd": folder.join("src"), "status": "busy",
+        let s = json!({"pid": 2, "sessionId": "path-d1e2f3", "cwd": folder.join("src"), "status": "busy",
             "statusUpdatedAt": 1795966226461_i64});
         fs::write(claude.join("sessions").join("2.json"), s.to_string()).unwrap();
         let msg =
@@ -3952,10 +3952,10 @@ mod tests {
             let msg = json!({"ask": {"action": action, "args": args}, "cwd": w});
             node.answer(&msg).0["answer"]["body"].clone()
         };
-        let report = json!({"session": "c0d3x9-codex", "state": "working", "agent": "codex",
+        let report = json!({"session": "codex-c0d3x9", "state": "working", "agent": "codex",
             "seq": "2", "message": "Runs the tests"});
         assert_eq!(said("agent.report", report)["kept"], true);
-        let late = json!({"session": "c0d3x9-codex", "state": "idle", "seq": "1"});
+        let late = json!({"session": "codex-c0d3x9", "state": "idle", "seq": "1"});
         assert_eq!(said("agent.report", late)["kept"], false);
         let states = |listed: J| -> Vec<(String, String)> {
             listed["agents"]
@@ -3985,7 +3985,7 @@ mod tests {
             (Some("codex"), Some("Runs the tests"))
         );
         said("agent.list", json!({"listening": true}));
-        let request = json!({"session_id": "c0d3x9-codex", "hook_event_name": "PermissionRequest",
+        let request = json!({"session_id": "codex-c0d3x9", "hook_event_name": "PermissionRequest",
             "tool_name": "Bash", "tool_input": {"command": "cargo test"}});
         assert_eq!(
             said("agent.ask", json!({"request": request.to_string()})),
@@ -4005,7 +4005,7 @@ mod tests {
         assert_eq!(
             said(
                 "agent.answer",
-                json!({"session": "c0d3x9-codex", "answer": "allow"})
+                json!({"session": "codex-c0d3x9", "answer": "allow"})
             )["answer"],
             "allow"
         );
@@ -4029,7 +4029,7 @@ mod tests {
         );
         said(
             "agent.report",
-            json!({"session": "c0d3x9-codex", "state": "done", "seq": "3"}),
+            json!({"session": "codex-c0d3x9", "state": "done", "seq": "3"}),
         );
         assert!(states(said("agent.list", json!({}))).contains(&pair("c0d3x9", "done")));
         fake.1
@@ -4041,7 +4041,7 @@ mod tests {
         );
         let (tx, rx) = std::sync::mpsc::channel();
         node.watch(tx);
-        let report = json!({"session": "c0d3x9-codex", "state": "working", "seq": "4"});
+        let report = json!({"session": "codex-c0d3x9", "state": "working", "seq": "4"});
         node.answer(&json!({"ask": {"action": "agent.report", "args": report}, "cwd": w}));
         assert_eq!(rx.try_recv().ok(), Some(json!({"changed": "agents"})));
         node.sessions_moved();
