@@ -2608,7 +2608,44 @@ mod tests {
         slint::platform::set_platform(Box::new(Pictures(window.clone()))).unwrap();
         the_tasks_page_draws_as_the_mockup(&window);
         the_components_draw_as_their_pictures(&window);
+        the_chip_of_the_sync_popover_can_be_clicked(&window);
         the_window_reads_the_board_from_the_node();
+    }
+
+    fn the_chip_of_the_sync_popover_can_be_clicked(window: &MinimalSoftwareWindow) {
+        let ui = App::new().unwrap();
+        let colours = Scheme::shipped("default").unwrap().colours();
+        dress(&ui.global::<Theme>(), &colours);
+        ui.global::<Words>()
+            .on_say(|_, id| cairn_text::message(&id, &[]).unwrap_or_default().into());
+        show(&ui, &board(), &colours, &Screen::default());
+        ui.set_sync_state("offline".into());
+        ui.set_sync_says("Offline".into());
+        ui.set_sync_lines(ModelRc::new(VecModel::from(vec![SharedString::from(
+            "No device reached",
+        )])));
+        window.set_size(PhysicalSize::new(1280, 800));
+        ui.show().unwrap();
+        let paired = Rc::new(RefCell::new(false));
+        ui.global::<Manage>().on_pair({
+            let paired = paired.clone();
+            move || *paired.borrow_mut() = true
+        });
+        let button = slint::platform::PointerEventButton::Left;
+        for (x, y) in [
+            (835.0, 784.0),
+            (835.0, 760.0),
+            (700.0, 744.0),
+            (640.0, 744.0),
+        ] {
+            let position = slint::LogicalPosition::new(x, y);
+            window.dispatch_event(WindowEvent::PointerMoved { position });
+        }
+        let position = slint::LogicalPosition::new(640.0, 744.0);
+        window.dispatch_event(WindowEvent::PointerPressed { position, button });
+        window.dispatch_event(WindowEvent::PointerReleased { position, button });
+        assert!(*paired.borrow());
+        ui.hide().unwrap();
     }
 
     fn the_components_draw_as_their_pictures(window: &MinimalSoftwareWindow) {

@@ -1500,7 +1500,6 @@ export component App inherits Window {
                     }
                 }
                 if (sync-state != "" && sync-state != "alone") || conflicts.length > 0: Rectangle {
-                    property <bool> held;
                     width: badge.preferred-width;
                     accessible-role: text;
                     accessible-label: sync-says;
@@ -1534,7 +1533,8 @@ export component App inherits Window {
                             }
                         }
                     }
-                    if hover.has-hover || held: Rectangle {
+                    Rectangle {
+                        visible: hover.has-hover || over.has-hover;
                         x: parent.width - self.width;
                         y: -self.height;
                         width: 280px;
@@ -1545,25 +1545,22 @@ export component App inherits Window {
                         border-color: Theme.rule;
                         drop-shadow-blur: 12px;
                         drop-shadow-color: #0006;
-                        TouchArea {
-                            changed has-hover => {
-                                held = self.has-hover;
-                            }
-                        }
-                        lines := VerticalLayout {
-                            padding: 10px;
-                            spacing: 4px;
-                            for l in sync-lines: Text {
-                                text: l;
-                                color: Theme.text;
-                                font-size: 12px;
-                            }
-                            HorizontalLayout {
-                                alignment: start;
-                                Chip {
-                                    text: Words.say(Words.lang, "desktop-devices-add-button");
-                                    clicked => {
-                                        Manage.pair();
+                        over := TouchArea {
+                            lines := VerticalLayout {
+                                padding: 10px;
+                                spacing: 4px;
+                                for l in sync-lines: Text {
+                                    text: l;
+                                    color: Theme.text;
+                                    font-size: 12px;
+                                }
+                                HorizontalLayout {
+                                    alignment: start;
+                                    Chip {
+                                        text: Words.say(Words.lang, "desktop-devices-add-button");
+                                        clicked => {
+                                            Manage.pair();
+                                        }
                                     }
                                 }
                             }
