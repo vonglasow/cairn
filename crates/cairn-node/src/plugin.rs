@@ -258,14 +258,16 @@ mod tests {
         let script = format!(
             r#"const plugin = (await import("file://{}")).default;
 const given = {{skills: [], mcp: {{}}, synthetic: [], effects: []}};
-let ended, after, evaluate;
+let ended, after, evaluate, stop, up;
 const end = new Promise((r) => (ended = r));
+const ready = new Promise((r) => (up = r));
 const api = {{
   location: {{directory: "/w"}},
   event: {{subscribe: (o) => (async function* () {{
     try {{
       for (const e of {events}) {{
-        if (e.call) await after(e.call);
+        if (e.stop) {{ await ready; await stop(); }}
+        else if (e.call) await after(e.call);
         else if (e.evaluate) {{ await evaluate(e.evaluate); given.effects.push(e.evaluate.effect); }}
         else if (!o?.types || o.types.includes(e.type)) yield e;
       }}
@@ -277,7 +279,8 @@ const api = {{
   session: {{synthetic: async (m) => given.synthetic.push(m)}},
   permission: {{hook: async (name, f) => {{ if (name === "evaluate") evaluate = f; }}}},
 }};
-const stop = await plugin.setup(api);
+stop = await plugin.setup(api);
+up();
 await end;
 await stop();
 console.log(JSON.stringify(given));"#,
@@ -328,6 +331,35 @@ console.log(JSON.stringify(given));"#,
                 "agent report B waiting",
                 "agent report B done",
                 "agent report A done",
+            ]
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_session_done_reports_nothing_after() {
+        let kept = tempfile::tempdir().unwrap();
+        let dir = kept.path();
+        opencode(
+            dir,
+            r#"[
+  {type: "session.execution.started", data: {sessionID: "A"}},
+  {type: "session.execution.succeeded", data: {sessionID: "A"}},
+  {stop: true},
+  {type: "session.execution.started", data: {sessionID: "A"}},
+]"#,
+        );
+        let said = fs::read_to_string(dir.join("said")).unwrap();
+        let states: Vec<&str> = said
+            .lines()
+            .filter_map(|l| l.strip_suffix(" --agent opencode"))
+            .collect();
+        assert_eq!(
+            states,
+            [
+                "agent report A working",
+                "agent report A idle",
+                "agent report A done"
             ]
         );
     }

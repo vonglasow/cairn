@@ -51,6 +51,7 @@ export default {
       draft.set("cairn", { type: "local", command: ["cairn", "mcp", "serve", "--access", "write"] }),
     );
     const seen = new Set();
+    let over = false;
     let last = Promise.resolve();
     const then = (work) => (last = last.then(work).catch(() => {}));
     const report = (session, state) => then(() => run("cairn", ["agent", "report", session, state, "--agent", "opencode"]));
@@ -91,6 +92,7 @@ export default {
     });
     (async () => {
       for await (const event of api.event.subscribe({ types: Object.keys(ON) })) {
+        if (over) break;
         const session = event.data?.sessionID ?? event.data?.form?.sessionID;
         if (!session || (event.data.item && event.data.item.type !== "user")) continue;
         const [state, said] = ON[event.type];
@@ -101,10 +103,12 @@ export default {
       }
     })().catch(() => {});
     return () => {
+      over = true;
       seen.forEach((session) => {
         report(session, "done");
         hook("SessionEnd", session);
       });
+      seen.clear();
       return last;
     };
   },
