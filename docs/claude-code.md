@@ -225,7 +225,7 @@ skill.
 
 | Skill | Ask | What it does |
 |-------|-----|--------------|
-| `cairn` | "let's work on cairn#42" | Ties the session to the task, reads its notes, ticks each step as its work is checked, and writes a handoff in the task's notes at the end of the session. |
+| `cairn` | "let's work on cairn#42" | Ties the session to the task, reads its notes, ticks each step as its work is checked, and writes a handoff in the task's notes at the end of the session. Before it works through a column, it proposes the tasks that can run in parallel, and the labels a task is missing; on your yes, it starts one agent per task. |
 | `status` | "where am I?" | The tasks in focus and in `current` with their open steps, what was done since the last day worked, what is left in the version, what waits on you. |
 | `today` | "what do I do today?" | The meetings of the day, what is due, each task in hand with its next step, and three priorities proposed. |
 | `daily` | "what did I do yesterday?" | The last day worked: what moved, the time per task, what each handoff says comes next. |

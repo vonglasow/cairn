@@ -177,6 +177,30 @@ batch of them.
   read earlier: the person adds and moves tasks while you work.
 - At the end, close or detach from every task still in focus.
 
+## Tasks in parallel — on the person's yes
+
+Before working through a column, look for the tasks that can run at the same
+time.
+
+1. Read the column: `task_list {"filter": "column:todo", "fields": ["number", "title", "labels", "blocked_by"]}`,
+   and `task_show` each task.
+2. Qualify each task. `label_list` gives the labels of the board and how many
+   tasks carry each. A task without the labels its kind usually carries — a
+   type such as `bug` or `feature`, an area — gets them proposed, and put on
+   the person's yes.
+3. Two tasks run in parallel when neither blocks the other, they change
+   different parts — files, screens, docs — and neither needs the other's
+   result. A task that waits on the person — a decision, a mockup to
+   validate, an approach to agree — is not sent.
+4. Propose the tasks that run in parallel and those that stay in order, with
+   one line of why each. Ask one question: yes or no.
+5. On yes, start one agent per task: a session of its own, in a worktree of
+   its own when the work ends in a commit. Give it the task's number; it
+   attaches to the task and closes it as this skill says. On no, work through
+   the column one task at a time.
+6. When the agents stop, check what each delivered before you report it. Do
+   not merge their branches without the person.
+
 ## Closing — a task put in done
 
 When the work is delivered, write before moving the task:
